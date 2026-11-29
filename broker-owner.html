@@ -2853,7 +2853,7 @@ function ttRenderPositions() {
     return Number(((client.basePnl + r.bias * 25) * r.multiplier + r.offset).toFixed(2));
   }
 
-  function refreshManagerClients() {
+ function refreshManagerClients() {
   const $ = (id) => document.getElementById(id);
   const mgrId = ($("lookupManagerInput")?.value || "").trim();
   const mgr = demoManagers[mgrId];
@@ -2875,15 +2875,16 @@ function ttRenderPositions() {
     $("filteredClientsBody").innerHTML = clients.length
       ? clients.map((c) => (
           "<tr>" +
-            "<td>" + c.id + "</td>" +
-            "<td>" + c.name + "</td>" +
-            "<td>" + c.manager_id + "</td>" +
-            "<td>" + c.basePnl.toFixed(2) + "</td>" +
-            "<td>" + getAdjustedPnl(c).toFixed(2) + "</td>" +
+          "<td>" + c.id + "</td>" +
+          "<td>" + c.name + "</td>" +
+          "<td>" + c.manager_id + "</td>" +
+          "<td>" + c.basePnl.toFixed(2) + "</td>" +
+          "<td>" + getAdjustedPnl(c).toFixed(2) + "</td>" +
           "</tr>"
         )).join("")
       : '<tr><td colspan="5">No clients match this Admin Manager ID.</td></tr>';
   }
+}
 
   document.getElementById("lookupManagerInput")?.addEventListener("input", refreshManagerClients);
   refreshManagerClients();
