@@ -5681,6 +5681,8 @@ async function pushSharedState() {
     return false;
   }
 }
+    window.pullSharedState = pullSharedState;
+window.pushSharedState = pushSharedState;
     renderAllScopedViews();
     applyRoleVisibility();
   })();
