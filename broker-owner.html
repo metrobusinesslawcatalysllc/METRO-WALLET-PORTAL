@@ -2879,7 +2879,7 @@ function ttRenderPositions() {
       : '<tr><td colspan="5">No clients match this Admin Manager ID.</td></tr>';
   }
 
-  $("lookupManagerInput").addEventListener("input", refreshManagerClients);
+  document.getElementById("lookupManagerInput")?.addEventListener("input", refreshManagerClients);
   refreshManagerClients();
 </script>
 <script>
@@ -3099,8 +3099,8 @@ function ttRenderPositions() {
       return ok;
     };
 
-    byId("createOwnerMgrBtn").addEventListener("click", registerOwnerManager);
-    byId("lookupManagerInput").addEventListener("input", refreshManagerClients);
+   byId("createOwnerMgrBtn")?.addEventListener("click", registerOwnerManager);
+  byId("lookupManagerInput")?.addEventListener("input", refreshManagerClients);
 
     renderOwnerManagers();
     refreshManagerClients();
@@ -3377,9 +3377,9 @@ function ttRenderPositions() {
     }
 
     mountManagerLoginBox();
-    byId("createOwnerMgrBtn").addEventListener("click", registerOwnerManager);
-    byId("lookupManagerInput").addEventListener("input", refreshManagerClients);
-
+   byId("createOwnerMgrBtn")?.addEventListener("click", registerOwnerManager);
+byId("lookupManagerInput")?.addEventListener("input", refreshManagerClients);
+    
     renderOwnerManagers();
     refreshManagerClients();
   })();
@@ -3839,16 +3839,16 @@ function ttRenderPositions() {
     }
 
     mountManagerLoginBox();
-    byId("createOwnerMgrBtn").addEventListener("click", registerOwnerManager);
-    byId("createOwnerClientBtn").addEventListener("click", registerOwnerClient);
-    byId("lookupManagerInput").addEventListener("input", refreshManagerClients);
-    byId("cliPortalSelect").addEventListener("change", function () {
-      const c = demoClients.find((item) => item.id === byId("cliPortalSelect").value);
-      byId("cliLoginEmail").value = c ? (c.email || "") : "";
-      byId("cliPortalStatus").textContent = c ? "Ready to log in as " + c.name + "." : "Not logged in.";
-    });
-    byId("cliUnlockBtn").addEventListener("click", handleClientLogin);
-    byId("cliLockBtn").addEventListener("click", handleClientLogout);
+  byId("createOwnerMgrBtn")?.addEventListener("click", registerOwnerManager);
+byId("createOwnerClientBtn")?.addEventListener("click", registerOwnerClient);
+byId("lookupManagerInput")?.addEventListener("input", refreshManagerClients);
+byId("cliPortalSelect")?.addEventListener("change", function () {
+  const c = demoClients.find((item) => item.id === byId("cliPortalSelect").value);
+  byId("cliLoginEmail").value = c ? (c.email || "") : "";
+  byId("cliPortalStatus").textContent = c ? "Ready to log in as " + c.name + "." : "Not logged in.";
+});
+byId("cliUnlockBtn")?.addEventListener("click", handleClientLogin);
+byId("cliLockBtn")?.addEventListener("click", handleClientLogout);
 
     renderOwnerManagers();
     renderOwnerClients();
@@ -4517,18 +4517,18 @@ function ttRenderPositions() {
 
     mountUnifiedLoginCard();
     mountManagerLoginBox();
-    byId("createOwnerMgrBtn").addEventListener("click", registerOwnerManager);
-    byId("createOwnerSubBtn").addEventListener("click", registerOwnerSubAdmin);
-    byId("createOwnerClientBtn").addEventListener("click", registerOwnerClient);
-    byId("lookupManagerInput").addEventListener("input", refreshManagerClients);
+  byId("createOwnerMgrBtn")?.addEventListener("click", registerOwnerManager);
+byId("createOwnerSubBtn")?.addEventListener("click", registerOwnerSubAdmin);
+byId("createOwnerClientBtn")?.addEventListener("click", registerOwnerClient);
+byId("lookupManagerInput")?.addEventListener("input", refreshManagerClients);
 
-    byId("subPortalSelect").addEventListener("change", function () {
-      const s = demoSubAdmins.find((item) => item.id === byId("subPortalSelect").value);
-      byId("subLoginEmail").value = s ? (s.email || "") : "";
-      byId("subPortalStatus").textContent = s ? "Ready to log in as " + s.name + "." : "Not logged in.";
-    });
-    byId("subUnlockBtn").addEventListener("click", handleSubAdminLogin);
-    byId("subLockBtn").addEventListener("click", handleSubAdminLogout);
+byId("subPortalSelect")?.addEventListener("change", function () {
+  const s = demoSubAdmins.find((item) => item.id === byId("subPortalSelect").value);
+  byId("subLoginEmail").value = s ? (s.email || "") : "";
+  byId("subPortalStatus").textContent = s ? "Ready to log in as " + s.name + "." : "Not logged in.";
+});
+byId("subUnlockBtn")?.addEventListener("click", handleSubAdminLogin);
+byId("subLockBtn")?.addEventListener("click", handleSubAdminLogout);
 
     byId("cliPortalSelect").addEventListener("change", function () {
       const c = demoClients.find((item) => item.id === byId("cliPortalSelect").value);
