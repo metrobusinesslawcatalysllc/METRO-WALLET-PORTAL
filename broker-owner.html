@@ -5557,10 +5557,10 @@ function ttRenderPositions() {
     mountSuperMasterCard();
     mountUnifiedLoginCard();
 
-    byId("createOwnerMgrBtn").addEventListener("click", registerOwnerManager);
-    byId("createOwnerSubBtn").addEventListener("click", registerOwnerSubAdmin);
-    byId("createOwnerClientBtn").addEventListener("click", registerOwnerClient);
-    byId("lookupManagerInput").addEventListener("input", refreshManagerClients);
+    byId("createOwnerMgrBtn")?.addEventListener("click", registerOwnerManager);
+    byId("createOwnerSubBtn")?.addEventListener("click", registerOwnerSubAdmin);
+    byId("createOwnerClientBtn")?.addEventListener("click", registerOwnerClient);
+    byId("lookupManagerInput")?.addEventListener("input", refreshManagerClients);
 
     if (byId("subUnlockBtn")) {
       byId("subUnlockBtn").addEventListener("click", function () {
