@@ -2854,24 +2854,18 @@ function ttRenderPositions() {
   }
 
   function refreshManagerClients() {
-  const $ = (id) => document.getElementById(id);
-  const mgrId = ($("lookupManagerInput")?.value || "").trim();
-  const mgr = demoManagers[mgrId];
-  const clients = mgrId ? demoClients.filter((c) => c.manager_id === mgrId) : [];
+    const mgrId = ($("lookupManagerInput").value || "").trim();
+    const mgr = demoManagers[mgrId];
+    const clients = mgrId ? demoClients.filter((c) => c.manager_id === mgrId) : [];
 
-  if ($("managerLookupInfo")) {
     $("managerLookupInfo").textContent = mgrId
       ? (mgr ? mgr.name + " (" + mgr.id + ")" : "Manager ID: " + mgrId) + " | Clients found: " + clients.length
       : "Enter an Admin Manager ID (such as mgr_a or mgr_b) to view that manager and their clients.";
-  }
 
-  if ($("targetClientSelect")) {
     $("targetClientSelect").innerHTML = clients.length
       ? clients.map((c) => '<option value="' + c.id + '">' + c.name + " (" + c.id + ")</option>").join("")
       : '<option value="">No clients under this manager</option>';
-  }
 
-  if ($("filteredClientsBody")) {
     $("filteredClientsBody").innerHTML = clients.length
       ? clients.map((c) => (
           "<tr>" +
@@ -2943,26 +2937,24 @@ function ttRenderPositions() {
     }
 
     function renderOwnerManagers() {
-const list = Object.values(demoManagers);
-  const bodyEl = byId("ownerManagersBody");
-  if (bodyEl) {
-    bodyEl.innerHTML = list.length
-      ? list.map((m) => {
-          const count = demoClients.filter((c) => c.manager_id === m.id).length;
-          const portalUrl = getManagerPortalUrl(m.id);
-          return (
-            "<tr>" +
-            "<td>" + m.id + "</td>" +
-            "<td>" + m.name + "</td>" +
-            "<td>" + (m.email || "-") + "</td>" +
-            "<td>PIN: " + (m.pin || "-") + "</td>" +
-            "<td>" + count + "</td>" +
-            '<td><a href="' + portalUrl + '" style="color:#60a5fa;">Open Portal</a></td>' +
-            "</tr>"
-          );
-        }).join("")
-      : '<tr><td colspan="6">No Admin Managers registered yet.</td></tr>';
-  }
+      const list = Object.values(demoManagers);
+      byId("ownerManagersBody").innerHTML = list.length
+        ? list.map((m) => {
+            const count = demoClients.filter((c) => c.manager_id === m.id).length;
+            const portalUrl = getManagerPortalUrl(m.id);
+            return (
+              "<tr>" +
+                "<td>" + m.id + "</td>" +
+                "<td>" + m.name + "</td>" +
+                "<td>" + (m.email || "-") + "</td>" +
+                "<td>PIN: " + (m.pin || "-") + "</td>" +
+                "<td>" + count + "</td>" +
+                '<td><a href="' + portalUrl + '" style="color:#60a5fa;">Open Portal</a></td>' +
+              "</tr>"
+            );
+          }).join("")
+        : '<tr><td colspan="6">No Admin Managers registered yet.</td></tr>';
+    }
 
     function registerOwnerManager() {
       const customId = (byId("newMgrIdInput").value || "").trim();
@@ -3227,12 +3219,10 @@ const list = Object.values(demoManagers);
     }
 
     function renderOwnerManagers() {
-    const list = Object.values(demoManagers);
-  const bodyEl = byId("ownerManagersBody");
-  if (bodyEl) {
-    bodyEl.innerHTML = list.length
-      ? list.map((m) => {
-          const count = demoClients.filter((c) => c.manager_id === m.id).length;
+      const list = Object.values(demoManagers);
+      byId("ownerManagersBody").innerHTML = list.length
+        ? list.map((m) => {
+            const count = demoClients.filter((c) => c.manager_id === m.id).length;
             const portalUrl = getManagerPortalUrl(m.id);
             return (
               "<tr>" +
@@ -3584,12 +3574,10 @@ byId("lookupManagerInput")?.addEventListener("input", refreshManagerClients);
     }
 
     function renderOwnerManagers() {
-const list = Object.values(demoManagers);
-  const bodyEl = byId("ownerManagersBody");
-  if (bodyEl) {
-    bodyEl.innerHTML = list.length
-      ? list.map((m) => {
-          const count = demoClients.filter((c) => c.manager_id === m.id).length;
+      const list = Object.values(demoManagers);
+      byId("ownerManagersBody").innerHTML = list.length
+        ? list.map((m) => {
+            const count = demoClients.filter((c) => c.manager_id === m.id).length;
             const portalUrl = getManagerPortalUrl(m.id);
             return (
               "<tr>" +
