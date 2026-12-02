@@ -768,6 +768,26 @@
             <button class="btn btn-blue" type="button" onclick="saveBrandSettings()">Save Brand Settings</button>
             <div id="boMsg" class="status-line"></div>
           </div>
+
+          <div class="panel-card">
+            <h3>Portal Background Changer</h3>
+            <p class="sub">Active wallpaper: <strong id="metro-bg-status" style="color:var(--gold);">Default Gradient</strong></p>
+            <div class="form-grid" style="margin-top:12px;">
+              <div>
+                <label>Upload Background Image</label>
+                <input id="metro-bg-file-input" type="file" accept="image/*" />
+              </div>
+              <div>
+                <label>Or Paste Background Image URL</label>
+                <input id="metro-bg-url-input" type="url" placeholder="https://example.com/background.jpg" />
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
+              <button id="metro-bg-apply-url" class="btn btn-blue" style="margin-top:0;" type="button">Apply Background URL</button>
+              <button id="metro-bg-reset" class="btn btn-ghost" style="margin-top:0;" type="button">Reset Default Background</button>
+            </div>
+            <div id="metro-bg-msg" class="status-line"></div>
+          </div>
         </section>
 
         <!-- ================= CLIENT TRADING DASHBOARD (SCREENSHOT LAYOUT) ================= -->
@@ -802,7 +822,6 @@
             </div>
           </div>
 
-          <!-- Chart + Right Execution Panel matching reference screenshots -->
           <div class="desk-split">
             <div class="panel-card" style="margin-bottom:0;padding:12px;">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
@@ -968,6 +987,7 @@
     const STORAGE_KEY = "metro_brand_final_db_v1";
     const SESSION_KEY = "metro_brand_final_session_v1";
     const THEME_KEY = "metro_portal_theme_v1";
+    const BG_KEY = "metro_custom_bg_v1";
 
     const INSTRUMENTS = [
       { sym: "EURUSD", kind: "FX", price: 1.08500, dec: 5, vol: 0.0004, scale: 100000, tv: "FX:EURUSD" },
@@ -1157,6 +1177,7 @@
 
     function bootWorkspace() {
       applyTheme();
+      initBackgroundChanger();
       updateClockAndGreeting();
       const db = loadDB();
       updateTopHeader(db);
@@ -1933,7 +1954,7 @@
       renderHangoutChat();
     });
 
-    /* ================= OWNER BRAND & PAYMENT PORTAL CONFIG ================= */
+    /* ================= OWNER BRAND, BACKGROUND & PAYMENT PORTAL CONFIG ================= */
     function loadOwnerForms() {
       if (currentUser.role !== "owner") return;
       const db = loadDB();
@@ -1969,6 +1990,68 @@
       updateTopHeader(db);
       document.getElementById("boMsg").textContent = "Brand settings saved.";
     }
+
+    function applyPortalBackground(src, label, msgText) {
+      const statusEl = document.getElementById("metro-bg-status");
+      const msgEl = document.getElementById("metro-bg-msg");
+      if (!src) {
+        document.body.style.backgroundImage = "";
+        document.body.style.backgroundSize = "";
+        document.body.style.backgroundPosition = "";
+        document.body.style.backgroundAttachment = "";
+        if (statusEl) statusEl.textContent = label || "Default Gradient";
+        if (msgEl && msgText) msgEl.textContent = msgText;
+        return;
+      }
+      document.body.style.backgroundImage = `linear-gradient(rgba(7, 11, 20, 0.62), rgba(7, 11, 20, 0.72)), url("${src}")`;
+      document.body.style.backgroundSize = "cover";
+      document.body.style.backgroundPosition = "center center";
+      document.body.style.backgroundAttachment = "fixed";
+      if (statusEl) statusEl.textContent = label || "Custom Background";
+      if (msgEl && msgText) msgEl.textContent = msgText;
+    }
+
+    function initBackgroundChanger() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(BG_KEY) || "null");
+        if (saved && saved.src) {
+          applyPortalBackground(saved.src, saved.label || "Custom Background");
+        }
+      } catch (_e) {}
+    }
+
+    document.getElementById("metro-bg-file-input")?.addEventListener("change", (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        const label = `Uploaded (${file.name})`;
+        applyPortalBackground(dataUrl, label, "Uploaded background image applied.");
+        try { localStorage.setItem(BG_KEY, JSON.stringify({ src: dataUrl, label })); } catch (_e) {}
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("metro-bg-apply-url")?.addEventListener("click", () => {
+      const rawUrl = (document.getElementById("metro-bg-url-input")?.value || "").trim();
+      if (!rawUrl) {
+        document.getElementById("metro-bg-msg").textContent = "Enter a valid image URL first.";
+        return;
+      }
+      const label = "Custom URL";
+      applyPortalBackground(rawUrl, label, "Background URL applied.");
+      try { localStorage.setItem(BG_KEY, JSON.stringify({ src: rawUrl, label })); } catch (_e) {}
+    });
+
+    document.getElementById("metro-bg-reset")?.addEventListener("click", () => {
+      try { localStorage.removeItem(BG_KEY); } catch (_e) {}
+      const urlInp = document.getElementById("metro-bg-url-input");
+      const fileInp = document.getElementById("metro-bg-file-input");
+      if (urlInp) urlInp.value = "";
+      if (fileInp) fileInp.value = "";
+      applyPortalBackground("", "Default Gradient", "Reset to default background.");
+    });
 
     document.getElementById("metro-broker-np-save")?.addEventListener("click", () => {
       const db = loadDB();
@@ -2018,6 +2101,7 @@
 
     (function initAppBoot() {
       applyTheme();
+      initBackgroundChanger();
       const db = loadDB();
       document.getElementById("gateBrandTitle").textContent = db.brand.name;
 
