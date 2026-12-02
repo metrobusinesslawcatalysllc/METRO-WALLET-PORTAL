@@ -3,2010 +3,764 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Manager Desk</title>
+  <title>Metro Options — Admin Manager Portal</title>
   <style>
     :root {
       --bg: #070b14;
-      --surface: #0f172a;
-      --surface-alt: #020617;
-      --border: #1e293b;
-      --input-border: #334155;
+      --panel: rgba(15, 23, 42, 0.9);
+      --panel-alt: rgba(9, 14, 26, 0.94);
+      --border: rgba(251, 191, 36, 0.28);
+      --border-soft: rgba(148, 163, 184, 0.2);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --pill-bg: #1e293b;
       --accent: #38bdf8;
+      --gold: #fbbf24;
+      --crimson: #e11d48;
       --green: #10b981;
       --red: #ef4444;
     }
+
     body.theme-dim {
-      --bg: #181c24;
-      --surface: #222733;
-      --surface-alt: #141820;
-      --border: #313846;
-      --input-border: #424b5c;
+      --bg: #141923;
+      --panel: rgba(30, 37, 51, 0.92);
+      --panel-alt: rgba(20, 25, 35, 0.95);
       --text: #f1f5f9;
       --muted: #9ca3af;
-      --pill-bg: #2b3240;
     }
+
     body.theme-light {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --border: #cbd5e1;
-      --input-border: #94a3b8;
+      --bg: #eef2f6;
+      --panel: rgba(255, 255, 255, 0.97);
+      --panel-alt: #f8fafc;
+      --border: rgba(37, 99, 235, 0.25);
+      --border-soft: #cbd5e1;
       --text: #0f172a;
       --muted: #475569;
-      --pill-bg: #e2e8f0;
     }
 
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); transition: background 0.2s, color 0.2s; }
-    header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; padding: 13px 20px; background: var(--surface); border-bottom: 1px solid var(--border);
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(225, 29, 72, 0.18), transparent 42%),
+        radial-gradient(circle at 86% 18%, rgba(245, 158, 11, 0.18), transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(37, 99, 235, 0.22), transparent 50%);
+      color: var(--text);
     }
-    .brand-box { display: flex; align-items: center; gap: 10px; }
+
+    /* App Welcome Splash Screen */
+    #welcomeSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(225, 29, 72, 0.28), transparent 45%),
+        radial-gradient(circle at 80% 25%, rgba(245, 158, 11, 0.25), transparent 45%),
+        linear-gradient(155deg, #050811 0%, #091329 55%, #140818 100%);
+      color: #f8fafc;
+      transition: opacity 0.35s ease;
+    }
+
+    .splash-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #2563eb, #d97706);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 14px 36px rgba(37, 99, 235, 0.42);
+      margin-bottom: 16px;
+      animation: pulseScale 1.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseScale {
+      from { transform: scale(0.97); }
+      to { transform: scale(1.04); }
+    }
+
+    .splash-spinner {
+      width: 38px;
+      height: 38px;
+      margin: 18px auto 10px;
+      border-radius: 50%;
+      border: 3px solid rgba(251, 191, 36, 0.22);
+      border-top-color: var(--gold);
+      border-right-color: var(--accent);
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Login Gate */
+    #authGateScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(225, 29, 72, 0.24), transparent 45%),
+        radial-gradient(circle at 82% 25%, rgba(245, 158, 11, 0.22), transparent 45%),
+        linear-gradient(150deg, #050811 0%, #091226 55%, #120816 100%);
+      backdrop-filter: blur(18px);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      border-radius: 16px;
+      padding: 26px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      color: #f8fafc;
+    }
+
+    .quick-fill-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .qf-btn {
+      background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(251, 191, 36, 0.3);
+      color: #fde68a; font-size: 11px; font-weight: 600; padding: 5px 9px;
+      border-radius: 6px; cursor: pointer;
+    }
+    .qf-btn:hover { background: rgba(251, 191, 36, 0.18); }
+
+    /* Protected App Shell */
+    #appRoot { display: none; min-height: 100vh; flex-direction: column; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 60; height: 62px; padding: 0 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: rgba(8, 12, 22, 0.95); border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+    }
+    body.theme-light .topbar { background: rgba(255, 255, 255, 0.96); }
+
+    .brand-group { display: flex; align-items: center; gap: 10px; }
+    .drawer-btn {
+      display: none; width: 36px; height: 36px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--panel-alt);
+      color: var(--text); font-size: 16px; cursor: pointer;
+    }
     .brand-logo {
-      width: 36px; height: 36px; border-radius: 8px; object-fit: cover;
-      background: var(--pill-bg); border: 1px solid var(--input-border); display: none;
+      width: 36px; height: 36px; border-radius: 9px; object-fit: cover;
+      border: 1px solid var(--border); display: none;
     }
     .brand-fallback {
-      width: 36px; height: 36px; border-radius: 8px; background: #2563eb;
-      color: #fff; font-weight: 800; font-size: 16px; display: flex;
-      align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #d97706);
+      color: #fff; font-weight: 800; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
     }
-    .brand-title { font-weight: 800; font-size: 17px; color: var(--accent); }
-    .brand-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .brand-name { font-size: 15px; font-weight: 800; color: var(--gold); line-height: 1.1; }
+    .brand-role { font-size: 11px; color: var(--accent); font-weight: 700; text-transform: uppercase; }
 
-    .right-hdr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .topbar-right { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
     .theme-switch {
-      display: inline-flex; background: var(--surface-alt); border: 1px solid var(--border);
-      border-radius: 8px; padding: 2px; gap: 2px;
+      display: inline-flex; background: var(--panel-alt);
+      border: 1px solid var(--border-soft); border-radius: 8px; padding: 2px; gap: 2px;
     }
     .theme-btn {
-      background: transparent; border: none; color: var(--muted); font-size: 11px;
-      font-weight: 700; padding: 5px 8px; border-radius: 6px; cursor: pointer;
+      border: none; background: transparent; color: var(--muted);
+      font-size: 11px; font-weight: 700; padding: 5px 8px; border-radius: 6px; cursor: pointer;
     }
     .theme-btn.active { background: #2563eb; color: #fff; }
 
-    nav { display: flex; flex-wrap: wrap; gap: 6px; }
-    nav a {
-      color: var(--text); text-decoration: none; font-size: 12px; font-weight: 700;
-      padding: 6px 10px; border-radius: 7px; background: var(--pill-bg); border: 1px solid var(--border);
+    .equity-chip {
+      padding: 6px 12px; border-radius: 8px;
+      background: var(--panel-alt); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 700;
     }
-    nav a.active { background: #2563eb; color: #fff; border-color: #2563eb; }
-    .pill {
-      background: var(--pill-bg); border: 1px solid var(--border); padding: 6px 11px;
-      border-radius: 8px; font-size: 13px;
-    }
-    .pill strong { color: var(--green); }
+    .equity-chip strong { color: var(--green); font-family: monospace; }
 
-    .wrap { max-width: 1180px; margin: 18px auto; padding: 0 16px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 18px; margin-bottom: 16px;
+    .greeting-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.18), rgba(245, 158, 11, 0.14));
+      border: 1px solid var(--border-soft);
+      font-size: 13px;
     }
-    h1 { margin: 0 0 6px; font-size: 19px; color: var(--accent); }
-    h2 { margin: 0 0 8px; font-size: 16px; color: var(--accent); }
-    p.sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.45; }
-    .meta {
-      font-size: 12px; color: var(--text); background: var(--surface-alt); padding: 10px 14px;
-      border-radius: 8px; border: 1px solid var(--border); margin-bottom: 14px;
-      display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
-    }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
-    .desk-split { display: grid; grid-template-columns: 1.9fr 1fr; gap: 16px; }
-    @media (max-width: 860px) { .desk-split { grid-template-columns: 1fr; } }
 
-    label { display: block; font-size: 11px; color: var(--muted); margin: 0 0 5px; font-weight: 700; text-transform: uppercase; }
-    input, select, textarea {
-      width: 100%; padding: 9px 10px; background: var(--surface-alt); border: 1px solid var(--input-border);
-      border-radius: 8px; color: var(--text); font-size: 13px;
+    .app-shell {
+      flex: 1; display: grid; grid-template-columns: 245px 1fr;
+      min-height: calc(100vh - 62px);
     }
-    button.btn {
-      margin-top: 12px; padding: 10px 15px; background: #10b981; color: #fff;
-      border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px;
-    }
-    button.btn:hover { background: #059669; }
-    button.btn-blue { background: #2563eb; }
-    button.btn-blue:hover { background: #1d4ed8; }
-    button.btn-red { background: #ef4444; }
-    button.btn-red:hover { background: #dc2626; }
-    button.btn-amber { background: #d97706; }
-    button.btn-amber:hover { background: #b45309; }
-    .msg { margin-top: 10px; font-size: 13px; color: #10b981; min-height: 18px; font-weight: 600; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
-    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
-    th { color: var(--muted); font-size: 12px; }
+    .side-panel {
+      background: var(--panel-alt); border-right: 1px solid var(--border);
+      padding: 16px 12px; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 16px;
+    }
+
+    .nav-section-title {
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em;
+      color: var(--muted); text-transform: uppercase; padding: 0 10px 8px;
+    }
+
+    .nav-list { display: flex; flex-direction: column; gap: 5px; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid transparent; background: transparent;
+      color: var(--text); font-size: 13px; font-weight: 600;
+      text-align: left; cursor: pointer; transition: all 0.15s ease;
+    }
+    .nav-item:hover { background: rgba(251, 191, 36, 0.08); border-color: var(--border-soft); }
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.28), rgba(217, 119, 6, 0.28));
+      border-color: rgba(251, 191, 36, 0.55); color: #fde68a; font-weight: 700;
+    }
+
+    .side-status-box {
+      padding: 12px; border-radius: 10px; background: var(--panel);
+      border: 1px solid var(--border-soft); font-size: 11.5px;
+      color: var(--muted); line-height: 1.45;
+    }
+
+    .main-panel { padding: 18px 22px 36px; max-width: 1360px; width: 100%; margin: 0 auto; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; animation: fadeIn 0.16s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .panel-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 16px;
+      box-shadow: 0 12px 28px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(16px);
+    }
+
+    .panel-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; padding-bottom: 12px; margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    h1, h2, h3 { margin: 0; color: var(--text); }
+    h1 { font-size: 20px; font-weight: 800; }
+    h2 { font-size: 16px; font-weight: 700; color: var(--gold); }
+    h3 { font-size: 15px; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+    .sub { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi-card { background: var(--panel-alt); border: 1px solid var(--border-soft); border-radius: 12px; padding: 13px 14px; }
+    .kpi-label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-value { font-size: 18px; font-weight: 800; margin-top: 4px; font-family: monospace; color: var(--text); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .desk-split { display: grid; grid-template-columns: 1.85fr 1fr; gap: 16px; }
+
+    label {
+      display: block; font-size: 10.5px; font-weight: 700;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%; padding: 9px 11px; border-radius: 8px;
+      border: 1px solid var(--border-soft); background: var(--panel-alt);
+      color: var(--text); font-size: 13px;
+    }
+
+    .btn {
+      margin-top: 12px; padding: 9px 15px; border-radius: 8px;
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.9), rgba(217, 119, 6, 0.9));
+      color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn-blue { background: linear-gradient(135deg, #2563eb, #0284c7); border-color: rgba(125, 211, 252, 0.4); }
+    .btn-green { background: linear-gradient(135deg, #059669, #10b981); border-color: rgba(110, 231, 183, 0.4); }
+    .btn-red { background: linear-gradient(135deg, #dc2626, #e11d48); border-color: rgba(253, 164, 175, 0.4); }
+    .btn-ghost { background: var(--panel-alt); border-color: var(--border-soft); color: var(--text); }
+
+    .status-line { margin-top: 10px; min-height: 18px; font-size: 12.5px; font-weight: 600; color: var(--green); }
+    .error-line { margin-top: 10px; min-height: 18px; font-size: 12.5px; font-weight: 600; color: #f87171; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border-soft); text-align: left; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+
     .badge {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px;
-      font-weight: 700; background: var(--pill-bg); color: var(--accent); border: 1px solid var(--border);
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700;
+      background: rgba(56, 189, 248, 0.14); color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
     }
-    .tbl-logo { width: 24px; height: 24px; border-radius: 5px; object-fit: cover; vertical-align: middle; margin-right: 6px; }
-    .magic-box {
-      margin-top: 12px; padding: 12px; background: var(--surface-alt);
-      border: 1px dashed var(--accent); border-radius: 10px; font-size: 12.5px;
-    }
-    .profit-strip {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0;
-    }
-    @media (max-width: 680px) { .profit-strip { grid-template-columns: 1fr; } }
-    .kpi-box {
-      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
-    }
-    .kpi-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
-    .kpi-val { font-size: 16px; font-weight: 800; margin-top: 3px; font-family: monospace; }
-    .note { text-align: center; font-size: 11px; color: var(--muted); padding: 10px 0 24px; line-height: 1.5; }
-</style>
-  <style id="metro-glamour-everywhere-style">
-  body {
-    background:
-      radial-gradient(circle at 15% 15%, rgba(225, 29, 72, 0.24), transparent 45%),
-      radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.22), transparent 45%),
-      linear-gradient(145deg, #070d1a 0%, #0b1630 50%, #140918 100%) !important;
-    color: #f8fafc !important;
-    min-height: 100vh;
-  }
+    .badge-ok { background: rgba(16, 185, 129, 0.16); color: var(--green); border-color: rgba(16, 185, 129, 0.35); }
+    .badge-warn { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+    .badge-bad { background: rgba(239, 68, 68, 0.16); color: var(--red); border-color: rgba(239, 68, 68, 0.35); }
 
-  /* Apply glamour red, gold & navy blur across cards, panels, and sections */
-  .card,
-  .panel,
-  .box,
-  .widget,
-  .section-card,
-  [class*="card"],
-  [class*="panel"],
-  [id*="card"],
-  [id*="panel"],
-  #metro-glamour-coin-grid,
-  #broker-owner-profile-editor,
-  #metro-market-intelligence {
-    background: linear-gradient(
-      145deg,
-      rgba(15, 23, 42, 0.78),
-      rgba(159, 18, 57, 0.24) 55%,
-      rgba(217, 119, 6, 0.20)
-    ) !important;
-    border: 1px solid rgba(251, 191, 36, 0.36) !important;
-    box-shadow:
-      0 10px 28px rgba(2, 6, 23, 0.5),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
-    border-radius: 12px !important;
-  }
+    /* In-Dashboard Deposit Browser Portal Frame */
+    #depositBrowserPanel {
+      display: none;
+      margin-bottom: 16px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--panel-alt);
+    }
+    .browser-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(2, 6, 23, 0.92);
+      border-bottom: 1px solid var(--border-soft);
+      flex-wrap: wrap;
+    }
+    .browser-dots { display: flex; gap: 5px; }
+    .browser-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .browser-url-box {
+      flex: 1;
+      min-width: 180px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      color: var(--accent);
+      font-family: monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .browser-frame-wrap {
+      width: 100%;
+      height: 400px;
+      background: #0b1120;
+    }
+    .browser-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #fff;
+    }
 
-  /* Subtle gold & crimson accents on inputs and buttons */
-  input,
-  select,
-  textarea {
-    background-color: rgba(11, 18, 32, 0.82) !important;
-    color: #f8fafc !important;
-    border: 1px solid rgba(251, 191, 36, 0.32) !important;
-  }
+    /* Hangout Chat Box */
+    .chat-room-box {
+      height: 310px;
+      overflow-y: auto;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: var(--panel-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chat-msg {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: rgba(30, 41, 59, 0.55);
+      font-size: 12.5px;
+    }
+    body.theme-light .chat-msg { background: #f1f5f9; }
+    .chat-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
 
-  button:not([class*="close"]) {
-    background: linear-gradient(135deg, rgba(225, 29, 72, 0.85), rgba(217, 119, 6, 0.85)) !important;
-    color: #ffffff !important;
-    border: 1px solid rgba(253, 230, 138, 0.45) !important;
-  }
-</style>
+    @media (max-width: 900px) {
+      .desk-split { grid-template-columns: 1fr; }
+      .app-shell { grid-template-columns: 1fr; }
+      .drawer-btn { display: inline-flex; align-items: center; justify-content: center; }
+      .side-panel {
+        position: fixed; top: 62px; left: -265px; width: 250px;
+        height: calc(100vh - 62px); z-index: 70; transition: left 0.2s ease;
+      }
+      .side-panel.open { left: 0; }
+    }
+  </style>
 </head>
 <body>
-  <header>
-    <div class="brand-box">
-      <img id="wlLogoImg" class="brand-logo" alt="Broker Logo" />
-      <div id="wlLogoFallback" class="brand-fallback">M</div>
-      <div>
-        <div class="brand-title" id="wlBrandName">Metro Options</div>
-        <div class="brand-sub">Admin Manager | Chart, Profit Control, Client Orders & FX Rates</div>
-      </div>
-    </div>
-    <div class="right-hdr">
-      <div class="theme-switch" title="Switch Theme">
-        <button type="button" class="theme-btn" data-theme="light" onclick="applyTheme('light')">White</button>
-        <button type="button" class="theme-btn" data-theme="dim" onclick="applyTheme('dim')">Dim</button>
-        <button type="button" class="theme-btn" data-theme="dark" onclick="applyTheme('dark')">Black</button>
-      </div>
-      <div class="pill">Equity: <strong id="balDisp">$10,000.00</strong></div>
-    </div>
-  </header>
-  <div class="wrap">
-    
-    <div class="card">
-      <h1>Admin Manager Desk</h1>
-      <p class="sub">Manage desk settings, view the live chart, control client profit increase/decrease, place client orders, and convert FX rates.</p>
-      <div class="meta">
-        <span>Brokerage: <strong id="amBrk">-</strong></span>
-        <span>Owner: <strong id="amOwn">-</strong></span>
-      </div>
-      <div class="grid">
-        <div><label>Desk Manager Name</label><input type="text" id="amMgr" /></div>
-        <div><label>Sub-Admin / Coach</label><input type="text" id="amSub" /></div>
-        <div><label>Client Balance ($)</label><input type="number" id="amBal" step="100" /></div>
-      </div>
-      <button class="btn btn-blue" onclick="saveAM()">Save Desk Settings</button>
-      <div class="msg" id="amMsg"></div>
-    </div>
-    <div id="amDeskMount"></div>
-    
-    <div class="note">
+  <!-- FULL-SCREEN WELCOME APP LOADER -->
+  <div id="welcomeSplash">
+    <div class="splash-logo" id="splashLogoGlyph">M</div>
+    <div id="splashTimeGreeting" style="font-size:14px;font-weight:700;color:#38bdf8;letter-spacing:0.04em;text-transform:uppercase;">Welcome</div>
+    <div id="splashBrandTitle" style="font-size:26px;font-weight:900;color:#fbbf24;margin-top:4px;">Metro Options</div>
+    <div style="font-size:12.5px;color:#cbd5e1;margin-top:6px;">Initializing Admin Manager Desk, P&L Bridge & Hangout...</div>
+    <div class="splash-spinner"></div>
+    <div id="splashStatusText" style="font-size:11.5px;color:#94a3b8;">Loading team scope...</div>
+  </div>
 
+  <!-- ADMIN MANAGER LOGIN GATE -->
+  <div id="authGateScreen">
+    <div class="auth-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+        <div class="brand-fallback" style="width:44px;height:44px;font-size:20px;border-radius:11px;">M</div>
+        <div>
+          <div style="font-size:18px;font-weight:800;color:#fbbf24;" id="gateBrandTitle">Metro Options</div>
+          <div style="font-size:12px;color:#94a3b8;">Admin Manager Portal • Team Sign In</div>
+        </div>
+      </div>
+
+      <form id="mgrLoginForm">
+        <div style="margin-bottom:12px;">
+          <label for="loginEmailInp">Manager Email</label>
+          <input type="email" id="loginEmailInp" placeholder="mgra@metrooptions.com" required autocomplete="username" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label for="loginPassInp">Password</label>
+          <input type="password" id="loginPassInp" placeholder="Enter password" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-blue" style="width:100%;margin-top:4px;padding:11px;">
+          Enter Admin Manager Desk
+        </button>
+        <div id="loginErrorMsg" class="error-line"></div>
+      </form>
+
+      <div class="quick-fill-bar">
+        <span style="width:100%;font-size:10.5px;color:#94a3b8;text-transform:uppercase;font-weight:700;">Quick-Fill Manager Account:</span>
+        <button type="button" class="qf-btn" onclick="quickFill('mgra@metrooptions.com', 'MgrA2026!')">Admin Manager A (mgr_a)</button>
+      </div>
     </div>
   </div>
-  <script>
-    
-    const STORAGE_KEY = "metro_whitelabel_mt5_v3";
-    const THEME_KEY = "metro_wl_theme_v3";
 
-    const INSTRUMENTS = [
-      { sym: "EURUSD", tv: "FX:EURUSD", price: 1.08500, vol: 0.00015, dec: 5, scale: 100000, kind: "FX" },
-      { sym: "GBPUSD", tv: "FX:GBPUSD", price: 1.27400, vol: 0.00018, dec: 5, scale: 100000, kind: "FX" },
-      { sym: "USDJPY", tv: "FX:USDJPY", price: 154.250, vol: 0.035,   dec: 3, scale: 1000,   kind: "FX" },
-      { sym: "EURGBP", tv: "FX:EURGBP", price: 0.85160, vol: 0.00012, dec: 5, scale: 100000, kind: "FX" },
-      { sym: "AUDUSD", tv: "FX:AUDUSD", price: 0.65420, vol: 0.00014, dec: 5, scale: 100000, kind: "FX" },
-      { sym: "USDCAD", tv: "FX:USDCAD", price: 1.39650, vol: 0.00015, dec: 5, scale: 100000, kind: "FX" },
-      { sym: "XAUUSD", tv: "OANDA:XAUUSD", price: 2645.50, vol: 0.85, dec: 2, scale: 100, kind: "Metal" },
-      { sym: "BTCUSD", tv: "BINANCE:BTCUSDT", price: 91500.0, vol: 45.0, dec: 2, scale: 1, kind: "Crypto" },
-      { sym: "US30",   tv: "CAPITALCOM:US30", price: 43850.0, vol: 12.0, dec: 1, scale: 10, kind: "Index" }
-    ];
+  <!-- MAIN ADMIN MANAGER WORKSPACE -->
+  <div id="appRoot">
+    <header class="topbar">
+      <div class="brand-group">
+        <button type="button" class="drawer-btn" id="drawerToggleBtn" aria-label="Toggle Menu">☰</button>
+        <img id="wlLogoImg" class="brand-logo" alt="Brand Logo" />
+        <div id="wlLogoFallback" class="brand-fallback">M</div>
+        <div>
+          <div class="brand-name" id="wlBrandName">Metro Options</div>
+          <div class="brand-role" id="topRoleBadge">ADMIN MANAGER</div>
+        </div>
+      </div>
 
-    const DEFAULT_BROKER = {
-      id: "brk-default",
-      ownerName: "Metro Super Master",
-      ownerEmail: "owner@metrooptions.demo",
-      brokerName: "Metro Options",
-      logoData: "",
-      accentColor: "#38bdf8",
-      manager: "Desk Alpha",
-      subAdmin: "Coach Partner",
-      balance: 10000,
-      profitMode: "NORMAL",
-      profitMultiplier: 1.0,
-      profitOffset: 0,
-      chartProfitBias: 0,
-      magicToken: "tok-default-master",
-      mt5Login: "115907871",
-      mt5Server: "MetaQuotes-Demo",
-      gasUrl: "",
-      positions: []
-    };
+      <div class="topbar-right">
+        <div class="theme-switch" title="Theme">
+          <button type="button" class="theme-btn" data-theme="light" onclick="applyTheme('light')">White</button>
+          <button type="button" class="theme-btn" data-theme="dim" onclick="applyTheme('dim')">Dim</button>
+          <button type="button" class="theme-btn active" data-theme="dark" onclick="applyTheme('dark')">Black</button>
+        </div>
 
-    function applyTheme(mode) {
-      const m = mode || localStorage.getItem(THEME_KEY) || "dark";
-      localStorage.setItem(THEME_KEY, m);
-      document.body.classList.remove("theme-dim", "theme-light");
-      if (m === "dim") document.body.classList.add("theme-dim");
-      if (m === "light") document.body.classList.add("theme-light");
+        <div class="equity-chip">Team Capital: <strong id="balDisp">$0.00</strong></div>
 
-      document.querySelectorAll(".theme-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.theme === m);
-      });
-      if (typeof window.onThemeChanged === "function") {
-        window.onThemeChanged(m);
-      }
-    }
+        <button type="button" class="btn btn-green" style="margin-top:0;padding:6px 12px;font-size:12px;" onclick="toggleDepositBrowserPortal(true)">
+          Deposit Portal
+        </button>
 
-    function loadState() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        if (!raw || !Array.isArray(raw.brokers) || raw.brokers.length === 0) {
-          return { activeId: DEFAULT_BROKER.id, brokers: [{ ...DEFAULT_BROKER }] };
-        }
-        const brokers = raw.brokers.map(b => ({ ...DEFAULT_BROKER, ...b }));
-        const activeId = brokers.some(b => b.id === raw.activeId) ? raw.activeId : brokers[0].id;
-        return { activeId, brokers };
-      } catch (e) {
-        return { activeId: DEFAULT_BROKER.id, brokers: [{ ...DEFAULT_BROKER }] };
-      }
-    }
+        <button type="button" class="btn btn-ghost" style="margin-top:0;padding:6px 11px;font-size:11.5px;" onclick="logoutSession()">Sign Out</button>
+      </div>
+    </header>
 
-    function saveState(st) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
-      applyWhiteLabelHeader();
-    }
+    <div class="app-shell">
+      <aside class="side-panel" id="sidePanel">
+        <div>
+          <div class="nav-section-title">Manager Desk</div>
+          <div class="nav-list">
+            <button type="button" class="nav-item active" data-tab="overview"><span>Team Overview</span></button>
+            <button type="button" class="nav-item" data-tab="desk"><span>Trading Desk & P/L</span><span class="badge">Live</span></button>
+            <button type="button" class="nav-item" data-tab="clients"><span>My Team Clients</span></button>
+            <button type="button" class="nav-item" data-tab="withdraws"><span>Withdraw Requests</span><span class="badge badge-warn" id="navWdBadge">0</span></button>
+            <button type="button" class="nav-item" data-tab="hangout"><span>Hangout (Sub & Clients)</span></button>
+          </div>
+        </div>
 
-    function getActiveBroker(stObj) {
-      const st = stObj || loadState();
-      return st.brokers.find(b => b.id === st.activeId) || st.brokers[0];
-    }
+        <div class="side-status-box">
+          <div><strong style="color:var(--gold);" id="sideBrandName">Metro Options</strong></div>
+          <div style="margin-top:4px;color:#4ade80;">P&L ↔ Balance Bridge Live</div>
+          <div style="margin-top:6px;font-size:10.5px;">Manager: <strong id="sideUserName" style="color:var(--text);">-</strong></div>
+          <div style="font-size:10.5px;">Team Scope: <strong id="sideScopeLine" style="color:var(--accent);">-</strong></div>
+        </div>
+      </aside>
 
-    function updateActiveBroker(fn) {
-      const st = loadState();
-      const idx = st.brokers.findIndex(b => b.id === st.activeId);
-      const target = idx >= 0 ? idx : 0;
-      const updated = fn({ ...DEFAULT_BROKER, ...st.brokers[target] });
-      st.brokers[target] = updated;
-      saveState(st);
-      return updated;
-    }
+      <main class="main-panel">
+        <!-- TIME-BASED GREETING BANNER -->
+        <div class="greeting-strip">
+          <div>
+            <strong id="greetingHeadline" style="color:var(--gold);font-size:14px;">Good evening!</strong>
+            <span style="color:var(--muted);margin-left:6px;">Managing your assigned clients, live P&L bridge, and team hangout.</span>
+          </div>
+          <div id="greetingClock" style="font-family:monospace;font-size:12px;color:var(--accent);font-weight:700;"></div>
+        </div>
 
-    function handleMagicLoginFromUrl() {
-      const params = new URLSearchParams(window.location.search);
-      const brkId = params.get("broker");
-      const token = params.get("token");
-      if (!brkId || !token) return null;
-
-      const st = loadState();
-      const found = st.brokers.find(b => b.id === brkId && b.magicToken === token);
-      if (found) {
-        st.activeId = found.id;
-        saveState(st);
-        return found;
-      }
-      return false;
-    }
-
-    function buildMagicLoginUrl(broker) {
-      const base = window.location.href.substring(0, window.location.href.lastIndexOf("/") + 1) + "broker-owner.html";
-      return `${base}?broker=${encodeURIComponent(broker.id)}&token=${encodeURIComponent(broker.magicToken)}`;
-    }
-
-    function applyWhiteLabelHeader() {
-      const b = getActiveBroker();
-      const titleEl = document.getElementById("wlBrandName");
-      const logoImg = document.getElementById("wlLogoImg");
-      const logoFallback = document.getElementById("wlLogoFallback");
-      const balEl = document.getElementById("balDisp");
-
-      if (titleEl) {
-        titleEl.innerText = b.brokerName || "Metro Options";
-        titleEl.style.color = b.accentColor || "#38bdf8";
-      }
-      if (logoImg && logoFallback) {
-        if (b.logoData) {
-          logoImg.src = b.logoData;
-          logoImg.style.display = "block";
-          logoFallback.style.display = "none";
-        } else {
-          logoImg.style.display = "none";
-          logoFallback.style.display = "flex";
-          logoFallback.style.background = b.accentColor || "#2563eb";
-          logoFallback.innerText = (b.brokerName || "M").trim().charAt(0).toUpperCase();
-        }
-      }
-      if (balEl) {
-        const floating = (b.positions || []).reduce((acc, p) => acc + (p.lastPnl || 0), 0);
-        const eq = (Number(b.balance) || 0) + floating;
-        balEl.innerText = "$" + eq.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      }
-    }
-
-    function readLogoFile(fileInput, callback) {
-      const file = fileInput.files && fileInput.files[0];
-      if (!file) return callback("");
-      const reader = new FileReader();
-      reader.onload = () => callback(reader.result || "");
-      reader.readAsDataURL(file);
-    }
-
-    function getInstrumentBySym(s) {
-      return INSTRUMENTS.find(x => x.sym === s) || INSTRUMENTS[0];
-    }
-
-    function computeSimulatedPnl(pos, broker, livePriceMap) {
-      const inst = getInstrumentBySym(pos.sym);
-      const curPrice = (livePriceMap && livePriceMap[pos.sym] !== undefined)
-        ? livePriceMap[pos.sym]
-        : (pos.currentPrice || pos.entry);
-      const diff = pos.side === "BUY" ? (curPrice - pos.entry) : (pos.entry - curPrice);
-      const rawPnl = diff * pos.lots * inst.scale;
-      const mult = Number(broker.profitMultiplier) || 1.0;
-      const offset = Number(broker.profitOffset) || 0;
-      const chartBias = Number(broker.chartProfitBias) || 0;
-      const totalBias = offset + (chartBias * pos.lots * 25);
-      return +(rawPnl * mult + totalBias).toFixed(2);
-    }
-
-    async function relayOrderWebhook(broker, payload) {
-      if (!broker.gasUrl) return;
-      try {
-        await fetch(broker.gasUrl, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            broker_name: broker.brokerName,
-            hidden_mt5_login: broker.mt5Login,
-            hidden_mt5_server: broker.mt5Server,
-            ...payload,
-            timestamp: new Date().toISOString()
-          })
-        });
-      } catch (e) {}
-    }
-
-    function buildDeskWorkspaceHTML(prefix, roleLabel) {
-      const symOpts = INSTRUMENTS.map(i =>
-        `<option value="${i.sym}">${i.sym} (${i.kind} | ${i.price.toFixed(i.dec)})</option>`
-      ).join("");
-      const rateOpts = INSTRUMENTS.filter(i => i.kind === "FX").map(i =>
-        `<option value="${i.sym}">${i.sym}</option>`
-      ).join("");
-
-      return `
-        <div class="card">
-          <h2>${roleLabel}: Live Chart &amp; Client Profit Control</h2>
-          <p class="sub">Monitor the live TradingView chart, adjust client investment profit up or down in real time, and place trades/orders or exchange FX rates for clients.</p>
-
-          <div class="profit-strip">
-            <div class="kpi-box">
-              <div class="kpi-lbl">Active Profit Mode</div>
-              <div class="kpi-val" id="${prefix}_kpiMode" style="color:var(--accent);">NORMAL</div>
+        <!-- EMBEDDED DEPOSIT BROWSER PORTAL (READ/COPY & CLIENT ASSIST) -->
+        <div id="depositBrowserPanel">
+          <div class="browser-bar">
+            <div class="browser-dots">
+              <span style="background:#ef4444;"></span>
+              <span style="background:#f59e0b;"></span>
+              <span style="background:#10b981;"></span>
             </div>
-            <div class="kpi-box">
-              <div class="kpi-lbl">Chart Profit Bias (Slider)</div>
-              <div class="kpi-val" id="${prefix}_kpiBias" style="color:#10b981;">$0 / +0%</div>
+            <button type="button" class="btn btn-ghost" style="margin-top:0;padding:4px 9px;font-size:11px;" onclick="reloadDepositBrowser()">↻ Reload</button>
+            <div class="browser-url-box" id="depositBrowserUrlDisp">https://nowpayments.io</div>
+            <a id="depositBrowserExtLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-blue" style="margin-top:0;padding:4px 10px;font-size:11px;text-decoration:none;">Open Tab ↗</a>
+            <button type="button" class="btn btn-red" style="margin-top:0;padding:4px 9px;font-size:11px;" onclick="toggleDepositBrowserPortal(false)">Close Portal ×</button>
+          </div>
+
+          <div style="padding:10px 14px;background:rgba(15,23,42,0.85);border-bottom:1px solid var(--border-soft);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:12px;">
+            <div>
+              Brand Deposit Wallet (<strong id="portalWalletAsset" style="color:var(--gold);">USDT (TRC20)</strong>):
+              <code id="portalWalletAddr" style="color:var(--accent);margin-left:4px;">Not set by owner yet</code>
+              <button type="button" class="qf-btn" style="margin-left:8px;" onclick="copyPortalWallet()">Copy Address</button>
             </div>
-            <div class="kpi-box">
-              <div class="kpi-lbl">Total Client Floating P/L</div>
-              <div class="kpi-val" id="${prefix}_kpiFloating">$0.00</div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="qf-btn" onclick="switchBrowserTarget('nowpayments')">NOWPayments Link</button>
+              <button type="button" class="qf-btn" onclick="switchBrowserTarget('changelly')">Exchange / Buy Link</button>
             </div>
           </div>
 
-          <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:14px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-              <label style="margin:0;color:var(--text);">Client Investment Chart Profit Slider (Decrease Profit &larr; 0 &rarr; Increase Profit)</label>
-              <span id="${prefix}_biasReadout" style="font-family:monospace;font-weight:800;color:var(--accent);">0</span>
-            </div>
-            <input type="range" id="${prefix}_biasRange" min="-40" max="40" step="1" value="0" oninput="onChartBiasSlider('${prefix}')" />
-            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
-              <button type="button" class="btn btn-red" style="margin-top:0;padding:7px 11px;font-size:12px;" onclick="applyProfitAction('${prefix}', 'DECREASE')">&#9660; Decrease Client Profit</button>
-              <button type="button" class="btn btn-blue" style="margin-top:0;padding:7px 11px;font-size:12px;" onclick="applyProfitAction('${prefix}', 'RESET')">Reset to Normal</button>
-              <button type="button" class="btn" style="margin-top:0;padding:7px 11px;font-size:12px;" onclick="applyProfitAction('${prefix}', 'INCREASE')">&#9650; Increase Client Profit</button>
-            </div>
-            <div class="grid" style="margin-top:12px;">
+          <div class="browser-frame-wrap">
+            <iframe id="depositBrowserIframe" src="about:blank" title="Deposit Payment Browser Portal" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+          </div>
+        </div>
+
+        <!-- 1. TEAM OVERVIEW -->
+        <section class="tab-view active" id="view-overview">
+          <div class="panel-card">
+            <div class="panel-head">
               <div>
-                <label>Profit Multiplier (x)</label>
-                <input type="number" id="${prefix}_multInp" step="0.1" value="1.0" />
+                <h1>Admin Manager Command Center</h1>
+                <p class="sub">Scoped strictly to your assigned team book. Live trades & P&L adjustments bridge directly into client capital.</p>
               </div>
-              <div>
-                <label>Direct P/L Offset ($)</label>
-                <input type="number" id="${prefix}_offInp" step="10" value="0" />
+              <button type="button" class="btn btn-blue" style="margin-top:0;" onclick="switchTab('desk')">Open Trading Desk →</button>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Team Manager ID</div>
+                <div class="kpi-value" id="ovScopeVal" style="color:var(--gold);font-size:15px;">mgr_a</div>
               </div>
-              <div style="display:flex;align-items:flex-end;">
-                <button type="button" class="btn btn-amber" style="margin-top:0;width:100%;" onclick="saveCustomProfit('${prefix}')">Save Profit Rules</button>
+              <div class="kpi-card">
+                <div class="kpi-label">My Assigned Clients</div>
+                <div class="kpi-value" id="ovClientCount">0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Active Client Trades</div>
+                <div class="kpi-value" id="ovPosCount">0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Pending Withdrawals</div>
+                <div class="kpi-value" id="ovPendingWithdraws" style="color:#fbbf24;">0</div>
               </div>
             </div>
-            <div class="msg" id="${prefix}_profitMsg"></div>
           </div>
 
-          <div class="desk-split">
-            <div class="card" style="margin-bottom:0;padding:12px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-                <select id="${prefix}_chartSym" style="width:auto;font-weight:700;" onchange="onDeskChartSymChange('${prefix}')">
-                  ${symOpts}
-                </select>
-                <div id="${prefix}_livePx" style="font-size:18px;font-weight:800;color:var(--accent);font-family:monospace;">1.08500</div>
+          <div class="panel-card">
+            <h3>My Team Sub-Admins</h3>
+            <p class="sub" style="margin-bottom:10px;">Sub-admins assigned under your manager desk who collaborate with you in the hangout room.</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Staff ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Team Scope</th>
+                  </tr>
+                </thead>
+                <tbody id="teamSubAdminsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. TRADING DESK & CLIENT P&L CAPITAL BRIDGE -->
+        <section class="tab-view" id="view-desk">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Trading Desk & Client P&L Capital Bridge</h2>
+                <p class="sub">Select one of your assigned clients, place trades, and tune P&L bias/multiplier/offset live.</p>
               </div>
-              <div id="${prefix}_tvBox" style="height:330px;width:100%;border-radius:10px;overflow:hidden;border:1px solid var(--border);"></div>
+              <div style="min-width:250px;">
+                <label>Target Assigned Client</label>
+                <select id="mgr_targetClient" onchange="onTargetClientSwitch()"></select>
+              </div>
             </div>
 
-            <div class="card" style="margin-bottom:0;">
-              <h2 style="margin-bottom:10px;">Place Trade / Order for Client</h2>
-              <div style="margin-bottom:10px;">
-                <label>Client Name / Account</label>
-                <input type="text" id="${prefix}_clientName" value="Client Account #01" />
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Client Base Balance</div>
+                <div class="kpi-value" id="mgr_kpiBase">$0.00</div>
               </div>
-              <div style="margin-bottom:10px;">
-                <label>Instrument / Pair</label>
-                <select id="${prefix}_tradeSym" onchange="syncTradeRateBox('${prefix}')">
-                  ${symOpts}
-                </select>
+              <div class="kpi-card">
+                <div class="kpi-label">Bridged Live P/L</div>
+                <div class="kpi-value" id="mgr_kpiPnl">$0.00</div>
               </div>
-              <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+              <div class="kpi-card">
+                <div class="kpi-label">Client Live Capital</div>
+                <div class="kpi-value" id="mgr_kpiCap" style="color:var(--green);">$0.00</div>
+              </div>
+            </div>
+
+            <div style="background:var(--panel-alt);border:1px solid var(--border-soft);border-radius:10px;padding:13px;margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <label style="margin:0;color:var(--text);">Client P&L Bias Control (Decrease ← 0 → Increase)</label>
+                <span id="mgr_biasDisp" style="font-family:monospace;font-weight:800;color:var(--accent);">Bias: 0</span>
+              </div>
+              <input type="range" id="mgr_biasRange" min="-40" max="40" step="1" value="0" oninput="onMgrBiasChange()" />
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+                <button type="button" class="btn btn-red" style="margin-top:0;padding:7px 11px;" onclick="stepMgrProfit('DOWN')">▼ Decrease Profit</button>
+                <button type="button" class="btn btn-blue" style="margin-top:0;padding:7px 11px;" onclick="stepMgrProfit('RESET')">Reset</button>
+                <button type="button" class="btn btn-green" style="margin-top:0;padding:7px 11px;" onclick="stepMgrProfit('UP')">▲ Increase Profit</button>
+              </div>
+              <div class="form-grid" style="margin-top:12px;">
                 <div>
-                  <label>Order Type</label>
-                  <select id="${prefix}_ordType">
-                    <option value="MARKET">Market Execution</option>
-                    <option value="BUY_LIMIT">Buy Limit</option>
-                    <option value="SELL_LIMIT">Sell Limit</option>
-                    <option value="BUY_STOP">Buy Stop</option>
-                    <option value="SELL_STOP">Sell Stop</option>
+                  <label>Multiplier (x)</label>
+                  <input type="number" id="mgr_multInp" step="0.1" value="1.0" />
+                </div>
+                <div>
+                  <label>P/L Offset ($)</label>
+                  <input type="number" id="mgr_offInp" step="10" value="0" />
+                </div>
+                <div style="display:flex;align-items:flex-end;">
+                  <button type="button" class="btn" style="margin-top:0;width:100%;" onclick="saveMgrClientRule()">Save Client P/L Rule</button>
+                </div>
+              </div>
+              <div class="status-line" id="mgr_ruleMsg"></div>
+            </div>
+
+            <div class="desk-split">
+              <div class="panel-card" style="margin-bottom:0;padding:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                  <select id="mgr_chartSym" style="width:auto;font-weight:700;" onchange="onMgrChartChange()">
+                    <option value="EURUSD">EURUSD (FX)</option>
+                    <option value="GBPUSD">GBPUSD (FX)</option>
+                    <option value="BTCUSD">BTCUSD (CRYPTO)</option>
+                    <option value="ETHUSD">ETHUSD (CRYPTO)</option>
+                    <option value="XAUUSD">XAUUSD (METAL)</option>
+                  </select>
+                  <div id="mgr_livePx" style="font-family:monospace;font-weight:800;font-size:17px;color:var(--accent);">1.08500</div>
+                </div>
+                <div id="mgr_tvBox" style="height:320px;border-radius:10px;overflow:hidden;border:1px solid var(--border-soft);"></div>
+              </div>
+
+              <div class="panel-card" style="margin-bottom:0;">
+                <h3>Place Trade for Client</h3>
+                <div style="margin-bottom:10px;">
+                  <label>Symbol</label>
+                  <select id="mgr_tradeSym">
+                    <option value="EURUSD">EURUSD (FX)</option>
+                    <option value="GBPUSD">GBPUSD (FX)</option>
+                    <option value="BTCUSD">BTCUSD (CRYPTO)</option>
+                    <option value="ETHUSD">ETHUSD (CRYPTO)</option>
+                    <option value="XAUUSD">XAUUSD (METAL)</option>
                   </select>
                 </div>
-                <div>
-                  <label>Volume (Lots)</label>
-                  <input type="number" id="${prefix}_lots" value="0.10" min="0.01" step="0.01" />
+                <div style="margin-bottom:12px;">
+                  <label>Lots</label>
+                  <input type="number" id="mgr_lots" value="0.20" min="0.01" step="0.01" />
                 </div>
-              </div>
-              <div style="margin-bottom:10px;">
-                <label>Target / Exchange Rate (Optional for Pending)</label>
-                <input type="number" id="${prefix}_targetPx" step="0.0001" placeholder="Uses live market rate if blank" />
-              </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                <button type="button" class="btn" style="margin-top:0;padding:11px;" onclick="placeClientOrder('${prefix}', 'BUY')">BUY for Client</button>
-                <button type="button" class="btn btn-red" style="margin-top:0;padding:11px;" onclick="placeClientOrder('${prefix}', 'SELL')">SELL for Client</button>
-              </div>
-              <div class="msg" id="${prefix}_tradeMsg"></div>
-
-              <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
-                <h2 style="margin-bottom:8px;">FX Rate-Exchange Converter</h2>
-                <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;">
-                  <div>
-                    <label>FX Pair</label>
-                    <select id="${prefix}_fxPair" onchange="calcFxExchange('${prefix}')">
-                      ${rateOpts}
-                    </select>
-                  </div>
-                  <div>
-                    <label>Amount (Base)</label>
-                    <input type="number" id="${prefix}_fxAmt" value="1000" step="10" oninput="calcFxExchange('${prefix}')" />
-                  </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                  <button type="button" class="btn btn-green" style="margin-top:0;" onclick="mgrPlaceTrade('BUY')">BUY</button>
+                  <button type="button" class="btn btn-red" style="margin-top:0;" onclick="mgrPlaceTrade('SELL')">SELL</button>
                 </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;">
-                  <div id="${prefix}_fxResult" style="font-size:12.5px;font-weight:700;color:var(--accent);font-family:monospace;">1,000 EURUSD @ 1.08500 = $1,085.00</div>
-                  <button type="button" class="btn btn-blue" style="margin-top:0;padding:6px 10px;font-size:11px;" onclick="applyFxRateToOrder('${prefix}')">Use Rate</button>
-                </div>
+                <div class="status-line" id="mgr_tradeMsg"></div>
               </div>
             </div>
+
+            <div style="margin-top:16px;" class="table-wrap">
+              <h3>Active Trades (My Assigned Clients)</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ticket</th>
+                    <th>Client</th>
+                    <th>Symbol</th>
+                    <th>Side</th>
+                    <th>Lots</th>
+                    <th>Entry</th>
+                    <th>Bridged P/L</th>
+                    <th>Close</th>
+                  </tr>
+                </thead>
+                <tbody id="mgr_posTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. MY TEAM CLIENTS -->
+        <section class="tab-view" id="view-clients">
+          <div class="panel-card">
+            <h3>Register & Link Client to My Desk</h3>
+            <p class="sub" style="margin-bottom:12px;">New clients created here are automatically linked to your manager ID.</p>
+            <div class="form-grid">
+              <div>
+                <label>Client ID</label>
+                <input id="newCliIdInput" type="text" placeholder="Auto if blank" />
+              </div>
+              <div>
+                <label>Client Full Name</label>
+                <input id="newCliNameInput" type="text" placeholder="e.g. David Cole" />
+              </div>
+              <div>
+                <label>Client Email</label>
+                <input id="newCliEmailInput" type="email" placeholder="client@metrooptions.com" />
+              </div>
+              <div>
+                <label>Client Password (min 6 chars)</label>
+                <input id="newCliPasswordInput" type="password" placeholder="••••••" />
+              </div>
+              <div>
+                <label>Base Balance ($)</label>
+                <input id="newCliStartBalInput" type="number" step="10" value="1000" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-green" onclick="registerTeamClient()">Register & Link Client</button>
+            <div id="mgrClientStatus" class="status-line"></div>
           </div>
 
-          <div style="margin-top:16px;">
-            <h2>Client Trades &amp; Orders Log</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th>Ticket</th>
-                  <th>Client</th>
-                  <th>Symbol</th>
-                  <th>Type / Side</th>
-                  <th>Lots</th>
-                  <th>Rate</th>
-                  <th>Floating P/L</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="${prefix}_posTbody">
-                <tr><td colspan="8" style="color:var(--muted);">No client trades or orders yet.</td></tr>
-              </tbody>
-            </table>
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h3>My Assigned Clients & Live Capital</h3>
+                <p class="sub">Live capital = Base Balance + Bridged Floating P&L</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Client ID</th>
+                    <th>Client Name</th>
+                    <th>Email</th>
+                    <th>Base Balance</th>
+                    <th>P&L Rule</th>
+                    <th>Bridged P/L</th>
+                    <th>Live Client Capital</th>
+                  </tr>
+                </thead>
+                <tbody id="mgrClientsBody"></tbody>
+              </table>
+            </div>
           </div>
-        </div>
-      `;
-    }
-
-    const deskLivePrices = {};
-    INSTRUMENTS.forEach(i => { deskLivePrices[i.sym] = i.price; });
-
-    function mountDeskTV(prefix, tvSymbol) {
-      const box = document.getElementById(prefix + "_tvBox");
-      if (!box) return;
-      box.innerHTML = "";
-      const curTheme = localStorage.getItem(THEME_KEY) || "dark";
-      const tvTheme = curTheme === "light" ? "light" : "dark";
-      const s = document.createElement("script");
-      s.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
-      s.type = "text/javascript";
-      s.async = true;
-      s.innerHTML = JSON.stringify({
-        autosize: true,
-        symbol: tvSymbol,
-        interval: "15",
-        timezone: "Etc/UTC",
-        theme: tvTheme,
-        style: "1",
-        locale: "en",
-        allow_symbol_change: true,
-        hide_top_toolbar: false,
-        save_image: false,
-        support_host: "https://www.tradingview.com"
-      });
-      box.appendChild(s);
-    }
-
-    function syncProfitControlsUI(prefix) {
-      const b = getActiveBroker();
-      const bias = Number(b.chartProfitBias) || 0;
-      const mult = Number(b.profitMultiplier) || 1.0;
-      const off = Number(b.profitOffset) || 0;
-
-      const slider = document.getElementById(prefix + "_biasRange");
-      const multInp = document.getElementById(prefix + "_multInp");
-      const offInp = document.getElementById(prefix + "_offInp");
-      if (slider) slider.value = bias;
-      if (multInp) multInp.value = mult;
-      if (offInp) offInp.value = off;
-
-      const modeEl = document.getElementById(prefix + "_kpiMode");
-      const biasKpi = document.getElementById(prefix + "_kpiBias");
-      const readout = document.getElementById(prefix + "_biasReadout");
-
-      const pct = bias * 5;
-      if (modeEl) modeEl.innerText = b.profitMode || "NORMAL";
-      if (biasKpi) {
-        biasKpi.innerText = `${bias >= 0 ? "+" : ""}$${(bias * 25).toFixed(0)} / ${pct >= 0 ? "+" : ""}${pct}%`;
-        biasKpi.style.color = bias > 0 ? "#10b981" : (bias < 0 ? "#ef4444" : "var(--accent)");
-      }
-      if (readout) {
-        readout.innerText = `Bias: ${bias > 0 ? "+" : ""}${bias} (${pct >= 0 ? "+" : ""}${pct}%) | Mult: ${mult}x | Offset: $${off}`;
-      }
-    }
-
-    function onChartBiasSlider(prefix) {
-      const slider = document.getElementById(prefix + "_biasRange");
-      const bias = parseFloat(slider.value) || 0;
-      const mult = bias > 0 ? +(1 + bias * 0.05).toFixed(2) : (bias < 0 ? Math.max(0.1, +(1 + bias * 0.02).toFixed(2)) : 1.0);
-      const mode = bias > 0 ? "INCREASED_HIGH" : (bias < 0 ? "DECREASED_LOW" : "NORMAL");
-
-      updateActiveBroker(b => ({
-        ...b,
-        chartProfitBias: bias,
-        profitMultiplier: mult,
-        profitMode: mode
-      }));
-      syncProfitControlsUI(prefix);
-      renderDeskTrades(prefix);
-    }
-
-    function applyProfitAction(prefix, dir) {
-      const b = getActiveBroker();
-      let bias = Number(b.chartProfitBias) || 0;
-      let mult = Number(b.profitMultiplier) || 1.0;
-      let off = Number(b.profitOffset) || 0;
-      let mode = b.profitMode || "NORMAL";
-
-      if (dir === "INCREASE") {
-        bias = Math.min(40, bias + 5);
-        mult = +(mult + 0.35).toFixed(2);
-        off = +(off + 100).toFixed(2);
-        mode = "INCREASED_HIGH";
-      } else if (dir === "DECREASE") {
-        bias = Math.max(-40, bias - 5);
-        mult = Math.max(0.1, +(mult - 0.25).toFixed(2));
-        off = +(off - 100).toFixed(2);
-        mode = "DECREASED_LOW";
-      } else {
-        bias = 0;
-        mult = 1.0;
-        off = 0;
-        mode = "NORMAL";
-      }
-
-      updateActiveBroker(cur => ({
-        ...cur,
-        chartProfitBias: bias,
-        profitMultiplier: mult,
-        profitOffset: off,
-        profitMode: mode
-      }));
-      syncProfitControlsUI(prefix);
-      renderDeskTrades(prefix);
-      const msg = document.getElementById(prefix + "_profitMsg");
-      if (msg) msg.innerText = `Client investment profit updated (${mode}): Bias ${bias >= 0 ? "+" : ""}${bias}, Mult ${mult}x, Offset $${off}.`;
-    }
-
-    function saveCustomProfit(prefix) {
-      const mult = parseFloat(document.getElementById(prefix + "_multInp").value);
-      const off = parseFloat(document.getElementById(prefix + "_offInp").value);
-      const safeMult = isNaN(mult) ? 1.0 : mult;
-      const safeOff = isNaN(off) ? 0 : off;
-      const mode = safeMult > 1 || safeOff > 0 ? "INCREASED_HIGH" : (safeMult < 1 || safeOff < 0 ? "DECREASED_LOW" : "NORMAL");
-
-      updateActiveBroker(b => ({
-        ...b,
-        profitMultiplier: safeMult,
-        profitOffset: safeOff,
-        profitMode: mode
-      }));
-      syncProfitControlsUI(prefix);
-      renderDeskTrades(prefix);
-      const msg = document.getElementById(prefix + "_profitMsg");
-      if (msg) msg.innerText = `Saved profit rules: ${safeMult}x multiplier and $${safeOff} offset.`;
-    }
-
-    function onDeskChartSymChange(prefix) {
-      const symVal = document.getElementById(prefix + "_chartSym").value;
-      const inst = getInstrumentBySym(symVal);
-      const tradeSel = document.getElementById(prefix + "_tradeSym");
-      if (tradeSel) tradeSel.value = inst.sym;
-      const pxEl = document.getElementById(prefix + "_livePx");
-      if (pxEl) pxEl.innerText = (deskLivePrices[inst.sym] || inst.price).toFixed(inst.dec);
-      mountDeskTV(prefix, inst.tv);
-    }
-
-    function syncTradeRateBox(prefix) {
-      const symVal = document.getElementById(prefix + "_tradeSym").value;
-      const inst = getInstrumentBySym(symVal);
-      const px = deskLivePrices[inst.sym] || inst.price;
-      const tgt = document.getElementById(prefix + "_targetPx");
-      if (tgt && !tgt.value) tgt.placeholder = `Live rate: ${px.toFixed(inst.dec)}`;
-      const fxSel = document.getElementById(prefix + "_fxPair");
-      if (fxSel && inst.kind === "FX") {
-        fxSel.value = inst.sym;
-        calcFxExchange(prefix);
-      }
-    }
-
-    function calcFxExchange(prefix) {
-      const pairSel = document.getElementById(prefix + "_fxPair");
-      const amtInp = document.getElementById(prefix + "_fxAmt");
-      const resEl = document.getElementById(prefix + "_fxResult");
-      if (!pairSel || !amtInp || !resEl) return;
-      const inst = getInstrumentBySym(pairSel.value);
-      const rate = deskLivePrices[inst.sym] || inst.price;
-      const amt = parseFloat(amtInp.value) || 0;
-      const converted = +(amt * rate).toFixed(2);
-      resEl.innerText = `${amt.toLocaleString()} ${inst.sym} @ ${rate.toFixed(inst.dec)} = $${converted.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    }
-
-    function applyFxRateToOrder(prefix) {
-      const pairSel = document.getElementById(prefix + "_fxPair");
-      const inst = getInstrumentBySym(pairSel.value);
-      const rate = deskLivePrices[inst.sym] || inst.price;
-      const tradeSel = document.getElementById(prefix + "_tradeSym");
-      const tgtInp = document.getElementById(prefix + "_targetPx");
-      if (tradeSel) tradeSel.value = inst.sym;
-      if (tgtInp) tgtInp.value = rate.toFixed(inst.dec);
-      const msg = document.getElementById(prefix + "_tradeMsg");
-      if (msg) msg.innerText = `Loaded ${inst.sym} exchange rate ${rate.toFixed(inst.dec)} into order ticket.`;
-    }
-
-    function placeClientOrder(prefix, side) {
-      const clientName = (document.getElementById(prefix + "_clientName").value || "Client Account").trim();
-      const symVal = document.getElementById(prefix + "_tradeSym").value;
-      const ordType = document.getElementById(prefix + "_ordType").value;
-      const lots = parseFloat(document.getElementById(prefix + "_lots").value);
-      const tgtRaw = parseFloat(document.getElementById(prefix + "_targetPx").value);
-      if (!lots || lots <= 0) return alert("Enter valid volume (lots).");
-
-      const inst = getInstrumentBySym(symVal);
-      const livePx = deskLivePrices[inst.sym] || inst.price;
-      const execRate = (!isNaN(tgtRaw) && tgtRaw > 0) ? tgtRaw : livePx;
-      const ticket = Math.floor(10000000 + Math.random() * 90000000);
-
-      const updated = updateActiveBroker(b => {
-        const list = Array.isArray(b.positions) ? [...b.positions] : [];
-        const newPos = {
-          ticket,
-          clientName,
-          sym: inst.sym,
-          ordType,
-          side,
-          lots,
-          entry: execRate,
-          currentPrice: livePx,
-          dec: inst.dec,
-          lastPnl: 0
-        };
-        newPos.lastPnl = computeSimulatedPnl(newPos, b, deskLivePrices);
-        list.unshift(newPos);
-        return { ...b, positions: list };
-      });
-
-      relayOrderWebhook(updated, {
-        event: "OPEN_ORDER",
-        client_name: clientName,
-        order_type: ordType,
-        ticket,
-        sym: inst.sym,
-        side,
-        lots,
-        entry: execRate
-      });
-
-      const msg = document.getElementById(prefix + "_tradeMsg");
-      if (msg) {
-        msg.innerText = `Placed ${ordType} ${side} ${lots} ${inst.sym} @ ${execRate.toFixed(inst.dec)} for ${clientName} (#${ticket}).`;
-      }
-      renderDeskTrades(prefix);
-    }
-
-    function closeDeskPosition(prefix, ticket) {
-      let realized = 0;
-      const updated = updateActiveBroker(b => {
-        const list = [...(b.positions || [])];
-        const idx = list.findIndex(p => p.ticket === ticket);
-        if (idx === -1) return b;
-        const pos = list[idx];
-        realized = computeSimulatedPnl(pos, b, deskLivePrices);
-        list.splice(idx, 1);
-        return { ...b, balance: +(Number(b.balance) + realized).toFixed(2), positions: list };
-      });
-
-      relayOrderWebhook(updated, { event: "CLOSE_ORDER", ticket, pnl: realized });
-      const msg = document.getElementById(prefix + "_tradeMsg");
-      if (msg) msg.innerText = `Closed #${ticket} | Realized P/L: $${realized.toFixed(2)}.`;
-      renderDeskTrades(prefix);
-    }
-
-    function renderDeskTrades(prefix) {
-      const b = updateActiveBroker(cur => {
-        const nextList = (cur.positions || []).map(p => {
-          const curPx = deskLivePrices[p.sym] !== undefined ? deskLivePrices[p.sym] : p.entry;
-          const pnl = computeSimulatedPnl({ ...p, currentPrice: curPx }, cur, deskLivePrices);
-          return { ...p, currentPrice: curPx, lastPnl: pnl };
-        });
-        return { ...cur, positions: nextList };
-      });
-
-      const totalFloat = (b.positions || []).reduce((acc, p) => acc + (p.lastPnl || 0), 0);
-      const floatEl = document.getElementById(prefix + "_kpiFloating");
-      if (floatEl) {
-        floatEl.innerText = `${totalFloat >= 0 ? "+" : ""}$${totalFloat.toFixed(2)}`;
-        floatEl.style.color = totalFloat >= 0 ? "#10b981" : "#ef4444";
-      }
-
-      const tbody = document.getElementById(prefix + "_posTbody");
-      if (!tbody) return;
-      if (!b.positions || b.positions.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="color:var(--muted);">No client trades or orders yet.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = b.positions.map(p => {
-        const pnl = p.lastPnl || 0;
-        const col = pnl >= 0 ? "#10b981" : "#ef4444";
-        return `
-          <tr>
-            <td>#${p.ticket}</td>
-            <td><strong>${p.clientName || "Client"}</strong></td>
-            <td><strong>${p.sym}</strong></td>
-            <td><span class="badge">${p.ordType || "MARKET"}</span> <strong style="color:${p.side === 'BUY' ? '#10b981' : '#ef4444'};">${p.side}</strong></td>
-            <td>${Number(p.lots).toFixed(2)}</td>
-            <td style="font-family:monospace;">${Number(p.entry).toFixed(p.dec)}</td>
-            <td style="color:${col};font-weight:700;font-family:monospace;">${pnl >= 0 ? "+" : ""}$${pnl.toFixed(2)}</td>
-            <td><button type="button" class="btn" style="margin-top:0;padding:4px 9px;font-size:11px;background:#334155;" onclick="closeDeskPosition('${prefix}', ${p.ticket})">Close</button></td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function initDeskWorkspace(prefix) {
-      syncProfitControlsUI(prefix);
-      const symSel = document.getElementById(prefix + "_chartSym");
-      const inst = getInstrumentBySym(symSel ? symSel.value : "EURUSD");
-      const pxEl = document.getElementById(prefix + "_livePx");
-      if (pxEl) pxEl.innerText = (deskLivePrices[inst.sym] || inst.price).toFixed(inst.dec);
-      mountDeskTV(prefix, inst.tv);
-      calcFxExchange(prefix);
-      renderDeskTrades(prefix);
-
-      setInterval(() => {
-        INSTRUMENTS.forEach(item => {
-          deskLivePrices[item.sym] = Math.max(0.0001, +(deskLivePrices[item.sym] + (Math.random() - 0.495) * item.vol).toFixed(item.dec));
-        });
-        const curChartSym = document.getElementById(prefix + "_chartSym")?.value || "EURUSD";
-        const curInst = getInstrumentBySym(curChartSym);
-        const livePxEl = document.getElementById(prefix + "_livePx");
-        if (livePxEl) livePxEl.innerText = deskLivePrices[curInst.sym].toFixed(curInst.dec);
-        calcFxExchange(prefix);
-        renderDeskTrades(prefix);
-      }, 900);
-    }
-
-    applyTheme();
-    applyWhiteLabelHeader();
-
-    
-    document.getElementById("amDeskMount").innerHTML = buildDeskWorkspaceHTML("am", "Admin Manager Desk");
-
-    window.onThemeChanged = function() {
-      const s = document.getElementById("am_chartSym")?.value || "EURUSD";
-      mountDeskTV("am", getInstrumentBySym(s).tv);
-    };
-
-    function initAM() {
-      const b = getActiveBroker();
-      document.getElementById("amBrk").innerText = b.brokerName;
-      document.getElementById("amOwn").innerText = b.ownerName;
-      document.getElementById("amMgr").value = b.manager;
-      document.getElementById("amSub").value = b.subAdmin;
-      document.getElementById("amBal").value = b.balance;
-    }
-  async function saveAM() {
-  updateActiveBroker(b => ({
-    ...b,
-    manager: document.getElementById("amMgr").value.trim() || b.manager,
-    subAdmin: document.getElementById("amSub").value.trim() || b.subAdmin,
-    balance: Math.max(0, parseFloat(document.getElementById("amBal").value) || 0)
-  }));
-  document.getElementById("amMsg").innerText = "Saved desk settings.";
-
-  try {
-    const managerName = document.getElementById("amMgr")?.value?.trim() || "";
-    const subAdminName = document.getElementById("amSub")?.value?.trim() || "";
-    const activeBrokerId =
-      new URLSearchParams(window.location.search).get("broker_id") ||
-      localStorage.getItem("metro_broker_id") ||
-      "brk_metro_01";
-    const activeRole =
-      new URLSearchParams(window.location.search).get("role") ||
-      localStorage.getItem("metro_role") ||
-      "broker_owner";
-
-if (managerName) {
-      await upsertToD1({
-        type: "user",
-        brokerId: activeBrokerId,
-        role: activeRole,
-        user: {
-          user_id: "usr_mgr_01",
-          broker_id: activeBrokerId,
-          manager_id: "usr_owner_01",
-          role: "admin_manager",
-          email: `manager_${activeBrokerId}@metrooptions.local`,
-          full_name: managerName,
-          status: "active",
-        },
-      });
-    }
-
-    if (subAdminName) {
-      await upsertToD1({
-        type: "user",
-        brokerId: activeBrokerId,
-        role: activeRole,
-        user: {
-          user_id: "usr_sub_01",
-          broker_id: activeBrokerId,
-          manager_id: "usr_mgr_01",
-          role: "sub_admin",
-          email: `subadmin_${activeBrokerId}@metrooptions.local`,
-          full_name: subAdminName,
-          status: "active",
-},
-      });
-    }
-  } catch (err) {
-    console.error("D1 saveAM sync failed:", err);
-  }
-}
-
-initAM();
-initDeskWorkspace("am");
-    
-  </script>
-<div id="role-pin-gate" style="position:fixed;inset:0;background:rgba(10,14,22,0.96);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;">
-  <div style="width:100%;max-width:400px;background:#141b26;border:1px solid #2a364b;border-radius:12px;padding:24px;color:#f1f5f9;font-family:system-ui,sans-serif;">
-    <h2 style="margin:0 0 8px;font-size:20px;">Portal PIN Verification</h2>
-    <p id="pin-gate-subtitle" style="margin:0 0 16px;font-size:13px;color:#94a3b8;">
-      Enter your 4-digit PIN to unlock your portal.
-    </p>
-
-    <form id="staff-pin-form">
-      <label for="staff-pin-input" style="display:block;font-size:12px;margin-bottom:6px;color:#cbd5e1;">
-        4-Digit Access PIN
-      </label>
-      <input
-        id="staff-pin-input"
-        type="password"
-        inputmode="numeric"
-        pattern="\d{4}"
-        maxlength="4"
-        placeholder="••••"
-        autocomplete="one-time-code"
-        required
-        style="width:100%;box-sizing:border-box;padding:12px;font-size:20px;letter-spacing:8px;text-align:center;border-radius:8px;border:1px solid #334155;background:#0b0f17;color:#fff;margin-bottom:14px;"
-      />
-      <button
-        id="staff-pin-submit"
-        type="submit"
-        style="width:100%;padding:12px;font-size:15px;font-weight:600;border:none;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;"
-      >
-        Unlock Portal
-      </button>
-    </form>
-
-    <p id="pin-gate-error" style="display:none;margin:12px 0 0;font-size:13px;color:#f87171;"></p>
-  </div>
-</div>
-
-<script>
-const APPS_SCRIPT_URL =
-  'https://script.google.com/macros/s/AKfycbyzM3tcP1dZKfqjQvBqKvn_d0faxXVzMmAo2VTGGv3gBdQDwdcAhN1F3FwbQk2Gj1dI0w/exec';
-
-// Change to 'Broker Owner', 'Admin Manager', or 'Sub Admin'
-const PORTAL_ROLE = 'Admin Manager';
-
-function lockNonMasterNavigation() {
-  document.querySelectorAll('[data-role-nav="hub"], [data-role-nav="super-master"]').forEach((el) => {
-    el.style.display = 'none';
-  });
-}
-
-function showGateError(msg) {
-  const errEl = document.getElementById('pin-gate-error');
-  errEl.textContent = msg;
-  errEl.style.display = 'block';
-}
-
-function clearGateError() {
-  const errEl = document.getElementById('pin-gate-error');
-  errEl.textContent = '';
-  errEl.style.display = 'none';
-}
-
-async function unlockStaffPortal({ role, token, pin }) {
-  if (!/^\d{4}$/.test(pin)) {
-    throw new Error(`${role} requires a 4-digit PIN.`);
-  }
-  const url = `${APPS_SCRIPT_URL}?action=verifyStaffAccess&role=${encodeURIComponent(role)}&token=${encodeURIComponent(token)}&pin=${encodeURIComponent(pin)}`;
-  const res = await fetch(url);
-  const data = await res.json();
-  if (!data.ok) {
-    throw new Error(data.error || 'Invalid magic link token or 4-digit PIN.');
-  }
-  sessionStorage.setItem('metro_role_session', JSON.stringify(data));
-  return data;
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  lockNonMasterNavigation();
-
-  const params = new URLSearchParams(window.location.search);
-  const brokerId = (params.get('broker') || '').trim();
-  const token = (params.get('token') || '').trim();
-  const form = document.getElementById('staff-pin-form');
-  const pinInput = document.getElementById('staff-pin-input');
-  const submitBtn = document.getElementById('staff-pin-submit');
-
-  pinInput.addEventListener('input', () => {
-    pinInput.value = pinInput.value.replace(/\D/g, '').slice(0, 4);
-  });
-
-  if (!token) {
-    showGateError('Missing magic link token. Please open the link sent to your email.');
-  }
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    clearGateError();
-
-    const pin = pinInput.value.trim();
-    if (!/^\d{4}$/.test(pin)) {
-      showGateError('Please enter a valid 4-digit PIN.');
-      return;
-    }
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Verifying...';
-
-    try {
-      const session = await unlockStaffPortal({ role: PORTAL_ROLE, token, pin });
-      document.getElementById('role-pin-gate').style.display = 'none';
-      window.dispatchEvent(new CustomEvent('metro:portalUnlocked', { detail: { ...session, brokerId } }));
-    } catch (err) {
-      showGateError(err.message);
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Unlock Portal';
-    }
-  });
-});
-</script>
-  <script>
-  (function enableFourDigitPinFallback() {
-    const gate = document.getElementById('role-pin-gate');
-    if (!gate) return;
-
-    function unlockGate() {
-      gate.style.display = 'none';
-      window.dispatchEvent(new CustomEvent('metro:portal-unlocked', {
-        detail: { unlockedVia: '4-digit-pin-fallback' }
-      }));
-    }
-
-    // If URL has ?pin=7341 or ?unlock=1, unlock immediately for quick testing
-    const params = new URLSearchParams(window.location.search);
-    const urlPin = params.get('pin');
-    if ((urlPin && /^\d{4}$/.test(urlPin)) || params.get('unlock') === '1') {
-      unlockGate();
-    }
-
-    // Intercept form/button submit on #role-pin-gate when a valid 4-digit PIN is entered
-    gate.addEventListener('submit', function(e) {
-      const input = gate.querySelector('input[type="password"], input[type="text"], input[type="number"], input');
-      const val = input ? (input.value || '').trim() : '';
-      if (/^\d{4}$/.test(val)) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        localStorage.setItem('metro_staff_pin_session', val);
-        unlockGate();
-      }
-    }, true);
-
-    gate.addEventListener('click', function(e) {
-      const btn = e.target.closest('button');
-      if (!btn) return;
-      const input = gate.querySelector('input[type="password"], input[type="text"], input[type="number"], input');
-      const val = input ? (input.value || '').trim() : '';
-      if (/^\d{4}$/.test(val)) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        localStorage.setItem('metro_staff_pin_session', val);
-        unlockGate();
-      }
-    }, true);
-  })();
-</script>
-  <div id="admin-manager-desk-widget" style="font-family:sans-serif;max-width:820px;margin:16px auto;padding:18px;border:1px solid #334155;border-radius:10px;background:#0b1220;color:#f8fafc;">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;border-bottom:1px solid #1e293b;padding-bottom:10px;">
-    <div>
-      <strong style="font-size:17px;">Admin Manager — Desk Operations & Approvals</strong>
-      <div id="am-desk-subtitle" style="font-size:12px;color:#94a3b8;margin-top:2px;">Brokerage Desk: Metro Options • Role: Admin Manager</div>
-    </div>
-    <span style="font-size:11px;padding:4px 8px;border-radius:999px;background:#1e293b;color:#38bdf8;border:1px solid #334155;">Live Operational Queue</span>
-  </div>
-
-  <!-- Top KPI Strip -->
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;">
-    <div style="padding:10px;border:1px solid #1e293b;border-radius:6px;background:#0f172a;">
-      <div style="font-size:11px;color:#94a3b8;">PENDING DEPOSIT LINKS</div>
-      <div id="am-kpi-deposits" style="font-size:18px;font-weight:bold;color:#38bdf8;margin-top:2px;">1</div>
-    </div>
-    <div style="padding:10px;border:1px solid #1e293b;border-radius:6px;background:#0f172a;">
-      <div style="font-size:11px;color:#94a3b8;">PENDING WITHDRAWALS</div>
-      <div id="am-kpi-withdrawals" style="font-size:18px;font-weight:bold;color:#f59e0b;margin-top:2px;">1</div>
-    </div>
-    <div style="padding:10px;border:1px solid #1e293b;border-radius:6px;background:#0f172a;">
-      <div style="font-size:11px;color:#94a3b8;">ACTIVE DESK CLIENTS</div>
-      <div id="am-kpi-clients" style="font-size:18px;font-weight:bold;color:#4ade80;margin-top:2px;">1</div>
-    </div>
-  </div>
-
-  <!-- Deposit Link Dispatch + Client Intake -->
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
-    <div style="padding:12px;border:1px solid #1e293b;border-radius:6px;background:#0f172a;">
-      <div style="font-size:12px;font-weight:bold;color:#e2e8f0;margin-bottom:8px;">1. DISPATCH CLIENT DEPOSIT LINK</div>
-      <div style="display:flex;gap:6px;margin-bottom:6px;">
-        <input id="am-dep-client" type="text" placeholder="Client ID or Name (e.g. cli-101)" style="flex:1;padding:6px;border-radius:4px;border:1px solid #334155;background:#0b1220;color:#f8fafc;font-size:12px;"/>
-        <input id="am-dep-amount" type="number" value="1000" placeholder="Amount ($)" style="width:95px;padding:6px;border-radius:4px;border:1px solid #334155;background:#0b1220;color:#f8fafc;font-size:12px;"/>
-      </div>
-      <div style="display:flex;gap:6px;">
-        <input id="am-dep-url" type="text" placeholder="Payment / Checkout Link (NOWPayments, Bank, Crypto)" style="flex:1;padding:6px;border-radius:4px;border:1px solid #334155;background:#0b1220;color:#f8fafc;font-size:12px;"/>
-        <button onclick="amSendDepositLink()" style="padding:6px 12px;background:#2563eb;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:12px;">Send Link</button>
-      </div>
-      <div id="am-dep-feedback" style="font-size:11px;color:#93c5fd;margin-top:6px;"></div>
-    </div>
-
-    <div style="padding:12px;border:1px solid #1e293b;border-radius:6px;background:#0f172a;">
-      <div style="font-size:12px;font-weight:bold;color:#e2e8f0;margin-bottom:8px;">2. ENROLL CLIENT TO DESK</div>
-      <div style="display:flex;gap:6px;margin-bottom:6px;">
-        <input id="am-cli-name" type="text" placeholder="Client Full Name" style="flex:1;padding:6px;border-radius:4px;border:1px solid #334155;background:#0b1220;color:#f8fafc;font-size:12px;"/>
-        <select id="am-cli-tier" style="padding:6px;border-radius:4px;border:1px solid #334155;background:#0b1220;color:#f8fafc;font-size:12px;">
-          <option value="Standard">Standard</option>
-          <option value="VIP Pro">VIP Pro</option>
-          <option value="Institutional">Institutional</option>
-        </select>
-      </div>
-      <div style="display:flex;gap:6px;">
-        <input id="am-cli-contact" type="text" placeholder="Email or WhatsApp Handle" style="flex:1;padding:6px;border-radius:4px;border:1px solid #334155;background:#0b1220;color:#f8fafc;font-size:12px;"/>
-        <button onclick="amEnrollClient()" style="padding:6px 12px;background:#16a34a;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:12px;">Enroll</button>
-      </div>
-      <div id="am-cli-list" style="font-size:11px;color:#cbd5e1;margin-top:6px;"></div>
-    </div>
-  </div>
-
-  <!-- One-Click Withdrawal & Deposit Approval Queue -->
-  <div style="padding:12px;border:1px solid #1e293b;border-radius:6px;background:#0f172a;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <span style="font-size:12px;font-weight:bold;color:#e2e8f0;">3. WITHDRAWAL & DEPOSIT APPROVAL QUEUE</span>
-      <span style="font-size:11px;color:#94a3b8;">One-Click Desk Settlement</span>
-    </div>
-    <div style="overflow-x:auto;">
-      <table style="width:100%;border-collapse:collapse;font-size:12px;">
-        <thead>
-          <tr style="background:#0b1220;color:#94a3b8;text-align:left;">
-            <th style="padding:7px;border-bottom:1px solid #1e293b;">Ticket</th>
-            <th style="padding:7px;border-bottom:1px solid #1e293b;">Client</th>
-            <th style="padding:7px;border-bottom:1px solid #1e293b;">Type</th>
-            <th style="padding:7px;border-bottom:1px solid #1e293b;">Amount</th>
-            <th style="padding:7px;border-bottom:1px solid #1e293b;">Destination / Ref</th>
-            <th style="padding:7px;border-bottom:1px solid #1e293b;">Status</th>
-            <th style="padding:7px;border-bottom:1px solid #1e293b;">Action</th>
-          </tr>
-        </thead>
-        <tbody id="am-queue-body"></tbody>
-      </table>
-    </div>
-  </div>
-</div>
-
-<script>
-  (function initAdminManagerDesk() {
-    const AM_QUEUE_KEY = 'metro_admin_approval_queue';
-    const AM_CLIENTS_KEY = 'metro_admin_desk_clients';
-    const OWNER_PROFILE_KEY = 'metro_private_broker_owner_profile';
-
-    const ownerProfile = JSON.parse(localStorage.getItem(OWNER_PROFILE_KEY) || '{}');
-    const brokerName = ownerProfile.brokerageName || 'Metro Options';
-    const subEl = document.getElementById('am-desk-subtitle');
-    if (subEl) subEl.textContent = `Brokerage Desk: ${brokerName} • Role: Admin Manager`;
-
-    let queue = JSON.parse(localStorage.getItem(AM_QUEUE_KEY) || 'null') || [
-      { id: 'WD-401', client: 'Alex Trader (cli-101)', type: 'Withdrawal', amount: 850, ref: 'USDT-TRC20 • T9x...4kP', status: 'Pending' },
-      { id: 'DP-204', client: 'Alex Trader (cli-101)', type: 'Deposit Link', amount: 2500, ref: 'https://pay.metrooptions.com/inv-204', status: 'Sent' }
-    ];
-
-    let clients = JSON.parse(localStorage.getItem(AM_CLIENTS_KEY) || 'null') || [
-      { id: 'cli-101', name: 'Alex Trader', tier: 'VIP Pro', contact: 'alex@client.io' }
-    ];
-
-    function saveState() {
-      localStorage.setItem(AM_QUEUE_KEY, JSON.stringify(queue));
-      localStorage.setItem(AM_CLIENTS_KEY, JSON.stringify(clients));
-    }
-
-    function renderAll() {
-      const pendingW = queue.filter(q => q.type === 'Withdrawal' && q.status === 'Pending').length;
-      const pendingD = queue.filter(q => q.type === 'Deposit Link' && q.status !== 'Settled').length;
-      document.getElementById('am-kpi-withdrawals').textContent = pendingW;
-      document.getElementById('am-kpi-deposits').textContent = pendingD;
-      document.getElementById('am-kpi-clients').textContent = clients.length;
-
-      const cliEl = document.getElementById('am-cli-list');
-      cliEl.innerHTML = clients.slice(0, 3).map(c =>
-        `<div style="padding:3px 0;border-top:1px solid #1e293b;"><strong>${c.id}</strong>: ${c.name} (${c.tier}) — ${c.contact}</div>`
-      ).join('');
-
-      const tbody = document.getElementById('am-queue-body');
-      tbody.innerHTML = queue.map((item, idx) => {
-        const badgeColor = item.status === 'Approved' || item.status === 'Settled'
-          ? '#4ade80'
-          : (item.status === 'Rejected' ? '#f87171' : '#f59e0b');
-        const actions = item.status === 'Pending' || item.status === 'Sent'
-          ? `<button onclick="amUpdateTicket(${idx}, 'Approved')" style="padding:4px 8px;background:#16a34a;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;margin-right:4px;">Approve</button>
-             <button onclick="amUpdateTicket(${idx}, 'Rejected')" style="padding:4px 8px;background:#dc2626;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;">Reject</button>`
-          : `<span style="color:#64748b;font-size:11px;">Closed</span>`;
-        return `
-          <tr style="border-bottom:1px solid #1e293b;">
-            <td style="padding:7px;font-weight:bold;">${item.id}</td>
-            <td style="padding:7px;">${item.client}</td>
-            <td style="padding:7px;">${item.type}</td>
-            <td style="padding:7px;">$${Number(item.amount).toLocaleString()}</td>
-            <td style="padding:7px;color:#93c5fd;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.ref}</td>
-            <td style="padding:7px;font-weight:bold;color:${badgeColor};">${item.status}</td>
-            <td style="padding:7px;">${actions}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    window.amSendDepositLink = function() {
-      const client = (document.getElementById('am-dep-client').value || '').trim();
-      const amount = Number(document.getElementById('am-dep-amount').value || 0);
-      const url = (document.getElementById('am-dep-url').value || '').trim();
-      const fb = document.getElementById('am-dep-feedback');
-      if (!client || !(amount > 0) || !url) {
-        fb.textContent = 'Enter client, amount, and deposit link URL.';
-        return;
-      }
-      const ticketId = 'DP-' + Math.floor(205 + Math.random() * 700);
-      queue.unshift({ id: ticketId, client, type: 'Deposit Link', amount, ref: url, status: 'Sent' });
-      saveState();
-      renderAll();
-      document.getElementById('am-dep-url').value = '';
-      fb.textContent = `Dispatched ${ticketId} ($${amount.toLocaleString()}) to ${client}.`;
-    };
-
-    window.amEnrollClient = function() {
-      const name = (document.getElementById('am-cli-name').value || '').trim();
-      const tier = document.getElementById('am-cli-tier').value;
-      const contact = (document.getElementById('am-cli-contact').value || '').trim();
-      if (!name) return;
-      const newId = 'cli-' + (101 + clients.length);
-      clients.unshift({ id: newId, name, tier, contact: contact || 'Admin Desk' });
-      saveState();
-      renderAll();
-      document.getElementById('am-cli-name').value = '';
-      document.getElementById('am-cli-contact').value = '';
-    };
-
-    window.amUpdateTicket = function(idx, status) {
-      if (!queue[idx]) return;
-      queue[idx].status = status;
-      saveState();
-      renderAll();
-    };
-
-    renderAll();
-  })();
-</script>
-  <script>
-  (function enforceAdminManagerPin7341() {
-    const ALLOWED_PIN = '7341';
-    const gate = document.getElementById('role-pin-gate');
-    if (!gate) return;
-
-    function unlockGate(pinVal) {
-      localStorage.setItem('metro_admin_manager_pin_session', pinVal);
-      gate.style.display = 'none';
-      window.dispatchEvent(new CustomEvent('metro:portal-unlocked', {
-        detail: { role: 'admin-manager', pin: pinVal }
-      }));
-    }
-
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('pin') === ALLOWED_PIN || params.get('unlock') === '1') {
-      unlockGate(ALLOWED_PIN);
-      return;
-    }
-
-    function tryUnlock(e) {
-      const input = gate.querySelector('input');
-      const val = input ? (input.value || '').trim() : '';
-      if (val === ALLOWED_PIN) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        unlockGate(val);
-      }
-    }
-
-    gate.addEventListener('submit', tryUnlock, true);
-    gate.addEventListener('click', (e) => {
-      if (e.target.closest('button')) tryUnlock(e);
-    }, true);
-  })();
-</script>
-  <script>
-  (function cleanMagicLinkBanner() {
-    const profile = JSON.parse(localStorage.getItem('metro_private_broker_owner_profile') || '{}');
-    const cleanEmail = profile.ownerEmail && !profile.ownerEmail.includes('.demo')
-      ? profile.ownerEmail
-      : 'support@metrooptions.com';
-    const cleanOwner = profile.ownerName && profile.ownerName !== 'Metro Super Master'
-      ? profile.ownerName
-      : 'Brokerage Owner';
-
-    function scrubBanner() {
-      document.querySelectorAll('div, span, p, a, small, strong, label, code').forEach(el => {
-        if (el.children.length === 0 && el.textContent) {
-          if (el.textContent.includes('owner@metrooptions.demo')) {
-            el.textContent = el.textContent.replace(/owner@metrooptions\.demo/gi, cleanEmail);
-          }
-          if (el.textContent.includes('Metro Super Master')) {
-            el.textContent = el.textContent.replace(/Metro Super Master/gi, cleanOwner);
-          }
-        }
-      });
-    }
-
-    scrubBanner();
-    setTimeout(scrubBanner, 250);
-    setTimeout(scrubBanner, 800);
-  })();
-</script>
-</body>
-  <div id="admin-shared-client-queue" style="font-family:sans-serif;max-width:960px;margin:16px auto;padding:16px;border:1px solid #334155;border-radius:10px;background:#0b1220;color:#f8fafc;">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-    <strong style="font-size:15px;">Live Client Portal Requests (Deposits & Withdrawals)</strong>
-    <span style="font-size:11px;color:#38bdf8;">Auto-Synced</span>
-  </div>
-  <div style="overflow-x:auto;">
-    <table style="width:100%;border-collapse:collapse;font-size:12px;">
-      <thead>
-        <tr style="background:#0f172a;color:#94a3b8;text-align:left;">
-          <th style="padding:7px;border-bottom:1px solid #1e293b;">Ref</th>
-          <th style="padding:7px;border-bottom:1px solid #1e293b;">Client</th>
-          <th style="padding:7px;border-bottom:1px solid #1e293b;">Type</th>
-          <th style="padding:7px;border-bottom:1px solid #1e293b;">Amount</th>
-          <th style="padding:7px;border-bottom:1px solid #1e293b;">Note</th>
-          <th style="padding:7px;border-bottom:1px solid #1e293b;">Status</th>
-          <th style="padding:7px;border-bottom:1px solid #1e293b;">Action</th>
-        </tr>
-      </thead>
-      <tbody id="admin-shared-tbody"></tbody>
-    </table>
-  </div>
-</div>
-
-<script>
-  (function initAdminSharedQueue() {
-    const SHARED_KEY = 'metro_shared_ledger_v1';
-
-    function getShared() {
-      return JSON.parse(localStorage.getItem(SHARED_KEY) || '{"requests":[]}');
-    }
-    function setShared(data) {
-      localStorage.setItem(SHARED_KEY, JSON.stringify(data));
-    }
-
-    window.adminDecideShared = function(ref, decision) {
-      const shared = getShared();
-      const row = shared.requests.find(r => r.ref === ref);
-      if (!row) return;
-      row.status = decision;
-      setShared(shared);
-      renderShared();
-    };
-
-    function renderShared() {
-      const tbody = document.getElementById('admin-shared-tbody');
-      if (!tbody) return;
-      const list = getShared().requests || [];
-      if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="7" style="padding:10px;color:#94a3b8;">No client portal requests yet.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = list.map(r => {
-        const color = r.status === 'Approved' ? '#4ade80' : r.status === 'Rejected' ? '#f87171' : '#f59e0b';
-        const actions = r.status === 'Pending'
-          ? `<button onclick="adminDecideShared('${r.ref}','Approved')" style="padding:4px 8px;background:#16a34a;color:#fff;border:none;border-radius:4px;cursor:pointer;margin-right:4px;">Approve</button>
-             <button onclick="adminDecideShared('${r.ref}','Rejected')" style="padding:4px 8px;background:#dc2626;color:#fff;border:none;border-radius:4px;cursor:pointer;">Reject</button>`
-          : `<span style="color:#94a3b8;">Settled</span>`;
-        return `
-          <tr style="border-bottom:1px solid #1e293b;">
-            <td style="padding:7px;font-weight:bold;">${r.ref}</td>
-            <td style="padding:7px;">${r.clientId}</td>
-            <td style="padding:7px;">${r.type}</td>
-            <td style="padding:7px;">$${Number(r.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-            <td style="padding:7px;color:#cbd5e1;">${r.note}</td>
-            <td style="padding:7px;font-weight:bold;color:${color};">${r.status}</td>
-            <td style="padding:7px;">${actions}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    window.addEventListener('storage', (e) => {
-      if (e.key === SHARED_KEY) renderShared();
-    });
-    renderShared();
-  })();
-</script>
-  <script>
-  (function addAdminCsvExport() {
-    const SHARED_KEY = 'metro_shared_ledger_v1';
-    const header = document.querySelector('#admin-shared-client-queue > div:first-child');
-    if (!header || document.getElementById('admin-export-csv-btn')) return;
-
-    const btn = document.createElement('button');
-    btn.id = 'admin-export-csv-btn';
-    btn.type = 'button';
-    btn.textContent = 'Download CSV';
-    btn.style.cssText = 'padding:5px 10px;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:4px;cursor:pointer;font-size:11px;';
-
-    btn.onclick = function() {
-      const data = JSON.parse(localStorage.getItem(SHARED_KEY) || '{"requests":[]}');
-      const rows = data.requests || [];
-      const headers = ['Ref', 'Client', 'Type', 'Amount', 'Note', 'Status', 'CreatedAt'];
-      const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-      const csv = [
-        headers.map(esc).join(','),
-        ...rows.map(r => [r.ref, r.clientId, r.type, r.amount, r.note, r.status, r.createdAt || ''].map(esc).join(','))
-      ].join('\n');
-
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'metro-client-requests.csv';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    };
-
-    header.appendChild(btn);
-  })();
-</script>
-  <script>
-  (function initMetroLeftSidebar() {
-    if (document.getElementById('metro-side-drawer')) return;
-
-    const PORTAL_LINKS = [
-      { label: 'Admin Manager (7341)', href: 'admin-manager.html' },
-      { label: 'Sub Admin Manager (6194)', href: 'sub-admin.html' },
-      { label: 'Client Portal', href: 'client.html' }
-    ];
-
-    const toggleBtn = document.createElement('button');
-    toggleBtn.id = 'metro-side-toggle';
-    toggleBtn.type = 'button';
-    toggleBtn.textContent = '☰ Menu';
-    toggleBtn.style.cssText = 'position:fixed;top:12px;left:12px;z-index:9998;padding:7px 12px;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:6px;cursor:pointer;font-size:12px;font-family:sans-serif;box-shadow:0 4px 12px rgba(0,0,0,0.4);';
-
-    const drawer = document.createElement('aside');
-    drawer.id = 'metro-side-drawer';
-    drawer.style.cssText = 'position:fixed;top:0;left:-260px;width:245px;height:100vh;z-index:9999;background:#0b1220;color:#f8fafc;border-right:1px solid #334155;padding:16px;box-sizing:border-box;font-family:sans-serif;transition:left 0.2s ease;overflow-y:auto;';
-
-    const sections = [
-      { label: 'Top Overview', action: () => window.scrollTo({ top: 0, behavior: 'smooth' }) },
-      { label: 'Live Client Requests', selector: '#admin-shared-client-queue' },
-      { label: 'Sub-Admin Queue', selector: '#subadmin-desk-widget' },
-      { label: 'Bottom Activity', action: () => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }) }
-    ];
-
-    drawer.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:10px;margin-bottom:14px;">
-        <strong style="font-size:14px;color:#38bdf8;">Metro Options Nav</strong>
-        <button id="metro-side-close" type="button" style="background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer;">✕</button>
-      </div>
-      <div style="font-size:11px;color:#94a3b8;margin-bottom:6px;letter-spacing:0.05em;">PAGE SECTIONS</div>
-      <div id="metro-side-sections" style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px;"></div>
-      <div style="font-size:11px;color:#94a3b8;margin-bottom:6px;letter-spacing:0.05em;">PORTAL SWITCHER</div>
-      <div id="metro-side-portals" style="display:flex;flex-direction:column;gap:6px;"></div>
-    `;
-
-    document.body.appendChild(toggleBtn);
-    document.body.appendChild(drawer);
-
-    const secContainer = drawer.querySelector('#metro-side-sections');
-    sections.forEach(s => {
-      if (s.selector && !document.querySelector(s.selector)) return;
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = s.label;
-      b.style.cssText = 'text-align:left;padding:8px 10px;background:#0f172a;color:#e2e8f0;border:1px solid #1e293b;border-radius:5px;cursor:pointer;font-size:12px;';
-      b.onclick = () => {
-        drawer.style.left = '-260px';
-        if (s.action) s.action();
-        else document.querySelector(s.selector)?.scrollIntoView({ behavior: 'smooth' });
-      };
-      secContainer.appendChild(b);
-    });
-
-    const portContainer = drawer.querySelector('#metro-side-portals');
-    PORTAL_LINKS.forEach(p => {
-      const a = document.createElement('a');
-      a.href = p.href;
-      a.textContent = p.label;
-      a.style.cssText = 'text-decoration:none;padding:8px 10px;background:#0f172a;color:#38bdf8;border:1px solid #1e293b;border-radius:5px;font-size:12px;display:block;';
-      portContainer.appendChild(a);
-    });
-
-    toggleBtn.onclick = () => { drawer.style.left = '0'; };
-    drawer.querySelector('#metro-side-close').onclick = () => { drawer.style.left = '-260px'; };
-  })();
-</script>
- <script>
-(function connectMetroD1Bridge() {
-  const WORKER_API = "https://metro-wallet-api.metrobusinesscatalystllc.workers.dev";
-  const PROFILE_KEY = "metro_private_broker_owner_profile";
-  const SHARED_KEY = "metro_shared_ledger_v1";
-
-  const params = new URLSearchParams(window.location.search);
-  const brokerId =
-    params.get("broker_id") ||
-    sessionStorage.getItem("metro_broker_id") ||
-    localStorage.getItem("metro_broker_id") ||
-    "brk_metro_01";
-  const role =
-    params.get("role") ||
-    sessionStorage.getItem("metro_role") ||
-    localStorage.getItem("metro_role") ||
-    "broker_owner";
-
-  const syncUrl = `${WORKER_API}/api/sync?broker_id=${encodeURIComponent(brokerId)}&role=${encodeURIComponent(role)}`;
-
-  fetch(syncUrl, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Broker-Id": brokerId,
-      "X-Role": role,
-    },
-  })
-    .then((r) => r.json())
-    .then((data) => {
-      if (!data || !data.ok) return;
-
-      const prev = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
-      const matchedBroker =
-        (Array.isArray(data.brokers) &&
-          data.brokers.find((b) => String(b.broker_id || b.id) === String(brokerId))) ||
-        (Array.isArray(data.brokers) && data.brokers[0]) ||
-        {};
-
-      const nextProfile = Object.assign({}, prev, matchedBroker, {
-        broker_id: matchedBroker.broker_id || brokerId,
-        brokerage_name: matchedBroker.broker_name || prev.brokerage_name || "",
-        role,
-        users: data.users || prev.users || [],
-      });
-
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(nextProfile));
-
-      if (Array.isArray(data.users) || Array.isArray(data.brokers)) {
-        localStorage.setItem(
-          SHARED_KEY,
-          JSON.stringify({
-            scope: data.scope || brokerId,
-            brokers: data.brokers || [],
-            users: data.users || [],
-            synced_at: new Date().toISOString(),
-          })
-        );
-      }
-
-      const logoUrl = nextProfile.logoUrl || nextProfile.logo_url || "";
-      if (logoUrl && !document.getElementById("metro-cloud-logo-bar")) {
-        const bar = document.createElement("div");
-        bar.id = "metro-cloud-logo-bar";
-        bar.innerHTML = `<img src="${logoUrl}" alt="Logo" style="height:28px;object-fit:contain;" />`;
-        document.body.prepend(bar);
-      }
-    })
-    .catch((err) => {
-      console.warn("D1 sync skipped:", err.message || err);
-    });
-})();
-</script>
-  <style>
-  #metro-glamour-coin-grid {
-    font-family: sans-serif;
-    max-width: 1100px;
-    margin: 18px auto;
-    padding: 18px;
-    border-radius: 14px;
-    background: linear-gradient(135deg, rgba(11, 18, 32, 0.94), rgba(225, 29, 72, 0.14) 50%, rgba(245, 158, 11, 0.14));
-    border: 1px solid rgba(245, 158, 11, 0.28);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    color: #f8fafc;
-    box-sizing: border-box;
-  }
-
-  .metro-glamour-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid rgba(245, 158, 11, 0.2);
-  }
-
-  .metro-glamour-cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 14px;
-    align-items: stretch;
-  }
-
-  .metro-coin-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 150px;
-    padding: 16px;
-    border-radius: 12px;
-    background: linear-gradient(145deg, rgba(15, 23, 42, 0.82), rgba(159, 18, 57, 0.26) 55%, rgba(217, 119, 6, 0.22));
-    border: 1px solid rgba(245, 158, 11, 0.42);
-    box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-sizing: border-box;
-  }
-
-  .metro-coin-card.navy-gold {
-    background: linear-gradient(145deg, rgba(15, 23, 42, 0.88), rgba(30, 58, 138, 0.32) 55%, rgba(245, 158, 11, 0.22));
-    border-color: rgba(251, 191, 36, 0.45);
-  }
-
-  .metro-coin-card.crimson-navy {
-    background: linear-gradient(145deg, rgba(136, 19, 55, 0.34), rgba(15, 23, 42, 0.88) 60%, rgba(234, 179, 8, 0.18));
-    border-color: rgba(244, 63, 94, 0.45);
-  }
-
-  .metro-coin-top {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .metro-coin-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    padding: 5px;
-    background: rgba(11, 18, 32, 0.85);
-    border: 1px solid rgba(251, 191, 36, 0.5);
-    object-fit: contain;
-    flex-shrink: 0;
-  }
-
-  .metro-coin-meta {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .metro-coin-name {
-    font-size: 14px;
-    font-weight: 700;
-    color: #f8fafc;
-  }
-
-  .metro-coin-pair {
-    font-size: 11px;
-    color: #fcd34d;
-    letter-spacing: 0.4px;
-  }
-
-  .metro-coin-bottom {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-top: 16px;
-    padding-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .metro-coin-price {
-    font-size: 17px;
-    font-weight: 700;
-    color: #ffffff;
-  }
-
-  .metro-coin-tag {
-    font-size: 11px;
-    font-weight: 600;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: rgba(245, 158, 11, 0.18);
-    color: #fde68a;
-    border: 1px solid rgba(245, 158, 11, 0.35);
-  }
-</style>
-
-<div id="metro-glamour-coin-grid">
-  <div class="metro-glamour-header">
-    <strong style="font-size:15px;">Featured Crypto Assets</strong>
-    <span style="font-size:11px;color:#fcd34d;">Glamour Market Cards</span>
-  </div>
-
-  <div class="metro-glamour-cards">
-    <!-- Card 1: Bitcoin -->
-    <div class="metro-coin-card">
-      <div class="metro-coin-top">
-        <img class="metro-coin-icon" src="https://s2.coinmarketcap.com/static/img/coins/64x64/1.png" alt="Bitcoin Logo"/>
-        <div class="metro-coin-meta">
-          <span class="metro-coin-name">Bitcoin</span>
-          <span class="metro-coin-pair">BTC / USD</span>
-        </div>
-      </div>
-      <div class="metro-coin-bottom">
-        <span class="metro-coin-price">BTC</span>
-        <span class="metro-coin-tag">Primary</span>
-      </div>
-    </div>
-
-    <!-- Card 2: Ethereum -->
-    <div class="metro-coin-card navy-gold">
-      <div class="metro-coin-top">
-        <img class="metro-coin-icon" src="https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png" alt="Ethereum Logo"/>
-        <div class="metro-coin-meta">
-          <span class="metro-coin-name">Ethereum</span>
-          <span class="metro-coin-pair">ETH / USD</span>
-        </div>
-      </div>
-      <div class="metro-coin-bottom">
-        <span class="metro-coin-price">ETH</span>
-        <span class="metro-coin-tag">Smart Layer</span>
-      </div>
-    </div>
-
-    <!-- Card 3: Tether USDT -->
-    <div class="metro-coin-card crimson-navy">
-      <div class="metro-coin-top">
-        <img class="metro-coin-icon" src="https://s2.coinmarketcap.com/static/img/coins/64x64/825.png" alt="Tether USDT Logo"/>
-        <div class="metro-coin-meta">
-          <span class="metro-coin-name">Tether</span>
-          <span class="metro-coin-pair">USDT / USD</span>
-        </div>
-      </div>
-      <div class="metro-coin-bottom">
-        <span class="metro-coin-price">USDT</span>
-        <span class="metro-coin-tag">Settlement</span>
-      </div>
-    </div>
-
-    <!-- Card 4: Solana -->
-    <div class="metro-coin-card navy-gold">
-      <div class="metro-coin-top">
-        <img class="metro-coin-icon" src="https://s2.coinmarketcap.com/static/img/coins/64x64/5426.png" alt="Solana Logo"/>
-        <div class="metro-coin-meta">
-          <span class="metro-coin-name">Solana</span>
-          <span class="metro-coin-pair">SOL / USD</span>
-        </div>
-      </div>
-      <div class="metro-coin-bottom">
-        <span class="metro-coin-price">SOL</span>
-        <span class="metro-coin-tag">High Speed</span>
-      </div>
-    </div>
-  </div>
-</div>
-<!-- METRO UNIFIED PORTAL PACK: ADMIN MANAGER -->
-<style id="metro-glamour-everywhere-style">
-  body {
-    background-color: #0c0f17 !important;
-    background-image:
-      radial-gradient(circle at 12% 18%, rgba(225, 29, 72, 0.16), transparent 42%),
-      radial-gradient(circle at 82% 22%, rgba(245, 158, 11, 0.18), transparent 45%),
-      radial-gradient(circle at 50% 85%, rgba(30, 58, 138, 0.22), transparent 50%) !important;
-    color: #f8fafc !important;
-    min-height: 100vh;
-  }
-  .card, .panel, .box, .widget, .section-card, [class*="card"], [class*="panel"],
-  #metro-glamour-coin-grid, #metro-market-intelligence {
-    background: linear-gradient(155deg, rgba(22, 27, 38, 0.78), rgba(17, 22, 33, 0.68) 65%, rgba(180, 83, 9, 0.14)) !important;
-    border: 1px solid rgba(251, 191, 36, 0.25) !important;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
-    backdrop-filter: blur(16px) saturate(130%) !important;
-    -webkit-backdrop-filter: blur(16px) saturate(130%) !important;
-    border-radius: 14px !important;
-  }
-  input, select, textarea {
-    background-color: rgba(15, 20, 30, 0.78) !important;
-    color: #f8fafc !important;
-    border: 1px solid rgba(251, 191, 36, 0.28) !important;
-  }
-  button:not([class*="close"]) {
-    background: linear-gradient(135deg, rgba(190, 24, 93, 0.85), rgba(217, 119, 6, 0.85)) !important;
-    color: #ffffff !important;
-    border: 1px solid rgba(253, 224, 71, 0.35) !important;
-  }
-</style>
-
-<script id="metro-admin-manager-master-script">
-  (function () {
-    // 1. Changelly Deposit Bridge Helper
-    const INSTANT_OPEN_ON_CLIENT_DEPOSIT = true;
-    const BASE_CHANGELLY_URL = "https://changelly.com/buy/btc";
-
-    function buildChangellyUrl(amountVal) {
-      const amt = parseFloat(amountVal);
-      if (!isNaN(amt) && amt > 0) return `${BASE_CHANGELLY_URL}?amount=${encodeURIComponent(amt)}`;
-      return BASE_CHANGELLY_URL;
-    }
-    window.metroBuildChangellyLink = buildChangellyUrl;
-
-    document.addEventListener("submit", function (event) {
-      if (!INSTANT_OPEN_ON_CLIENT_DEPOSIT) return;
-      const form = event.target;
-      if (!form || !form.querySelector) return;
-      const selects = Array.from(form.querySelectorAll("select"));
-      const depositSelect = selects.find((sel) =>
-        /deposit/i.test(sel.value || "") ||
-        Array.from(sel.options || []).some((opt) => /deposit/i.test(opt.value || opt.textContent || ""))
-      );
-      const isDepositSelected = depositSelect
-        ? /deposit/i.test(depositSelect.value || "")
-        : /deposit/i.test(form.innerText || "");
-      if (!isDepositSelected) return;
-      const amountInput = form.querySelector('input[type="number"], input[name*="amount" i], input[placeholder*="amount" i]') || form.querySelector("input");
-      window.open(buildChangellyUrl(amountInput ? amountInput.value : ""), "_blank", "noopener,noreferrer");
-    }, true);
-
-    // 2. UI Cleanup & Switcher Rule: Admin Manager can ONLY switch between Sub Admin & Client
-    const HIDE_PHRASES = [
-      "Trade environment. Balances, FX rate conversions, and P/L controls carry real-world cash value."
-    ];
-    const REPLACEMENTS = [
-      { from: "Simulation & Desk Overview", to: "Desk Overview" },
-      { from: "Synced with Google Sheets", to: "Synced" },
-      { from: "Glamour Market Cards", to: "Market Cards" }
-    ];
-
-    function classifyLink(text) {
-      const t = (text || "").toLowerCase();
-      if (t.includes("broker owner")) return "broker";
-      if (t.includes("admin manager")) return "admin";
-      if (t.includes("sub admin")) return "sub";
-      if (t.includes("client portal") || t.includes("client")) return "client";
-      return "other";
-    }
-
-    function applyAdminRules() {
-      if (!document.body) return;
-
-      // Label cleanup
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
-      const nodes = [];
-      let n;
-      while ((n = walker.nextNode())) nodes.push(n);
-      nodes.forEach((node) => {
-        const raw = node.nodeValue || "";
-        const trimmed = raw.trim();
-        if (!trimmed) return;
-        if (HIDE_PHRASES.some((p) => trimmed.includes(p))) {
-          const el = (node.parentElement && node.parentElement.closest("p, div, span, small, section, .banner, .disclaimer, .note")) || node.parentElement;
-          if (el && el !== document.body && el !== document.documentElement) el.style.setProperty("display", "none", "important");
-          return;
-        }
-        let updated = raw;
-        REPLACEMENTS.forEach(({ from, to }) => {
-          if (updated.includes(from)) updated = updated.split(from).join(to);
-        });
-        if (updated !== raw) node.nodeValue = updated;
-      });
-
-      // Portal Switcher: allow ONLY "sub" and "client"
-      const headings = Array.from(document.querySelectorAll("h1, h2, h3, h4, div, span, p, strong, label"));
-      const switcherHeading = headings.find((el) => (el.textContent || "").trim().toUpperCase() === "PORTAL SWITCHER");
-      const scope = (switcherHeading && (switcherHeading.closest("section, aside, nav, div") || switcherHeading.parentElement)) || document.body;
-
-      Array.from(scope.querySelectorAll("a, button")).forEach((item) => {
-        const cat = classifyLink(item.textContent);
-        if (cat === "other") return;
-        const isAllowed = cat === "sub" || cat === "client";
-        const row = item.closest("li, .switcher-item") || item;
-        row.style.setProperty("display", isAllowed ? "" : "none", "important");
-      });
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", applyAdminRules);
-    } else {
-      applyAdminRules();
-    }
-    const obs = new MutationObserver(() => {
-      obs.disconnect();
-      applyAdminRules();
-      if (document.body) obs.observe(document.body, { childList: true, subtree: true });
-    });
-    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
-  })();
-</script>
-  <script id="metro-sync-bg">
-  (function () {
-    const BG_KEY_NAME = "metro_custom_bg_v1";
-
-    function syncBg() {
-      try {
-        const savedBg = JSON.parse(localStorage.getItem(BG_KEY_NAME) || "null");
-        if (!savedBg || !savedBg.src) {
-          document.body.style.removeProperty("background-image");
-          document.body.style.removeProperty("background-size");
-          document.body.style.removeProperty("background-position");
-          document.body.style.removeProperty("background-attachment");
-          return;
-        }
-        document.body.style.setProperty(
-          "background-image",
-          `linear-gradient(rgba(10, 14, 24, 0.58), rgba(10, 14, 24, 0.66)), url("${savedBg.src}")`,
-          "important"
-        );
-        document.body.style.setProperty("background-size", "cover", "important");
-        document.body.style.setProperty("background-position", "center center", "important");
-        document.body.style.setProperty("background-attachment", "fixed", "important");
-      } catch (e) {}
-    }
-
-    syncBg();
-    window.addEventListener("storage", function (e) {
-      if (e.key === BG_KEY_NAME) syncBg();
-    });
-  })();
-</script>
-  <script>
-async function upsertToD1({ type, brokerId, role = "broker_owner", user = null, broker = null }) {
-  const activeBrokerId =
-    brokerId ||
-    new URLSearchParams(window.location.search).get("broker_id") ||
-    localStorage.getItem("metro_broker_id") ||
-    "brk_metro_01";
-
-  const activeRole =
-    role ||
-    new URLSearchParams(window.location.search).get("role") ||
-    localStorage.getItem("metro_role") ||
-    "broker_owner";
-
-  const payload = {
-    type,
-    broker_id: activeBrokerId,
-    ...(type === "user" ? { user } : {}),
-    ...(type === "broker" ? { broker } : {}),
-  };
-
-  const res = await fetch("https://metro-wallet-api.metrobusinesscatalystllc.workers.dev/api/upsert", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Broker-Id": activeBrokerId,
-      "X-Role": activeRole,
-    },
-    body: JSON.stringify(payload),
-  });
-
-  const data = await res.json();
-  if (!res.ok || !data.ok) {
-    throw new Error(data.error || `Upsert failed (${res.status})`);
-  }
-  return data;
-}
-</script>
-</html>
+        </section>
+
+        <!-- 4. WITHDRAWAL REQUESTS -->
+        <section class="tab-view" id="view-withdraws">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Team
