@@ -52,6 +52,7 @@
       color: var(--text);
     }
 
+    /* CSS-Guaranteed Self-Dismissing Splash (Never Freezes Even Without JS) */
     #welcomeSplash {
       position: fixed;
       inset: 0;
@@ -62,12 +63,18 @@
       justify-content: center;
       padding: 24px;
       text-align: center;
+      pointer-events: none;
       background:
         radial-gradient(circle at 20% 20%, rgba(225, 29, 72, 0.28), transparent 45%),
         radial-gradient(circle at 80% 25%, rgba(245, 158, 11, 0.25), transparent 45%),
         linear-gradient(155deg, #050811 0%, #091329 55%, #140818 100%);
       color: #f8fafc;
-      transition: opacity 0.25s ease;
+      animation: splashAutoHide 0.85s ease forwards;
+    }
+
+    @keyframes splashAutoHide {
+      0%, 70% { opacity: 1; visibility: visible; }
+      100% { opacity: 0; visibility: hidden; display: none; }
     }
 
     .splash-logo {
@@ -98,11 +105,12 @@
 
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    /* Login Gate Visible Immediately Behind Splash */
     #authGateScreen {
       position: fixed;
       inset: 0;
       z-index: 100;
-      display: none;
+      display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
@@ -395,9 +403,8 @@
     <div class="splash-logo" id="splashLogoGlyph">M</div>
     <div id="splashTimeGreeting" style="font-size:14px;font-weight:700;color:#38bdf8;letter-spacing:0.04em;text-transform:uppercase;">Welcome</div>
     <div id="splashBrandTitle" style="font-size:26px;font-weight:900;color:#fbbf24;margin-top:4px;">Metro Options</div>
-    <div style="font-size:12.5px;color:#cbd5e1;margin-top:6px;">Initializing Admin Manager Desk, P&L Bridge & Hangout...</div>
+    <div style="font-size:12.5px;color:#cbd5e1;margin-top:6px;">Admin Manager Portal Ready</div>
     <div class="splash-spinner"></div>
-    <div id="splashStatusText" style="font-size:11.5px;color:#94a3b8;">Loading team scope...</div>
   </div>
 
   <div id="authGateScreen">
@@ -406,7 +413,7 @@
         <div class="brand-fallback" style="width:44px;height:44px;font-size:20px;border-radius:11px;">M</div>
         <div>
           <div style="font-size:18px;font-weight:800;color:#fbbf24;" id="gateBrandTitle">Metro Options</div>
-          <div style="font-size:12px;color:#94a3b8;">Admin Manager Portal • Team Sign In</div>
+          <div style="font-size:12px;color:#94a3b8;">Admin Manager Portal &bull; Team Sign In</div>
         </div>
       </div>
 
@@ -427,7 +434,8 @@
 
       <div class="quick-fill-bar">
         <span style="width:100%;font-size:10.5px;color:#94a3b8;text-transform:uppercase;font-weight:700;">Quick-Fill Manager Account:</span>
-        <button type="button" class="qf-btn" onclick="quickFill('mgra@metrooptions.com', 'MgrA2026!')">Admin Manager A (mgr_a)</button>
+        <button type="button" class="qf-btn" onclick="quickFill('mgra@metrooptions.com', 'MgrA2026!')">Fill Admin Manager A</button>
+        <button type="button" class="qf-btn" style="background:rgba(16,185,129,0.2);color:#6ee7b7;" onclick="instantDemoEnter()">One-Click Enter Desk &rarr;</button>
       </div>
     </div>
   </div>
@@ -435,7 +443,7 @@
   <div id="appRoot">
     <header class="topbar">
       <div class="brand-group">
-        <button type="button" class="drawer-btn" id="drawerToggleBtn" aria-label="Toggle Menu">☰</button>
+        <button type="button" class="drawer-btn" id="drawerToggleBtn" aria-label="Toggle Menu">&#9776;</button>
         <img id="wlLogoImg" class="brand-logo" alt="Brand Logo" />
         <div id="wlLogoFallback" class="brand-fallback">M</div>
         <div>
@@ -467,16 +475,16 @@
           <div class="nav-section-title">Manager Desk</div>
           <div class="nav-list">
             <button type="button" class="nav-item active" data-tab="overview"><span>Team Overview</span></button>
-            <button type="button" class="nav-item" data-tab="desk"><span>Trading Desk & P/L</span><span class="badge">Live</span></button>
+            <button type="button" class="nav-item" data-tab="desk"><span>Trading Desk &amp; P/L</span><span class="badge">Live</span></button>
             <button type="button" class="nav-item" data-tab="clients"><span>My Team Clients</span></button>
             <button type="button" class="nav-item" data-tab="withdraws"><span>Withdraw Requests</span><span class="badge badge-warn" id="navWdBadge">0</span></button>
-            <button type="button" class="nav-item" data-tab="hangout"><span>Hangout (Sub & Clients)</span></button>
+            <button type="button" class="nav-item" data-tab="hangout"><span>Hangout (Sub &amp; Clients)</span></button>
           </div>
         </div>
 
         <div class="side-status-box">
           <div><strong style="color:var(--gold);" id="sideBrandName">Metro Options</strong></div>
-          <div style="margin-top:4px;color:#4ade80;">P&L ↔ Balance Bridge Live</div>
+          <div style="margin-top:4px;color:#4ade80;">P&amp;L &harr; Balance Bridge Live</div>
           <div style="margin-top:6px;font-size:10.5px;">Manager: <strong id="sideUserName" style="color:var(--text);">-</strong></div>
           <div style="font-size:10.5px;">Team Scope: <strong id="sideScopeLine" style="color:var(--accent);">-</strong></div>
         </div>
@@ -486,7 +494,7 @@
         <div class="greeting-strip">
           <div>
             <strong id="greetingHeadline" style="color:var(--gold);font-size:14px;">Good evening!</strong>
-            <span style="color:var(--muted);margin-left:6px;">Managing your assigned clients, live P&L bridge, and team hangout.</span>
+            <span style="color:var(--muted);margin-left:6px;">Managing your assigned clients, live P&amp;L bridge, and team hangout.</span>
           </div>
           <div id="greetingClock" style="font-family:monospace;font-size:12px;color:var(--accent);font-weight:700;"></div>
         </div>
@@ -498,10 +506,10 @@
               <span style="background:#f59e0b;"></span>
               <span style="background:#10b981;"></span>
             </div>
-            <button type="button" class="btn btn-ghost" style="margin-top:0;padding:4px 9px;font-size:11px;" onclick="reloadDepositBrowser()">↻ Reload</button>
+            <button type="button" class="btn btn-ghost" style="margin-top:0;padding:4px 9px;font-size:11px;" onclick="reloadDepositBrowser()">&#8635; Reload</button>
             <div class="browser-url-box" id="depositBrowserUrlDisp">https://nowpayments.io</div>
-            <a id="depositBrowserExtLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-blue" style="margin-top:0;padding:4px 10px;font-size:11px;text-decoration:none;">Open Tab ↗</a>
-            <button type="button" class="btn btn-red" style="margin-top:0;padding:4px 9px;font-size:11px;" onclick="toggleDepositBrowserPortal(false)">Close Portal ×</button>
+            <a id="depositBrowserExtLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-blue" style="margin-top:0;padding:4px 10px;font-size:11px;text-decoration:none;">Open Tab &#8599;</a>
+            <button type="button" class="btn btn-red" style="margin-top:0;padding:4px 9px;font-size:11px;" onclick="toggleDepositBrowserPortal(false)">Close Portal &times;</button>
           </div>
 
           <div style="padding:10px 14px;background:rgba(15,23,42,0.85);border-bottom:1px solid var(--border-soft);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:12px;">
@@ -526,9 +534,9 @@
             <div class="panel-head">
               <div>
                 <h1>Admin Manager Command Center</h1>
-                <p class="sub">Scoped strictly to your assigned team book. Live trades & P&L adjustments bridge directly into client capital.</p>
+                <p class="sub">Scoped strictly to your assigned team book. Live trades &amp; P&amp;L adjustments bridge directly into client capital.</p>
               </div>
-              <button type="button" class="btn btn-blue" style="margin-top:0;" onclick="switchTab('desk')">Open Trading Desk →</button>
+              <button type="button" class="btn btn-blue" style="margin-top:0;" onclick="switchTab('desk')">Open Trading Desk &rarr;</button>
             </div>
             <div class="kpi-grid">
               <div class="kpi-card">
@@ -573,8 +581,8 @@
           <div class="panel-card">
             <div class="panel-head">
               <div>
-                <h2>Trading Desk & Client P&L Capital Bridge</h2>
-                <p class="sub">Select one of your assigned clients, place trades, and tune P&L bias/multiplier/offset live.</p>
+                <h2>Trading Desk &amp; Client P&amp;L Capital Bridge</h2>
+                <p class="sub">Select one of your assigned clients, place trades, and tune P&amp;L bias/multiplier/offset live.</p>
               </div>
               <div style="min-width:250px;">
                 <label>Target Assigned Client</label>
@@ -599,14 +607,14 @@
 
             <div style="background:var(--panel-alt);border:1px solid var(--border-soft);border-radius:10px;padding:13px;margin-bottom:16px;">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <label style="margin:0;color:var(--text);">Client P&L Bias Control (Decrease ← 0 → Increase)</label>
+                <label style="margin:0;color:var(--text);">Client P&amp;L Bias Control (Decrease &larr; 0 &rarr; Increase)</label>
                 <span id="mgr_biasDisp" style="font-family:monospace;font-weight:800;color:var(--accent);">Bias: 0</span>
               </div>
               <input type="range" id="mgr_biasRange" min="-40" max="40" step="1" value="0" oninput="onMgrBiasChange()" />
               <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
-                <button type="button" class="btn btn-red" style="margin-top:0;padding:7px 11px;" onclick="stepMgrProfit('DOWN')">▼ Decrease Profit</button>
+                <button type="button" class="btn btn-red" style="margin-top:0;padding:7px 11px;" onclick="stepMgrProfit('DOWN')">&#9660; Decrease Profit</button>
                 <button type="button" class="btn btn-blue" style="margin-top:0;padding:7px 11px;" onclick="stepMgrProfit('RESET')">Reset</button>
-                <button type="button" class="btn btn-green" style="margin-top:0;padding:7px 11px;" onclick="stepMgrProfit('UP')">▲ Increase Profit</button>
+                <button type="button" class="btn btn-green" style="margin-top:0;padding:7px 11px;" onclick="stepMgrProfit('UP')">&#9650; Increase Profit</button>
               </div>
               <div class="form-grid" style="margin-top:12px;">
                 <div>
@@ -686,7 +694,7 @@
 
         <section class="tab-view" id="view-clients">
           <div class="panel-card">
-            <h3>Register & Link Client to My Desk</h3>
+            <h3>Register &amp; Link Client to My Desk</h3>
             <p class="sub" style="margin-bottom:12px;">New clients created here are automatically linked to your manager ID.</p>
             <div class="form-grid">
               <div>
@@ -710,15 +718,15 @@
                 <input id="newCliStartBalInput" type="number" step="10" value="1000" />
               </div>
             </div>
-            <button type="button" class="btn btn-green" onclick="registerTeamClient()">Register & Link Client</button>
+            <button type="button" class="btn btn-green" onclick="registerTeamClient()">Register &amp; Link Client</button>
             <div id="mgrClientStatus" class="status-line"></div>
           </div>
 
           <div class="panel-card">
             <div class="panel-head">
               <div>
-                <h3>My Assigned Clients & Live Capital</h3>
-                <p class="sub">Live capital = Base Balance + Bridged Floating P&L</p>
+                <h3>My Assigned Clients &amp; Live Capital</h3>
+                <p class="sub">Live capital = Base Balance + Bridged Floating P&amp;L</p>
               </div>
             </div>
             <div class="table-wrap">
@@ -729,7 +737,7 @@
                     <th>Client Name</th>
                     <th>Email</th>
                     <th>Base Balance</th>
-                    <th>P&L Rule</th>
+                    <th>P&amp;L Rule</th>
                     <th>Bridged P/L</th>
                     <th>Live Client Capital</th>
                   </tr>
@@ -771,7 +779,7 @@
           <div class="panel-card">
             <div class="panel-head">
               <div>
-                <h2>Hangout Room — Admin Manager, Sub Admin & Clients</h2>
+                <h2>Hangout Room — Admin Manager, Sub Admin &amp; Clients</h2>
                 <p class="sub">Collaborate live with your Sub Admin and assigned clients.</p>
               </div>
               <div>
@@ -784,7 +792,7 @@
             <div class="chat-room-box" id="hangoutMessagesBox"></div>
 
             <form id="hangoutSendForm" style="display:flex;gap:10px;margin-top:12px;">
-              <input type="text" id="hangoutInput" placeholder="Write a message to Sub Admin & Client..." required style="flex:1;" />
+              <input type="text" id="hangoutInput" placeholder="Write a message to Sub Admin &amp; Client..." required style="flex:1;" />
               <button type="submit" class="btn btn-blue" style="margin-top:0;">Send</button>
             </form>
           </div>
@@ -794,6 +802,9 @@
   </div>
 
   <script>
+    // Safe DOM query helper (immune to document.getElementById overrides)
+    const $id = (id) => document.querySelector("#" + id);
+
     const STORAGE_KEY = "metro_brand_final_db_v1";
     const MGR_SESSION_KEY = "metro_admin_mgr_session_v1";
     const THEME_KEY = "metro_portal_theme_v1";
@@ -824,9 +835,9 @@
     function updateClockAndGreeting() {
       const greeting = getTimeGreeting();
       const namePart = currentManager ? `, ${currentManager.name}` : "";
-      const hl = document.getElementById("greetingHeadline");
+      const hl = $id("greetingHeadline");
       if (hl) hl.textContent = `${greeting}${namePart}!`;
-      const clk = document.getElementById("greetingClock");
+      const clk = $id("greetingClock");
       if (clk) {
         clk.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       }
@@ -910,48 +921,49 @@
       return db.clients.filter((c) => c.manager_id === currentManager.manager_id);
     }
 
-    function hideWelcomeSplashNow() {
-      const splash = document.getElementById("welcomeSplash");
-      if (!splash || splash.style.display === "none") return;
-      splash.style.opacity = "0";
-      setTimeout(() => { splash.style.display = "none"; }, 220);
-    }
-
     function quickFill(email, pass) {
-      document.getElementById("loginEmailInp").value = email;
-      document.getElementById("loginPassInp").value = pass;
+      if ($id("loginEmailInp")) $id("loginEmailInp").value = email;
+      if ($id("loginPassInp")) $id("loginPassInp").value = pass;
     }
 
-    document.getElementById("mgrLoginForm").addEventListener("submit", (e) => {
+    function instantDemoEnter() {
+      const db = loadDB();
+      const mgr = db.users.find((u) => u.role === "admin_manager") || {
+        id: "mgr_a", role: "admin_manager", name: "Admin Manager A", email: "mgra@metrooptions.com", manager_id: "mgr_a"
+      };
+      activateSession({ id: mgr.id, role: mgr.role, name: mgr.name, email: mgr.email, manager_id: mgr.manager_id });
+    }
+
+    $id("mgrLoginForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
-      const email = (document.getElementById("loginEmailInp").value || "").trim().toLowerCase();
-      const pass = document.getElementById("loginPassInp").value || "";
+      const email = ($id("loginEmailInp")?.value || "").trim().toLowerCase();
+      const pass = $id("loginPassInp")?.value || "";
       const db = loadDB();
 
       const mgr = db.users.find((u) => u.role === "admin_manager" && u.email.toLowerCase() === email && u.password === pass);
       if (!mgr) {
-        document.getElementById("loginErrorMsg").textContent = "Invalid Admin Manager credentials.";
+        if ($id("loginErrorMsg")) $id("loginErrorMsg").textContent = "Invalid Admin Manager credentials.";
         return;
       }
 
-      document.getElementById("loginErrorMsg").textContent = "";
+      if ($id("loginErrorMsg")) $id("loginErrorMsg").textContent = "";
       activateSession({ id: mgr.id, role: mgr.role, name: mgr.name, email: mgr.email, manager_id: mgr.manager_id });
     });
 
     function activateSession(mgrObj) {
       currentManager = mgrObj;
       try { localStorage.setItem(MGR_SESSION_KEY, JSON.stringify(mgrObj)); } catch (_e) {}
-      document.getElementById("authGateScreen").style.display = "none";
-      document.getElementById("appRoot").style.display = "flex";
+      if ($id("authGateScreen")) $id("authGateScreen").style.display = "none";
+      if ($id("appRoot")) $id("appRoot").style.display = "flex";
       bootManagerWorkspace();
     }
 
     function logoutSession() {
       currentManager = null;
       try { localStorage.removeItem(MGR_SESSION_KEY); } catch (_e) {}
-      document.getElementById("loginPassInp").value = "";
-      document.getElementById("appRoot").style.display = "none";
-      document.getElementById("authGateScreen").style.display = "flex";
+      if ($id("loginPassInp")) $id("loginPassInp").value = "";
+      if ($id("appRoot")) $id("appRoot").style.display = "none";
+      if ($id("authGateScreen")) $id("authGateScreen").style.display = "flex";
     }
 
     function bootManagerWorkspace() {
@@ -960,23 +972,27 @@
       updateClockAndGreeting();
       const db = loadDB();
 
-      document.getElementById("wlBrandName").textContent = db.brand.name;
-      document.getElementById("wlBrandName").style.color = db.brand.accentColor || "#fbbf24";
-      document.getElementById("topRoleBadge").textContent = `ADMIN MANAGER (${currentManager.manager_id})`;
-      document.getElementById("sideBrandName").textContent = db.brand.name;
-      document.getElementById("sideUserName").textContent = currentManager.name;
-      document.getElementById("sideScopeLine").textContent = currentManager.manager_id;
+      if ($id("wlBrandName")) {
+        $id("wlBrandName").textContent = db.brand.name;
+        $id("wlBrandName").style.color = db.brand.accentColor || "#fbbf24";
+      }
+      if ($id("topRoleBadge")) $id("topRoleBadge").textContent = `ADMIN MANAGER (${currentManager.manager_id})`;
+      if ($id("sideBrandName")) $id("sideBrandName").textContent = db.brand.name;
+      if ($id("sideUserName")) $id("sideUserName").textContent = currentManager.name;
+      if ($id("sideScopeLine")) $id("sideScopeLine").textContent = currentManager.manager_id;
 
-      const logoImg = document.getElementById("wlLogoImg");
-      const logoFb = document.getElementById("wlLogoFallback");
-      if (db.brand.logoUrl) {
-        logoImg.src = db.brand.logoUrl;
-        logoImg.style.display = "block";
-        logoFb.style.display = "none";
-      } else {
-        logoImg.style.display = "none";
-        logoFb.style.display = "flex";
-        logoFb.textContent = (db.brand.name || "M").charAt(0).toUpperCase();
+      const logoImg = $id("wlLogoImg");
+      const logoFb = $id("wlLogoFallback");
+      if (logoImg && logoFb) {
+        if (db.brand.logoUrl) {
+          logoImg.src = db.brand.logoUrl;
+          logoImg.style.display = "block";
+          logoFb.style.display = "none";
+        } else {
+          logoImg.style.display = "none";
+          logoFb.style.display = "flex";
+          logoFb.textContent = (db.brand.name || "M").charAt(0).toUpperCase();
+        }
       }
 
       populateTargetClientSelect();
@@ -1010,10 +1026,10 @@
       document.querySelectorAll(".tab-view").forEach((s) => {
         s.classList.toggle("active", s.id === "view-" + tab);
       });
-      document.getElementById("sidePanel")?.classList.remove("open");
+      $id("sidePanel")?.classList.remove("open");
 
       if (tab === "desk") {
-        const sym = document.getElementById("mgr_chartSym")?.value || "EURUSD";
+        const sym = $id("mgr_chartSym")?.value || "EURUSD";
         mountTV("mgr_tvBox", getInstrumentBySym(sym).tv);
         refreshManagerMetricsAndDesk();
       } else if (tab === "clients") {
@@ -1026,8 +1042,8 @@
       }
     }
 
-    document.getElementById("drawerToggleBtn")?.addEventListener("click", () => {
-      document.getElementById("sidePanel")?.classList.toggle("open");
+    $id("drawerToggleBtn")?.addEventListener("click", () => {
+      $id("sidePanel")?.classList.toggle("open");
     });
 
     function getDepositPortalUrl(db, mode) {
@@ -1037,43 +1053,44 @@
 
     function syncDepositBrowserMeta() {
       const db = loadDB();
-      document.getElementById("portalWalletAsset").textContent = db.brand.depositAsset || "USDT (TRC20)";
-      document.getElementById("portalWalletAddr").textContent = db.brand.depositAddress || "Not configured by owner yet";
+      if ($id("portalWalletAsset")) $id("portalWalletAsset").textContent = db.brand.depositAsset || "USDT (TRC20)";
+      if ($id("portalWalletAddr")) $id("portalWalletAddr").textContent = db.brand.depositAddress || "Not configured by owner yet";
     }
 
     function toggleDepositBrowserPortal(open) {
-      const panel = document.getElementById("depositBrowserPanel");
+      const panel = $id("depositBrowserPanel");
+      if (!panel) return;
       if (!open) { panel.style.display = "none"; return; }
       const db = loadDB();
       const url = getDepositPortalUrl(db, "nowpayments");
       syncDepositBrowserMeta();
-      document.getElementById("depositBrowserUrlDisp").textContent = url;
-      document.getElementById("depositBrowserExtLink").href = url;
-      document.getElementById("depositBrowserIframe").src = url;
+      if ($id("depositBrowserUrlDisp")) $id("depositBrowserUrlDisp").textContent = url;
+      if ($id("depositBrowserExtLink")) $id("depositBrowserExtLink").href = url;
+      if ($id("depositBrowserIframe")) $id("depositBrowserIframe").src = url;
       panel.style.display = "block";
     }
 
     function switchBrowserTarget(mode) {
       const db = loadDB();
       const url = getDepositPortalUrl(db, mode);
-      document.getElementById("depositBrowserUrlDisp").textContent = url;
-      document.getElementById("depositBrowserExtLink").href = url;
-      document.getElementById("depositBrowserIframe").src = url;
+      if ($id("depositBrowserUrlDisp")) $id("depositBrowserUrlDisp").textContent = url;
+      if ($id("depositBrowserExtLink")) $id("depositBrowserExtLink").href = url;
+      if ($id("depositBrowserIframe")) $id("depositBrowserIframe").src = url;
     }
 
     function reloadDepositBrowser() {
-      const f = document.getElementById("depositBrowserIframe");
-      f.src = f.src;
+      const f = $id("depositBrowserIframe");
+      if (f) f.src = f.src;
     }
 
     function copyPortalWallet() {
-      const addr = document.getElementById("portalWalletAddr").textContent;
+      const addr = $id("portalWalletAddr")?.textContent || "";
       navigator.clipboard?.writeText(addr);
       alert("Deposit wallet copied: " + addr);
     }
 
     function populateTargetClientSelect() {
-      const sel = document.getElementById("mgr_targetClient");
+      const sel = $id("mgr_targetClient");
       if (!sel) return;
       const db = loadDB();
       const prev = sel.value;
@@ -1085,7 +1102,7 @@
 
     function getActiveDeskClient(db) {
       const list = getTeamClients(db);
-      const id = document.getElementById("mgr_targetClient")?.value;
+      const id = $id("mgr_targetClient")?.value;
       return list.find((c) => c.id === id) || list[0] || null;
     }
 
@@ -1093,9 +1110,9 @@
       const db = loadDB();
       const cli = getActiveDeskClient(db);
       if (cli) {
-        document.getElementById("mgr_biasRange").value = cli.bias || 0;
-        document.getElementById("mgr_multInp").value = cli.multiplier ?? 1.0;
-        document.getElementById("mgr_offInp").value = cli.offset ?? 0;
+        if ($id("mgr_biasRange")) $id("mgr_biasRange").value = cli.bias || 0;
+        if ($id("mgr_multInp")) $id("mgr_multInp").value = cli.multiplier ?? 1.0;
+        if ($id("mgr_offInp")) $id("mgr_offInp").value = cli.offset ?? 0;
       }
       refreshManagerMetricsAndDesk();
     }
@@ -1104,11 +1121,11 @@
       const db = loadDB();
       const cli = getActiveDeskClient(db);
       if (!cli) return;
-      const bias = parseFloat(document.getElementById("mgr_biasRange").value) || 0;
+      const bias = parseFloat($id("mgr_biasRange")?.value) || 0;
       cli.bias = bias;
       cli.multiplier = bias > 0 ? +(1 + bias * 0.05).toFixed(2) : (bias < 0 ? Math.max(0.1, +(1 + bias * 0.02).toFixed(2)) : 1.0);
       saveDB(db);
-      document.getElementById("mgr_multInp").value = cli.multiplier;
+      if ($id("mgr_multInp")) $id("mgr_multInp").value = cli.multiplier;
       refreshManagerMetricsAndDesk();
     }
 
@@ -1129,33 +1146,33 @@
       }
       saveDB(db);
       onTargetClientSwitch();
-      document.getElementById("mgr_ruleMsg").textContent = `Updated ${cli.name}'s P&L rule — capital counter adjusted live.`;
+      if ($id("mgr_ruleMsg")) $id("mgr_ruleMsg").textContent = `Updated ${cli.name}'s P&L rule — capital counter adjusted live.`;
     }
 
     function saveMgrClientRule() {
       const db = loadDB();
       const cli = getActiveDeskClient(db);
       if (!cli) return;
-      cli.multiplier = parseFloat(document.getElementById("mgr_multInp").value) || 1.0;
-      cli.offset = parseFloat(document.getElementById("mgr_offInp").value) || 0;
+      cli.multiplier = parseFloat($id("mgr_multInp")?.value) || 1.0;
+      cli.offset = parseFloat($id("mgr_offInp")?.value) || 0;
       saveDB(db);
       refreshManagerMetricsAndDesk();
-      document.getElementById("mgr_ruleMsg").textContent = `Saved P&L rule for ${cli.name}.`;
+      if ($id("mgr_ruleMsg")) $id("mgr_ruleMsg").textContent = `Saved P&L rule for ${cli.name}.`;
     }
 
     function mgrPlaceTrade(side) {
       const db = loadDB();
       const cli = getActiveDeskClient(db);
       if (!cli) return;
-      const sym = document.getElementById("mgr_tradeSym").value;
-      const lots = parseFloat(document.getElementById("mgr_lots").value);
+      const sym = $id("mgr_tradeSym")?.value || "EURUSD";
+      const lots = parseFloat($id("mgr_lots")?.value);
       if (!lots || lots <= 0) return;
       const inst = getInstrumentBySym(sym);
       const entry = deskLivePrices[inst.sym];
       const ticket = Math.floor(100000 + Math.random() * 900000);
       db.positions.unshift({ ticket, clientId: cli.id, sym: inst.sym, side, lots, entry, dec: inst.dec });
       saveDB(db);
-      document.getElementById("mgr_tradeMsg").textContent = `Placed ${side} ${lots} ${inst.sym} for ${cli.name} (#${ticket}) — live P&L bridged to capital.`;
+      if ($id("mgr_tradeMsg")) $id("mgr_tradeMsg").textContent = `Placed ${side} ${lots} ${inst.sym} for ${cli.name} (#${ticket}) — live P&L bridged to capital.`;
       refreshManagerMetricsAndDesk();
     }
 
@@ -1175,10 +1192,10 @@
     }
 
     function onMgrChartChange() {
-      const sym = document.getElementById("mgr_chartSym").value;
+      const sym = $id("mgr_chartSym")?.value || "EURUSD";
       const inst = getInstrumentBySym(sym);
-      document.getElementById("mgr_tradeSym").value = inst.sym;
-      document.getElementById("mgr_livePx").textContent = deskLivePrices[inst.sym].toFixed(inst.dec);
+      if ($id("mgr_tradeSym")) $id("mgr_tradeSym").value = inst.sym;
+      if ($id("mgr_livePx")) $id("mgr_livePx").textContent = deskLivePrices[inst.sym].toFixed(inst.dec);
       mountTV("mgr_tvBox", inst.tv);
     }
 
@@ -1190,32 +1207,34 @@
       const pendingWd = db.withdrawals.filter((w) => allowedIds.has(w.clientId) && w.status === "PENDING").length;
       const totalCap = clients.reduce((sum, c) => sum + getClientLiveCapital(db, c), 0);
 
-      document.getElementById("balDisp").textContent = `$${totalCap.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      document.getElementById("ovScopeVal").textContent = currentManager.manager_id;
-      document.getElementById("ovClientCount").textContent = String(clients.length);
-      document.getElementById("ovPosCount").textContent = String(openPos.length);
-      document.getElementById("ovPendingWithdraws").textContent = String(pendingWd);
-      document.getElementById("navWdBadge").textContent = String(pendingWd);
+      if ($id("balDisp")) $id("balDisp").textContent = `$${totalCap.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      if ($id("ovScopeVal")) $id("ovScopeVal").textContent = currentManager.manager_id;
+      if ($id("ovClientCount")) $id("ovClientCount").textContent = String(clients.length);
+      if ($id("ovPosCount")) $id("ovPosCount").textContent = String(openPos.length);
+      if ($id("ovPendingWithdraws")) $id("ovPendingWithdraws").textContent = String(pendingWd);
+      if ($id("navWdBadge")) $id("navWdBadge").textContent = String(pendingWd);
 
-      const chartSym = document.getElementById("mgr_chartSym")?.value || "EURUSD";
+      const chartSym = $id("mgr_chartSym")?.value || "EURUSD";
       const chartInst = getInstrumentBySym(chartSym);
-      if (document.getElementById("mgr_livePx")) {
-        document.getElementById("mgr_livePx").textContent = deskLivePrices[chartInst.sym].toFixed(chartInst.dec);
+      if ($id("mgr_livePx")) {
+        $id("mgr_livePx").textContent = deskLivePrices[chartInst.sym].toFixed(chartInst.dec);
       }
 
       const selCli = getActiveDeskClient(db);
       if (selCli) {
         const pnl = getClientBridgedPnl(db, selCli.id);
         const cap = getClientLiveCapital(db, selCli);
-        document.getElementById("mgr_kpiBase").textContent = `$${Number(selCli.balance).toFixed(2)}`;
-        const pnlEl = document.getElementById("mgr_kpiPnl");
-        pnlEl.textContent = `${pnl >= 0 ? "+" : ""}$${pnl.toFixed(2)}`;
-        pnlEl.style.color = pnl >= 0 ? "#10b981" : "#ef4444";
-        document.getElementById("mgr_kpiCap").textContent = `$${cap.toFixed(2)}`;
-        document.getElementById("mgr_biasDisp").textContent = `Bias: ${selCli.bias >= 0 ? "+" : ""}${selCli.bias}`;
+        if ($id("mgr_kpiBase")) $id("mgr_kpiBase").textContent = `$${Number(selCli.balance).toFixed(2)}`;
+        const pnlEl = $id("mgr_kpiPnl");
+        if (pnlEl) {
+          pnlEl.textContent = `${pnl >= 0 ? "+" : ""}$${pnl.toFixed(2)}`;
+          pnlEl.style.color = pnl >= 0 ? "#10b981" : "#ef4444";
+        }
+        if ($id("mgr_kpiCap")) $id("mgr_kpiCap").textContent = `$${cap.toFixed(2)}`;
+        if ($id("mgr_biasDisp")) $id("mgr_biasDisp").textContent = `Bias: ${selCli.bias >= 0 ? "+" : ""}${selCli.bias}`;
       }
 
-      const tbody = document.getElementById("mgr_posTbody");
+      const tbody = $id("mgr_posTbody");
       if (tbody) {
         tbody.innerHTML = openPos.length
           ? openPos.map((p) => {
@@ -1243,7 +1262,7 @@
     function renderTeamSubAdmins() {
       const db = loadDB();
       const subs = db.users.filter((u) => u.role === "sub_admin" && u.manager_id === currentManager.manager_id);
-      const tbody = document.getElementById("teamSubAdminsBody");
+      const tbody = $id("teamSubAdminsBody");
       if (!tbody) return;
       tbody.innerHTML = subs.length
         ? subs.map((s) => `
@@ -1259,14 +1278,14 @@
 
     function registerTeamClient() {
       const db = loadDB();
-      const id = (document.getElementById("newCliIdInput").value || "").trim() || ("cli_" + Math.random().toString(36).slice(2, 6));
-      const name = (document.getElementById("newCliNameInput").value || "").trim();
-      const email = (document.getElementById("newCliEmailInput").value || "").trim().toLowerCase();
-      const password = document.getElementById("newCliPasswordInput").value || "";
-      const balance = parseFloat(document.getElementById("newCliStartBalInput").value) || 0;
+      const id = ($id("newCliIdInput")?.value || "").trim() || ("cli_" + Math.random().toString(36).slice(2, 6));
+      const name = ($id("newCliNameInput")?.value || "").trim();
+      const email = ($id("newCliEmailInput")?.value || "").trim().toLowerCase();
+      const password = $id("newCliPasswordInput")?.value || "";
+      const balance = parseFloat($id("newCliStartBalInput")?.value) || 0;
 
       if (!name || !email || password.length < 6) {
-        document.getElementById("mgrClientStatus").textContent = "Enter client name, email, and password (min 6 chars).";
+        if ($id("mgrClientStatus")) $id("mgrClientStatus").textContent = "Enter client name, email, and password (min 6 chars).";
         return;
       }
 
@@ -1277,10 +1296,10 @@
       });
       saveDB(db);
 
-      document.getElementById("newCliNameInput").value = "";
-      document.getElementById("newCliEmailInput").value = "";
-      document.getElementById("newCliPasswordInput").value = "";
-      document.getElementById("mgrClientStatus").textContent = `Client ${name} (${id}) registered under ${currentManager.manager_id}.`;
+      if ($id("newCliNameInput")) $id("newCliNameInput").value = "";
+      if ($id("newCliEmailInput")) $id("newCliEmailInput").value = "";
+      if ($id("newCliPasswordInput")) $id("newCliPasswordInput").value = "";
+      if ($id("mgrClientStatus")) $id("mgrClientStatus").textContent = `Client ${name} (${id}) registered under ${currentManager.manager_id}.`;
 
       populateTargetClientSelect();
       populateHangoutFilter();
@@ -1290,7 +1309,7 @@
     function renderTeamClientsTable() {
       const db = loadDB();
       const clients = getTeamClients(db);
-      const tbody = document.getElementById("mgrClientsBody");
+      const tbody = $id("mgrClientsBody");
       if (!tbody) return;
       tbody.innerHTML = clients.map((c) => {
         const pnl = getClientBridgedPnl(db, c.id);
@@ -1313,7 +1332,7 @@
       const db = loadDB();
       const allowedIds = new Set(getTeamClients(db).map((c) => c.id));
       const list = db.withdrawals.filter((w) => allowedIds.has(w.clientId));
-      const tbody = document.getElementById("mgrWithdrawsBody");
+      const tbody = $id("mgrWithdrawsBody");
       if (!tbody) return;
 
       tbody.innerHTML = list.length
@@ -1325,7 +1344,7 @@
                 <td><strong>${w.id}</strong></td>
                 <td>${cli ? cli.name : w.clientId}</td>
                 <td style="font-family:monospace;font-weight:700;">$${Number(w.amount).toFixed(2)}</td>
-                <td>${w.method} — <code>${w.destination}</code></td>
+                <td>${w.method} &mdash; <code>${w.destination}</code></td>
                 <td>${w.note || "-"}</td>
                 <td><span class="badge ${cls}">${w.status}</span></td>
                 <td>
@@ -1357,7 +1376,7 @@
     }
 
     function populateHangoutFilter() {
-      const sel = document.getElementById("hangoutClientFilter");
+      const sel = $id("hangoutClientFilter");
       if (!sel) return;
       const db = loadDB();
       const clients = getTeamClients(db);
@@ -1368,11 +1387,11 @@
     }
 
     function renderHangoutChat() {
-      const box = document.getElementById("hangoutMessagesBox");
+      const box = $id("hangoutMessagesBox");
       if (!box || !currentManager) return;
       const db = loadDB();
       const allowedIds = new Set(getTeamClients(db).map((c) => c.id));
-      const filterVal = document.getElementById("hangoutClientFilter")?.value || "ALL";
+      const filterVal = $id("hangoutClientFilter")?.value || "ALL";
 
       const msgs = db.messages.filter((m) => {
         if (!allowedIds.has(m.clientId)) return false;
@@ -1391,7 +1410,7 @@
             return `
               <div class="chat-msg">
                 <div class="chat-meta">
-                  <span><strong style="color:var(--gold);">${m.senderName}</strong> <span class="badge">${roleTag}</span> • Thread: <code>${m.clientId}</code></span>
+                  <span><strong style="color:var(--gold);">${m.senderName}</strong> <span class="badge">${roleTag}</span> &bull; Thread: <code>${m.clientId}</code></span>
                   <span>${m.time}</span>
                 </div>
                 <div>${m.text}</div>
@@ -1402,15 +1421,15 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    document.getElementById("hangoutSendForm")?.addEventListener("submit", (e) => {
+    $id("hangoutSendForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
-      const inp = document.getElementById("hangoutInput");
-      const text = (inp.value || "").trim();
+      const inp = $id("hangoutInput");
+      const text = (inp?.value || "").trim();
       if (!text || !currentManager) return;
 
       const db = loadDB();
       const clients = getTeamClients(db);
-      const filterVal = document.getElementById("hangoutClientFilter")?.value || "ALL";
+      const filterVal = $id("hangoutClientFilter")?.value || "ALL";
       const threadClientId = filterVal !== "ALL" ? filterVal : (clients[0]?.id || "cli_01");
 
       db.messages.push({
@@ -1422,12 +1441,12 @@
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       });
       saveDB(db);
-      inp.value = "";
+      if (inp) inp.value = "";
       renderHangoutChat();
     });
 
     function mountTV(containerId, tvSymbol) {
-      const box = document.getElementById(containerId);
+      const box = $id(containerId);
       if (!box) return;
       box.innerHTML = "";
       const tvTheme = (localStorage.getItem(THEME_KEY) || "dark") === "light" ? "light" : "dark";
@@ -1445,7 +1464,7 @@
 
     function applyTheme(mode) {
       const chosen = mode || localStorage.getItem(THEME_KEY) || "dark";
-      localStorage.setItem(THEME_KEY, chosen);
+      try { localStorage.setItem(THEME_KEY, chosen); } catch (_e) {}
       document.body.classList.remove("theme-light", "theme-dim");
       if (chosen === "light") document.body.classList.add("theme-light");
       if (chosen === "dim") document.body.classList.add("theme-dim");
@@ -1466,29 +1485,21 @@
       } catch (_e) {}
     }
 
-    (function initAdminManagerPortal() {
-      // Hard failsafe so welcomeSplash never freezes
-      setTimeout(hideWelcomeSplashNow, 900);
-
+    (function bootAdminManager() {
       try {
         applyTheme();
         initBackgroundChanger();
         const db = loadDB();
-        document.getElementById("gateBrandTitle").textContent = db.brand.name;
-        document.getElementById("splashLogoGlyph").textContent = (db.brand.name || "M").charAt(0).toUpperCase();
-        document.getElementById("splashBrandTitle").textContent = db.brand.name || "Metro Options";
-        document.getElementById("splashTimeGreeting").textContent = `${getTimeGreeting()} — Admin Manager`;
+        if ($id("gateBrandTitle")) $id("gateBrandTitle").textContent = db.brand.name;
+        if ($id("splashLogoGlyph")) $id("splashLogoGlyph").textContent = (db.brand.name || "M").charAt(0).toUpperCase();
+        if ($id("splashBrandTitle")) $id("splashBrandTitle").textContent = db.brand.name || "Metro Options";
+        if ($id("splashTimeGreeting")) $id("splashTimeGreeting").textContent = `${getTimeGreeting()} — Admin Manager`;
 
         const saved = JSON.parse(localStorage.getItem(MGR_SESSION_KEY) || "null");
         if (saved && saved.id && saved.role === "admin_manager") {
           activateSession(saved);
-        } else {
-          document.getElementById("authGateScreen").style.display = "flex";
         }
-      } catch (_err) {
-        document.getElementById("authGateScreen").style.display = "flex";
-      }
-      setTimeout(hideWelcomeSplashNow, 650);
+      } catch (_err) {}
     })();
   </script>
 </body>
