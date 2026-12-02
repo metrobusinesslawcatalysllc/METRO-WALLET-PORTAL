@@ -7,22 +7,75 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232563eb'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold' font-size='18'>M</text></svg>" />
   <style>
     :root {
-      --bg: #070b14;
-      --rail: rgba(11, 17, 30, 0.94);
-      --panel: rgba(15, 23, 42, 0.88);
-      --panel-alt: rgba(9, 14, 26, 0.94);
-      --border: rgba(251, 191, 36, 0.28);
+      --bg: #050912;
+      --rail: rgba(9, 15, 28, 0.92);
+      --panel: rgba(13, 21, 39, 0.88);
+      --panel-alt: rgba(8, 13, 25, 0.94);
+      --border: rgba(251, 191, 36, 0.34);
       --border-soft: rgba(148, 163, 184, 0.18);
       --text: #f8fafc;
+      --text-strong: #ffffff;
       --muted: #94a3b8;
       --accent: #38bdf8;
       --gold: #fbbf24;
+      --gold-ink: #fde68a;
       --crimson: #e11d48;
+      --royal: #2563eb;
       --green: #16c784;
       --green-dark: #0f9d66;
       --red: #ea3943;
       --red-dark: #c52831;
       --orange: #f97316;
+      --bg-overlay:
+        radial-gradient(circle at 15% 15%, rgba(225, 29, 72, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(251, 191, 36, 0.20), transparent 45%),
+        linear-gradient(180deg, rgba(5, 9, 18, 0.68) 0%, rgba(7, 12, 24, 0.84) 100%);
+      --topbar-bg: linear-gradient(90deg, rgba(7, 12, 24, 0.94), rgba(18, 25, 45, 0.92), rgba(24, 11, 26, 0.94));
+      --rail-bg: linear-gradient(180deg, rgba(10, 16, 29, 0.92), rgba(20, 11, 28, 0.92));
+      --center-bg: rgba(7, 12, 23, 0.72);
+      --metrics-bg: linear-gradient(90deg, rgba(15, 23, 42, 0.90), rgba(28, 14, 34, 0.88), rgba(15, 23, 42, 0.90));
+      --toolbar-bg: rgba(9, 14, 26, 0.92);
+      --stage-bg: rgba(9, 14, 26, 0.82);
+      --right-bg: linear-gradient(180deg, rgba(13, 20, 36, 0.94), rgba(24, 12, 32, 0.94));
+      --bottom-bg: rgba(7, 11, 20, 0.95);
+      --card-bg: linear-gradient(155deg, rgba(15, 23, 42, 0.92), rgba(11, 16, 30, 0.95));
+      --drawer-bg:
+        radial-gradient(circle at 12% 12%, rgba(225, 29, 72, 0.16), transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(251, 191, 36, 0.14), transparent 45%),
+        rgba(6, 10, 19, 0.92);
+      --surface-inset: rgba(9, 14, 26, 0.85);
+      --input-box-bg: rgba(15, 23, 42, 0.9);
+    }
+
+    body.theme-white-plain {
+      --bg: #f8fafc;
+      --rail: #ffffff;
+      --panel: #ffffff;
+      --panel-alt: #f1f5f9;
+      --border: rgba(217, 119, 6, 0.34);
+      --border-soft: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --text-strong: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --gold: #b45309;
+      --gold-ink: #92400e;
+      --bg-overlay:
+        radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.08), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.12), transparent 45%),
+        linear-gradient(180deg, rgba(248, 250, 252, 0.86) 0%, rgba(241, 245, 249, 0.94) 100%);
+      --topbar-bg: #ffffff;
+      --rail-bg: #ffffff;
+      --center-bg: rgba(248, 250, 252, 0.82);
+      --metrics-bg: #ffffff;
+      --toolbar-bg: #f8fafc;
+      --stage-bg: rgba(255, 255, 255, 0.88);
+      --right-bg: #ffffff;
+      --bottom-bg: #ffffff;
+      --card-bg: #ffffff;
+      --drawer-bg: rgba(248, 250, 252, 0.96);
+      --surface-inset: #f8fafc;
+      --input-box-bg: #f8fafc;
     }
 
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
@@ -31,12 +84,33 @@
       margin: 0;
       min-height: 100vh;
       background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 12% 14%, rgba(225, 29, 72, 0.22), transparent 42%),
-        radial-gradient(circle at 86% 18%, rgba(245, 158, 11, 0.22), transparent 45%),
-        radial-gradient(circle at 50% 88%, rgba(37, 99, 235, 0.26), transparent 52%);
       color: var(--text);
       overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Full-Screen Trading Chart Main Background Layer */
+    #mainBgChartLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.42;
+      filter: saturate(1.15) contrast(1.08);
+    }
+    body.theme-white-plain #mainBgChartLayer {
+      opacity: 0.16;
+      filter: saturate(0.85) contrast(1.02);
+    }
+    #mainBgChartLayer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--bg-overlay);
+    }
+    #bg_tvBox {
+      width: 100%;
+      height: 100%;
     }
 
     /* CSS-Guaranteed Self-Dismissing Splash */
@@ -106,21 +180,22 @@
         radial-gradient(circle at 18% 20%, rgba(225, 29, 72, 0.28), transparent 45%),
         radial-gradient(circle at 82% 25%, rgba(245, 158, 11, 0.26), transparent 45%),
         radial-gradient(circle at 50% 85%, rgba(37, 99, 235, 0.28), transparent 50%),
-        linear-gradient(150deg, #050811 0%, #091326 55%, #140818 100%);
-      backdrop-filter: blur(20px);
+        linear-gradient(150deg, rgba(5, 8, 17, 0.88) 0%, rgba(9, 19, 38, 0.90) 55%, rgba(20, 8, 24, 0.92) 100%);
+      backdrop-filter: blur(16px);
     }
 
     .auth-card {
       width: 100%;
       max-width: 455px;
       background: linear-gradient(165deg, rgba(15, 23, 42, 0.94), rgba(10, 15, 28, 0.97));
-      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #f8fafc;
+      border: 1px solid rgba(251, 191, 36, 0.48);
       border-radius: 18px;
       padding: 25px;
       box-shadow:
         0 24px 64px rgba(0, 0, 0, 0.75),
-        0 0 32px rgba(225, 29, 72, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        0 0 32px rgba(225, 29, 72, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
       backdrop-filter: blur(18px);
     }
 
@@ -143,35 +218,50 @@
       color: var(--text);
       font-size: 13px;
     }
+    .auth-card input, .auth-card select {
+      background: rgba(8, 13, 25, 0.94);
+      color: #f8fafc;
+      border-color: rgba(148, 163, 184, 0.22);
+    }
     input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.16); }
 
     .btn {
       padding: 10px 14px;
       border-radius: 9px;
-      border: 1px solid rgba(253, 224, 71, 0.35);
-      background: linear-gradient(135deg, #2563eb, #d97706);
+      border: 1px solid rgba(253, 224, 71, 0.38);
+      background: linear-gradient(135deg, #2563eb, #e11d48 55%, #d97706);
       color: #fff;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
     }
     .btn:hover { filter: brightness(1.09); }
-    .btn-green { background: linear-gradient(180deg, var(--green), var(--green-dark)); border-color: rgba(110, 231, 183, 0.4); }
-    .btn-red { background: linear-gradient(180deg, var(--red), var(--red-dark)); border-color: rgba(253, 164, 175, 0.4); }
-    .btn-ghost { background: var(--panel-alt); border-color: var(--border-soft); color: var(--text); }
+    .btn-green { background: linear-gradient(180deg, var(--green), var(--green-dark)); border-color: rgba(110, 231, 183, 0.42); }
+    .btn-red { background: linear-gradient(180deg, var(--crimson), #9f1239); border-color: rgba(253, 164, 175, 0.42); }
+    .btn-ghost {
+      background: var(--surface-inset);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .auth-card .btn-ghost {
+      background: rgba(15, 23, 42, 0.85);
+      border-color: rgba(251, 191, 36, 0.28);
+      color: #f8fafc;
+    }
 
     .qf-btn {
-      background: rgba(30, 41, 59, 0.85);
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      color: #fde68a;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.20), rgba(251, 191, 36, 0.16));
+      border: 1px solid var(--border);
+      color: var(--gold-ink);
       font-size: 11px;
-      font-weight: 600;
-      padding: 5px 9px;
-      border-radius: 6px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
       cursor: pointer;
     }
-    .qf-btn:hover { background: rgba(251, 191, 36, 0.2); }
+    .qf-btn:hover { background: rgba(251, 191, 36, 0.24); }
+    .auth-card .qf-btn { color: #fde68a; }
 
     .otp-box {
       margin-top: 14px;
@@ -196,21 +286,24 @@
       display: none;
       min-height: 100vh;
       flex-direction: column;
+      position: relative;
+      z-index: 1;
       background: transparent;
     }
 
     /* TOP BAR */
     .qc-topbar {
-      height: 56px;
-      background: linear-gradient(90deg, rgba(8, 13, 24, 0.96), rgba(17, 24, 42, 0.95), rgba(20, 11, 24, 0.96));
+      min-height: 56px;
+      background: var(--topbar-bg);
       border-bottom: 1px solid var(--border);
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
       backdrop-filter: blur(18px);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 12px;
-      gap: 10px;
+      flex-wrap: wrap;
+      padding: 6px 12px;
+      gap: 8px;
       position: sticky;
       top: 0;
       z-index: 80;
@@ -229,9 +322,8 @@
       gap: 8px;
       padding: 4px 10px 4px 6px;
       border-radius: 9px;
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(251, 191, 36, 0.14));
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(225, 29, 72, 0.12), rgba(251, 191, 36, 0.16));
+      border: 1px solid var(--border);
     }
     .qc-brand-pill img { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; display: none; }
     .qc-brand-fb {
@@ -247,8 +339,8 @@
       gap: 8px;
       padding: 6px 12px;
       border-radius: 8px;
-      background: rgba(24, 34, 52, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: var(--surface-inset);
+      border: 1px solid var(--border-soft);
       color: var(--muted);
       cursor: pointer;
       font-size: 12px;
@@ -256,27 +348,57 @@
       white-space: nowrap;
       transition: all 0.15s ease;
     }
-    .asset-tab:hover { border-color: rgba(251, 191, 36, 0.35); color: #fff; }
+    .asset-tab:hover { border-color: var(--gold); color: var(--text-strong); }
     .asset-tab.active {
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.32), rgba(225, 29, 72, 0.22), rgba(245, 158, 11, 0.26));
-      border-color: rgba(251, 191, 36, 0.62);
-      color: #fde68a;
-      box-shadow: 0 0 16px rgba(251, 191, 36, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.25), rgba(225, 29, 72, 0.16), rgba(245, 158, 11, 0.24));
+      border-color: var(--gold);
+      color: var(--gold-ink);
     }
     .asset-tab small { display: block; font-size: 10px; color: var(--muted); font-weight: 600; }
-    .asset-tab.active small { color: #cbd5e1; }
+    .asset-tab.active small { color: var(--text); }
 
     .qc-top-right {
       display: flex;
       align-items: center;
-      gap: 11px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .theme-switch-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+    }
+
+    .theme-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .theme-btn:hover { color: var(--text); }
+    .theme-btn.active {
+      background: linear-gradient(135deg, #2563eb, #d97706);
+      color: #ffffff;
+      border-color: rgba(251, 191, 36, 0.55);
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.25);
     }
 
     .mgr-tag-chip {
       padding: 4px 10px;
       border-radius: 7px;
-      background: rgba(37, 99, 235, 0.18);
-      border: 1px solid rgba(56, 189, 248, 0.38);
+      background: rgba(2, 132, 199, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.42);
       color: var(--accent);
       font-size: 11px;
       font-weight: 700;
@@ -286,17 +408,16 @@
     .bal-stack {
       text-align: right;
       line-height: 1.15;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 8px;
-      background: rgba(9, 14, 26, 0.72);
-      border: 1px solid rgba(251, 191, 36, 0.24);
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
     }
     .bal-main {
       font-size: 17px;
       font-weight: 800;
       font-family: monospace;
       color: var(--green);
-      text-shadow: 0 0 12px rgba(22, 199, 132, 0.28);
     }
     .bal-sub {
       font-size: 10.5px;
@@ -306,14 +427,14 @@
 
     .btn-deposit-top {
       background: linear-gradient(135deg, #16c784, #0ea66c);
-      border: 1px solid rgba(110, 231, 183, 0.45);
+      border: 1px solid rgba(110, 231, 183, 0.48);
       color: #fff;
       font-weight: 800;
       font-size: 12.5px;
       padding: 8px 16px;
       border-radius: 8px;
       cursor: pointer;
-      box-shadow: 0 4px 16px rgba(22, 199, 132, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      box-shadow: 0 4px 16px rgba(22, 199, 132, 0.28);
     }
 
     /* MAIN WORKSPACE GRID */
@@ -326,9 +447,9 @@
 
     /* LEFT GLAMOUR ICON RAIL */
     .qc-rail {
-      background: linear-gradient(180deg, rgba(10, 16, 29, 0.96), rgba(16, 11, 26, 0.96));
+      background: var(--rail-bg);
       border-right: 1px solid var(--border);
-      backdrop-filter: blur(16px);
+      backdrop-filter: blur(18px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -356,12 +477,11 @@
       position: relative;
       transition: all 0.15s ease;
     }
-    .rail-btn:hover { background: rgba(251, 191, 36, 0.08); color: #fff; }
+    .rail-btn:hover { background: rgba(251, 191, 36, 0.12); color: var(--text); }
     .rail-btn.active {
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.3), rgba(217, 119, 6, 0.28));
-      border-color: rgba(251, 191, 36, 0.55);
-      color: #fde68a;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.24), rgba(225, 29, 72, 0.16), rgba(217, 119, 6, 0.24));
+      border-color: var(--gold);
+      color: var(--gold-ink);
     }
     .rail-icon { font-size: 16px; }
     .rail-badge {
@@ -376,11 +496,12 @@
       border-radius: 999px;
     }
 
-    /* CENTER DARK-NAVY CANDLESTICK STAGE */
+    /* CENTER CANDLESTICK STAGE OVER BACKGROUND CHART */
     .qc-center {
       display: flex;
       flex-direction: column;
-      background: rgba(8, 13, 24, 0.92);
+      background: var(--center-bg);
+      backdrop-filter: blur(8px);
       position: relative;
       overflow: hidden;
     }
@@ -392,15 +513,79 @@
       flex-wrap: wrap;
       gap: 14px;
       padding: 10px 18px;
-      background: linear-gradient(90deg, rgba(15, 23, 42, 0.92), rgba(24, 15, 32, 0.88), rgba(15, 23, 42, 0.92));
+      background: var(--metrics-bg);
       border-bottom: 1px solid var(--border);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
     .metric-pair { display: flex; align-items: center; gap: 26px; flex-wrap: wrap; }
     .m-block { line-height: 1.15; }
-    .m-val { font-size: 18px; font-weight: 800; font-family: monospace; color: #fff; }
+    .m-val { font-size: 18px; font-weight: 800; font-family: monospace; color: var(--text-strong); }
     .m-lbl { font-size: 9.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .chart-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 7px 16px;
+      background: var(--toolbar-bg);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .tf-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+    }
+
+    .tf-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      font-family: monospace;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .tf-btn:hover { color: var(--text); }
+    .tf-btn.active {
+      background: linear-gradient(135deg, #2563eb, #d97706);
+      color: #fff;
+    }
+
+    .live-pulse-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(22, 199, 132, 0.14);
+      border: 1px solid rgba(22, 199, 132, 0.38);
+      color: var(--green-dark);
+      font-size: 10.5px;
+      font-weight: 800;
+      font-family: monospace;
+    }
+    body:not(.theme-white-plain) .live-pulse-pill { color: var(--green); }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulseGlow 1.3s infinite ease-in-out;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
 
     .chart-stage {
       flex: 1;
@@ -408,7 +593,7 @@
       position: relative;
       display: flex;
       flex-direction: column;
-      background: #090e1a;
+      background: var(--stage-bg);
     }
 
     #qc_tvBox {
@@ -423,33 +608,183 @@
       position: absolute;
       inset: 0;
       z-index: 40;
-      background: rgba(7, 11, 20, 0.95);
+      background: var(--drawer-bg);
       backdrop-filter: blur(18px);
       padding: 18px 20px;
       overflow-y: auto;
     }
-    .center-drawer.open { display: block; animation: fadeIn 0.15s ease; }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .center-drawer.open { display: block; animation: fadeIn 0.16s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     .card-box {
-      background: var(--panel);
+      background: var(--card-bg);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 15px;
       padding: 18px;
       margin-bottom: 14px;
-      box-shadow: 0 12px 30px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(16px);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12);
+      backdrop-filter: blur(18px);
+    }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-tile {
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+    }
+    .stat-tile small {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .stat-tile strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 16px;
+      font-family: monospace;
+      color: var(--text-strong);
+    }
+
+    .filter-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .filter-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-inset);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.25), rgba(251, 191, 36, 0.25));
+      border-color: var(--gold);
+      color: var(--gold-ink);
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border-soft); text-align: left; }
-    th { color: var(--muted); font-size: 10.5px; text-transform: uppercase; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border-soft); text-align: left; }
+    th {
+      color: var(--gold);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--surface-inset);
+    }
+    tbody tr:hover { background: rgba(251, 191, 36, 0.08); }
+
+    .sym-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .sym-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 11px;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      flex-shrink: 0;
+    }
+
+    .net-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .net-spark {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 16px;
+      padding: 2px 4px;
+      border-radius: 5px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border-soft);
+    }
+    .net-bar {
+      width: 3px;
+      border-radius: 2px;
+      transition: height 0.25s ease;
+    }
+
+    .wl-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .cal-dow {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--gold);
+      text-transform: uppercase;
+      padding: 4px 0;
+    }
+    .cal-day {
+      padding: 7px 4px;
+      border-radius: 7px;
+      text-align: center;
+      font-size: 11.5px;
+      font-family: monospace;
+      background: var(--surface-inset);
+      border: 1px solid var(--border-soft);
+      cursor: pointer;
+    }
+    .cal-day:hover { border-color: var(--accent); color: var(--text-strong); }
+    .cal-day.today {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.25), rgba(225, 29, 72, 0.20));
+      border-color: var(--gold);
+      color: var(--gold-ink);
+      font-weight: 800;
+    }
+    .cal-day.selected {
+      outline: 2px solid var(--green);
+      color: var(--text-strong);
+    }
 
     /* RIGHT GLAMOUR TRADE EXECUTION PANEL */
     .qc-right {
-      background: linear-gradient(180deg, rgba(13, 20, 36, 0.96), rgba(20, 12, 28, 0.96));
+      background: var(--right-bg);
       border-left: 1px solid var(--border);
-      backdrop-filter: blur(16px);
+      backdrop-filter: blur(18px);
       padding: 12px 10px;
       display: flex;
       flex-direction: column;
@@ -458,12 +793,11 @@
     }
 
     .trade-input-box {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(251, 191, 36, 0.25);
+      background: var(--input-box-bg);
+      border: 1px solid var(--border);
       border-radius: 9px;
       padding: 8px 10px;
       margin-bottom: 8px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
     .trade-input-box label {
       margin-bottom: 3px;
@@ -479,7 +813,8 @@
       font-size: 15px;
       font-weight: 800;
       font-family: monospace;
-      color: #fff;
+      color: var(--text-strong);
+      box-shadow: none;
     }
 
     .profit-preview {
@@ -487,10 +822,10 @@
       padding: 8px 4px;
       margin: 4px 0 8px;
       border-radius: 9px;
-      background: rgba(22, 199, 132, 0.08);
-      border: 1px solid rgba(22, 199, 132, 0.25);
+      background: linear-gradient(135deg, rgba(22, 199, 132, 0.12), rgba(251, 191, 36, 0.08));
+      border: 1px solid rgba(22, 199, 132, 0.32);
     }
-    .profit-pct { font-size: 24px; font-weight: 900; color: var(--green); line-height: 1.05; text-shadow: 0 0 12px rgba(22, 199, 132, 0.3); }
+    .profit-pct { font-size: 24px; font-weight: 900; color: var(--green); line-height: 1.05; }
     .profit-usd { font-size: 13px; font-weight: 700; color: var(--green); font-family: monospace; }
 
     .btn-higher {
@@ -508,7 +843,7 @@
       flex-direction: column;
       align-items: center;
       gap: 4px;
-      box-shadow: 0 6px 20px rgba(22, 199, 132, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      box-shadow: 0 6px 20px rgba(22, 199, 132, 0.28);
       margin-bottom: 8px;
     }
     .btn-higher:hover { filter: brightness(1.08); }
@@ -528,15 +863,16 @@
       flex-direction: column;
       align-items: center;
       gap: 4px;
-      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.28);
     }
     .btn-lower:hover { filter: brightness(1.08); }
 
     /* BOTTOM STATUS & SUPPORT BAR */
     .qc-bottombar {
       height: 34px;
-      background: rgba(8, 12, 22, 0.96);
+      background: var(--bottom-bg);
       border-top: 1px solid var(--border);
+      backdrop-filter: blur(14px);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -548,7 +884,7 @@
     .btn-support-pill {
       background: linear-gradient(135deg, #e11d48, #f59e0b);
       color: #fff;
-      border: 1px solid rgba(253, 224, 71, 0.4);
+      border: 1px solid rgba(253, 224, 71, 0.42);
       border-radius: 5px;
       padding: 3px 10px;
       font-size: 10.5px;
@@ -574,7 +910,7 @@
       padding: 9px 12px;
       border-radius: 9px;
       border: 1px solid var(--border-soft);
-      background: rgba(30, 41, 59, 0.55);
+      background: var(--surface-inset);
       font-size: 12.5px;
     }
     .chat-meta {
@@ -595,6 +931,9 @@
       color: var(--accent);
       border: 1px solid rgba(56, 189, 248, 0.3);
     }
+    .badge-ok { background: rgba(22, 199, 132, 0.15); color: var(--green); border-color: rgba(22, 199, 132, 0.35); }
+    .badge-warn { background: rgba(251, 191, 36, 0.15); color: var(--gold); border-color: rgba(251, 191, 36, 0.35); }
+    .badge-bad { background: rgba(225, 29, 72, 0.16); color: #e11d48; border-color: rgba(225, 29, 72, 0.35); }
 
     @media (max-width: 920px) {
       .qc-body { grid-template-columns: 1fr; }
@@ -604,6 +943,11 @@
   </style>
 </head>
 <body>
+  <!-- FULL-SCREEN TRADING CHART MAIN BACKGROUND -->
+  <div id="mainBgChartLayer" aria-hidden="true">
+    <div id="bg_tvBox"></div>
+  </div>
+
   <!-- AUTO-DISMISSING SPLASH -->
   <div id="welcomeSplash">
     <div class="splash-logo">
@@ -689,8 +1033,8 @@
           <img id="topLogoImg" alt="Logo" />
           <div id="topLogoFb" class="qc-brand-fb">M</div>
           <div>
-            <div id="topBrandName" style="font-size:13px;font-weight:800;color:#fbbf24;line-height:1.1;">MFX Options</div>
-            <div id="topGreetingLine" style="font-size:10px;color:#38bdf8;font-weight:700;">Good afternoon</div>
+            <div id="topBrandName" style="font-size:13px;font-weight:800;color:var(--gold);line-height:1.1;">MFX Options</div>
+            <div id="topGreetingLine" style="font-size:10px;color:var(--accent);font-weight:700;">Good afternoon</div>
           </div>
         </div>
 
@@ -709,6 +1053,15 @@
       </div>
 
       <div class="qc-top-right">
+        <div class="theme-switch-group" role="group" aria-label="Terminal Theme Selector">
+          <button type="button" class="theme-btn active" id="themeDarkGlamourBtn" onclick="applyGlamourTheme('dark')">
+            Dark Glamour Theme
+          </button>
+          <button type="button" class="theme-btn" id="themeWhitePlainBtn" onclick="applyGlamourTheme('white-plain')">
+            White Plain Glamour Theme
+          </button>
+        </div>
+
         <span class="mgr-tag-chip" id="topMgrTagChip">Manager: mgr_a</span>
 
         <div class="bal-stack">
@@ -771,33 +1124,69 @@
           </div>
 
           <div style="display:flex;align-items:center;gap:8px;">
-            <span id="midLiveQuoteDisp" style="font-family:monospace;font-weight:800;font-size:14.5px;color:var(--gold);padding:5px 10px;background:rgba(15,23,42,0.9);border:1px solid rgba(251,191,36,0.3);border-radius:7px;">1.08500</span>
+            <span id="midLiveQuoteDisp" style="font-family:monospace;font-weight:800;font-size:14.5px;color:var(--gold);padding:5px 10px;background:var(--surface-inset);border:1px solid var(--border);border-radius:7px;">1.08500</span>
             <button type="button" class="btn btn-ghost" style="padding:7px 12px;font-size:11.5px;" onclick="openCenterDrawer('portfolio')">
               Open Positions (<span id="midOpenCount">0</span>)
             </button>
           </div>
         </div>
 
-        <!-- DARK-NAVY CANDLESTICK CHART -->
+        <!-- UPGRADED LIVE CHART TIMEFRAME & PULSE BAR -->
+        <div class="chart-toolbar">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="live-pulse-pill"><span class="pulse-dot"></span>LIVE FEED</span>
+            <span id="chartActivePairLabel" style="font-size:12px;font-weight:800;color:var(--gold-ink);">EUR/USD • 15m</span>
+          </div>
+          <div class="tf-group" id="timeframeGroup">
+            <button type="button" class="tf-btn" data-tf="1" onclick="setChartTimeframe('1')">1m</button>
+            <button type="button" class="tf-btn" data-tf="5" onclick="setChartTimeframe('5')">5m</button>
+            <button type="button" class="tf-btn active" data-tf="15" onclick="setChartTimeframe('15')">15m</button>
+            <button type="button" class="tf-btn" data-tf="60" onclick="setChartTimeframe('60')">1H</button>
+            <button type="button" class="tf-btn" data-tf="240" onclick="setChartTimeframe('240')">4H</button>
+            <button type="button" class="tf-btn" data-tf="1D" onclick="setChartTimeframe('1D')">1D</button>
+          </div>
+        </div>
+
+        <!-- CANDLESTICK CHART -->
         <div class="chart-stage">
           <div id="qc_tvBox"></div>
         </div>
 
-        <!-- DRAWER 1: TOTAL PORTFOLIO -->
+        <!-- DRAWER 1: UPGRADED TOTAL PORTFOLIO & ACTIVE POSITIONS -->
         <div class="center-drawer" id="drawer-portfolio">
           <div class="card-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
               <div>
-                <h2 style="margin:0;color:var(--gold);font-size:17px;">Total Portfolio & Active Positions</h2>
-                <p style="margin:3px 0 0;font-size:12px;color:var(--muted);">Real-time bridged positions managed with your assigned desk (<span id="portMgrSpan">mgr_a</span>).</p>
+                <h2 style="margin:0;color:var(--gold);font-size:18px;">Total Portfolio & Active Positions</h2>
+                <p style="margin:3px 0 0;font-size:12px;color:var(--muted);">Real-time bridged positions managed with your assigned desk (<span id="portMgrSpan" style="color:var(--accent);font-weight:700;">mgr_a</span>).</p>
               </div>
               <button type="button" class="btn btn-ghost" onclick="closeCenterDrawer()">Back to Chart ×</button>
             </div>
+
+            <div class="stat-strip">
+              <div class="stat-tile">
+                <small>Active Positions</small>
+                <strong id="portStatCount">0</strong>
+              </div>
+              <div class="stat-tile">
+                <small>Total Open Lot Size</small>
+                <strong id="portStatLots">0.00</strong>
+              </div>
+              <div class="stat-tile">
+                <small>Net Live Floating P/L</small>
+                <strong id="portStatPnl" style="color:var(--green);">+$0.00</strong>
+              </div>
+              <div class="stat-tile">
+                <small>Live Account Equity</small>
+                <strong id="portStatEquity" style="color:var(--gold);">$0.00</strong>
+              </div>
+            </div>
+
             <table>
               <thead>
                 <tr>
                   <th>Ticket</th>
-                  <th>Asset</th>
+                  <th>Asset & Logo</th>
                   <th>Direction</th>
                   <th>Lots / Size</th>
                   <th>Entry Price</th>
@@ -809,18 +1198,44 @@
           </div>
         </div>
 
-        <!-- DRAWER 2: TRADING HISTORY -->
+        <!-- DRAWER 2: UPGRADED ACCOUNT & WITHDRAWAL HISTORY -->
         <div class="center-drawer" id="drawer-history">
           <div class="card-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-              <h2 style="margin:0;color:var(--gold);font-size:17px;">Account & Withdrawal History</h2>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+              <div>
+                <h2 style="margin:0;color:var(--gold);font-size:18px;">Account & Withdrawal History</h2>
+                <p style="margin:3px 0 0;font-size:12px;color:var(--muted);">Track every withdrawal request, payout destination, and approval status.</p>
+              </div>
               <button type="button" class="btn btn-ghost" onclick="closeCenterDrawer()">Back to Chart ×</button>
             </div>
+
+            <div class="stat-strip">
+              <div class="stat-tile">
+                <small>Total Requests</small>
+                <strong id="histStatTotal">0</strong>
+              </div>
+              <div class="stat-tile">
+                <small>Pending Amount</small>
+                <strong id="histStatPending" style="color:var(--gold);">$0.00</strong>
+              </div>
+              <div class="stat-tile">
+                <small>Approved Payouts</small>
+                <strong id="histStatApproved" style="color:var(--green);">$0.00</strong>
+              </div>
+            </div>
+
+            <div class="filter-pill-row" id="historyFilterRow">
+              <button type="button" class="filter-pill active" data-status="ALL" onclick="setHistoryFilter('ALL')">All</button>
+              <button type="button" class="filter-pill" data-status="PENDING" onclick="setHistoryFilter('PENDING')">Pending</button>
+              <button type="button" class="filter-pill" data-status="APPROVED" onclick="setHistoryFilter('APPROVED')">Approved</button>
+              <button type="button" class="filter-pill" data-status="REJECTED" onclick="setHistoryFilter('REJECTED')">Rejected</button>
+            </div>
+
             <table>
               <thead>
                 <tr>
                   <th>Request ID</th>
-                  <th>Type</th>
+                  <th>Method & Note</th>
                   <th>Amount</th>
                   <th>Destination</th>
                   <th>Status</th>
@@ -842,7 +1257,7 @@
               <button type="button" class="btn btn-ghost" onclick="closeCenterDrawer()">Back to Chart ×</button>
             </div>
 
-            <div style="padding:14px;border-radius:11px;background:#0b1120;border:1px solid rgba(251,191,36,0.35);margin-bottom:12px;">
+            <div style="padding:14px;border-radius:11px;background:var(--surface-inset);border:1px solid var(--border);margin-bottom:12px;">
               <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;">Official Deposit Network & Wallet</div>
               <div style="margin-top:6px;font-size:13px;">
                 Asset: <strong id="depAssetDisp" style="color:var(--gold);">USDT (TRC20)</strong> •
@@ -857,21 +1272,41 @@
           </div>
         </div>
 
-        <!-- DRAWER 4: WITHDRAW FUNDS -->
+        <!-- DRAWER 4: UPGRADED REQUEST WITHDRAWAL -->
         <div class="center-drawer" id="drawer-withdraw">
           <div class="card-box">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
               <div>
-                <h2 style="margin:0;color:var(--gold);font-size:17px;">Request Withdrawal</h2>
-                <p style="margin:3px 0 0;font-size:12px;color:var(--muted);">Requests go directly to your assigned Admin Manager (<span id="wdMgrSpan">mgr_a</span>) and Sub Admin for verification.</p>
+                <h2 style="margin:0;color:var(--gold);font-size:18px;">Request Withdrawal</h2>
+                <p style="margin:3px 0 0;font-size:12px;color:var(--muted);">Requests go directly to your assigned Admin Manager (<span id="wdMgrSpan" style="color:var(--accent);font-weight:700;">mgr_a</span>) and Sub Admin for verification.</p>
               </div>
               <button type="button" class="btn btn-ghost" onclick="closeCenterDrawer()">Back to Chart ×</button>
+            </div>
+
+            <div class="stat-strip">
+              <div class="stat-tile">
+                <small>Available Base Balance</small>
+                <strong id="wdAvailBalDisp" style="color:var(--green);">$0.00</strong>
+              </div>
+              <div class="stat-tile">
+                <small>Pending Withdrawals</small>
+                <strong id="wdPendingSumDisp" style="color:var(--gold);">$0.00</strong>
+              </div>
+              <div class="stat-tile">
+                <small>Assigned Manager</small>
+                <strong id="wdMgrCardDisp" style="color:var(--accent);">mgr_a</strong>
+              </div>
             </div>
 
             <form id="cliWithdrawForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;">
               <div>
                 <label>Amount (USD)</label>
                 <input type="number" id="wdAmountInp" min="10" step="1" value="100" required />
+                <div style="display:flex;gap:5px;margin-top:6px;">
+                  <button type="button" class="qf-btn" onclick="setWithdrawPct(0.25)">25%</button>
+                  <button type="button" class="qf-btn" onclick="setWithdrawPct(0.5)">50%</button>
+                  <button type="button" class="qf-btn" onclick="setWithdrawPct(1)">Max</button>
+                </div>
               </div>
               <div>
                 <label>Payout Method</label>
@@ -889,9 +1324,10 @@
                 <label>Note (Optional)</label>
                 <input type="text" id="wdNoteInp" placeholder="e.g. Profit payout" />
               </div>
-              <div style="grid-column:1/-1;">
+              <div style="grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:10px;">
                 <button type="submit" class="btn btn-green">Submit Withdrawal Request</button>
-                <span id="wdSubmitStatus" style="margin-left:10px;font-size:12px;color:var(--green);font-weight:700;"></span>
+                <button type="button" class="btn btn-ghost" onclick="openCenterDrawer('history')">View Withdrawal History →</button>
+                <span id="wdSubmitStatus" style="font-size:12px;color:var(--green);font-weight:700;"></span>
               </div>
             </form>
           </div>
@@ -919,24 +1355,64 @@
           </div>
         </div>
 
-        <!-- DRAWER 6: MARKET ANALYSIS -->
+        <!-- DRAWER 6: UPGRADED LIVE MARKET WATCHLIST -->
         <div class="center-drawer" id="drawer-analysis">
           <div class="card-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-              <h2 style="margin:0;color:var(--gold);font-size:17px;">Live Market Watchlist</h2>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+              <div>
+                <h2 style="margin:0;color:var(--gold);font-size:18px;">Live Market Watchlist & 50-Marker Network Feed</h2>
+                <p style="margin:3px 0 0;font-size:12px;color:var(--muted);">Symbols, brand logos, real-time network velocity, marker depth up to 50, and trading schedule.</p>
+              </div>
               <button type="button" class="btn btn-ghost" onclick="closeCenterDrawer()">Back to Chart ×</button>
             </div>
-            <table>
-              <thead>
-                <tr>
-                  <th>Instrument</th>
-                  <th>Live Quote</th>
-                  <th>Payout Yield</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="cliWatchlistBody"></tbody>
-            </table>
+
+            <div class="wl-toolbar">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span class="badge" style="color:var(--gold);border-color:var(--border);background:rgba(251,191,36,0.14);">Network Stream: LIVE</span>
+                <label style="margin:0;display:inline-flex;align-items:center;gap:6px;">
+                  <span>Markers Shown (Up to 50):</span>
+                  <select id="markerLimitSelect" style="width:auto;padding:5px 8px;font-size:11.5px;" onchange="refreshClientTerminal()">
+                    <option value="10">Top 10 Markers</option>
+                    <option value="25">Top 25 Markers</option>
+                    <option value="50" selected>All 50 Markers</option>
+                  </select>
+                </label>
+              </div>
+              <div id="netPulseStatus" style="font-family:monospace;font-size:11.5px;color:var(--green);font-weight:700;">
+                50 Nodes Synced • Latency 18ms
+              </div>
+            </div>
+
+            <div style="max-height:290px;overflow-y:auto;border-radius:10px;border:1px solid var(--border-soft);margin-bottom:14px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Logo & Symbol</th>
+                    <th>Live Quote</th>
+                    <th>Live Network Movement</th>
+                    <th>Payout</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="cliWatchlistBody"></tbody>
+              </table>
+            </div>
+
+            <div style="padding:14px;border-radius:12px;background:var(--surface-inset);border:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <h3 id="calMonthTitle" style="margin:0;color:var(--accent);font-size:14px;">Market Session Calendar</h3>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="qf-btn" onclick="shiftCalendarMonth(-1)">‹ Prev</button>
+                  <button type="button" class="qf-btn" onclick="resetCalendarMonth()">Today</button>
+                  <button type="button" class="qf-btn" onclick="shiftCalendarMonth(1)">Next ›</button>
+                </div>
+              </div>
+              <div class="cal-grid" id="marketCalendarGrid"></div>
+              <div id="calSelectedNote" style="margin-top:10px;font-size:12px;color:var(--gold-ink);font-family:monospace;">
+                Selected Date Session: NY / London Liquidity Window Active
+              </div>
+            </div>
           </div>
         </div>
       </main>
@@ -983,8 +1459,8 @@
           <div id="cliTradeFeedback" style="margin-top:8px;font-size:11.5px;color:var(--green);font-weight:700;text-align:center;min-height:16px;"></div>
         </div>
 
-        <div style="padding:9px;border-radius:9px;background:rgba(9,14,26,0.85);border:1px solid rgba(251,191,36,0.25);font-size:11px;color:var(--muted);">
-          <div>Client: <strong id="sideCliName" style="color:#fff;">-</strong></div>
+        <div style="padding:9px;border-radius:9px;background:var(--surface-inset);border:1px solid var(--border);font-size:11px;color:var(--muted);">
+          <div>Client: <strong id="sideCliName" style="color:var(--text-strong);">-</strong></div>
           <div>Desk Tag: <strong id="sideCliMgr" style="color:var(--accent);">mgr_a</strong></div>
         </div>
       </aside>
@@ -996,7 +1472,7 @@
         <button type="button" class="btn-support-pill" onclick="openCenterDrawer('hangout')">💬 SUPPORT</button>
         <span>EVERY DAY, AROUND THE CLOCK</span>
       </div>
-      <div id="bottomClockDisp" style="font-family:monospace;color:#cbd5e1;">CURRENT TIME: --:--:--</div>
+      <div id="bottomClockDisp" style="font-family:monospace;color:var(--muted);">CURRENT TIME: --:--:--</div>
     </footer>
   </div>
 
@@ -1005,25 +1481,100 @@
 
     const STORAGE_KEY = "metro_brand_final_db_v1";
     const CLI_SESSION_KEY = "metro_client_session_v1";
+    const CLI_THEME_KEY = "metro_client_glamour_theme_v1";
     const EJS_CONFIG_KEY = "metro_emailjs_cfg_v1";
-    const BG_KEY = "metro_custom_bg_v1";
     const LOGO_KEYS = ["metro_custom_logo_v1", "metro_brand_logo_v1", "mfx_custom_logo_v1", "metro_portal_logo_v1"];
 
-    const ASSETS = [
-      { sym: "EURUSD", label: "EUR/USD", price: 1.08500, dec: 5, vol: 0.0004, scale: 100000, payout: 86, tv: "FX:EURUSD" },
-      { sym: "XAUUSD", label: "Silver / Gold", price: 25.61350, dec: 5, vol: 0.015, scale: 1000, payout: 88, tv: "OANDA:XAGUSD" },
-      { sym: "BTCUSD", label: "BTC/USD", price: 68450.00, dec: 2, vol: 140, scale: 1, payout: 91, tv: "BINANCE:BTCUSDT" },
-      { sym: "GBPUSD", label: "GBP/USD", price: 1.27150, dec: 5, vol: 0.0005, scale: 100000, payout: 85, tv: "FX:GBPUSD" }
+    const CORE_ASSETS = [
+      { sym: "EURUSD", label: "EUR/USD", badge: "EU", grad: "linear-gradient(135deg,#2563eb,#38bdf8)", price: 1.08500, dec: 5, vol: 0.0004, scale: 100000, payout: 86, tv: "FX:EURUSD" },
+      { sym: "XAUUSD", label: "Silver / Gold", badge: "AU", grad: "linear-gradient(135deg,#d97706,#fbbf24)", price: 25.61350, dec: 5, vol: 0.015, scale: 1000, payout: 88, tv: "OANDA:XAGUSD" },
+      { sym: "BTCUSD", label: "BTC/USD", badge: "BTC", grad: "linear-gradient(135deg,#f59e0b,#e11d48)", price: 68450.00, dec: 2, vol: 140, scale: 1, payout: 91, tv: "BINANCE:BTCUSDT" },
+      { sym: "GBPUSD", label: "GBP/USD", badge: "GB", grad: "linear-gradient(135deg,#e11d48,#2563eb)", price: 1.27150, dec: 5, vol: 0.0005, scale: 100000, payout: 85, tv: "FX:GBPUSD" }
     ];
 
+    const EXTRA_MARKERS = [
+      ["USDJPY", "USD/JPY", "JPY", 150.42, 3], ["USDCHF", "USD/CHF", "CHF", 0.8812, 5],
+      ["AUDUSD", "AUD/USD", "AUD", 0.6540, 5], ["USDCAD", "USD/CAD", "CAD", 1.3920, 5],
+      ["NZDUSD", "NZD/USD", "NZD", 0.5910, 5], ["EURGBP", "EUR/GBP", "EG", 0.8530, 5],
+      ["EURJPY", "EUR/JPY", "EJ", 163.20, 3], ["GBPJPY", "GBP/JPY", "GJ", 191.15, 3],
+      ["ETHUSD", "ETH/USD", "ETH", 3250.00, 2], ["SOLUSD", "SOL/USD", "SOL", 218.50, 2],
+      ["XRPUSD", "XRP/USD", "XRP", 1.4820, 4], ["BNBUSD", "BNB/USD", "BNB", 645.00, 2],
+      ["ADAUSD", "ADA/USD", "ADA", 0.8420, 4], ["DOGEUSD", "DOGE/USD", "DOG", 0.3840, 4],
+      ["AVAXUSD", "AVAX/USD", "AVX", 44.10, 2], ["LINKUSD", "LINK/USD", "LNK", 18.65, 2],
+      ["DOTUSD", "DOT/USD", "DOT", 7.92, 2], ["MATICUSD", "POL/USD", "POL", 0.612, 3],
+      ["LTCUSD", "LTC/USD", "LTC", 96.40, 2], ["XAGUSD", "Silver Spot", "AG", 31.24, 3],
+      ["WTIUSD", "Crude Oil WTI", "WTI", 69.80, 2], ["BRENTUSD", "Brent Crude", "BRN", 73.45, 2],
+      ["NATGAS", "Natural Gas", "GAS", 3.18, 3], ["SPX500", "US 500 Index", "SPX", 5980.50, 2],
+      ["NAS100", "US Tech 100", "NDX", 20940.25, 2], ["DJI30", "Wall St 30", "DJI", 44620.00, 2],
+      ["GER40", "Germany 40", "DAX", 19410.75, 2], ["UK100", "UK 100 Index", "FTSE", 8265.40, 2],
+      ["JPN225", "Japan 225", "N225", 38590.00, 1], ["HK50", "Hong Kong 50", "HSI", 19640.00, 1],
+      ["AAPL", "Apple Inc.", "APL", 234.50, 2], ["MSFT", "Microsoft Corp", "MSF", 424.10, 2],
+      ["NVDA", "NVIDIA Corp", "NVD", 141.80, 2], ["AMZN", "Amazon.com", "AMZ", 208.30, 2],
+      ["GOOGL", "Alphabet Inc.", "GGL", 174.90, 2], ["META", "Meta Platforms", "MTA", 582.40, 2],
+      ["TSLA", "Tesla Inc.", "TSL", 348.75, 2], ["EURCHF", "EUR/CHF", "ECH", 0.9560, 5],
+      ["AUDJPY", "AUD/JPY", "AJ", 98.35, 3], ["CADJPY", "CAD/JPY", "CJ", 108.10, 3],
+      ["CHFJPY", "CHF/JPY", "CHJ", 170.65, 3], ["EURAUD", "EUR/AUD", "EA", 1.6590, 5],
+      ["EURCAD", "EUR/CAD", "EC", 1.5102, 5], ["GBPAUD", "GBP/AUD", "GA", 1.9440, 5],
+      ["GBPCAD", "GBP/CAD", "GC", 1.7695, 5], ["AUDNZD", "AUD/NZD", "AN", 1.1065, 5]
+    ];
+
+    const MARKER_GRADS = [
+      "linear-gradient(135deg,#2563eb,#38bdf8)",
+      "linear-gradient(135deg,#e11d48,#fbbf24)",
+      "linear-gradient(135deg,#059669,#38bdf8)",
+      "linear-gradient(135deg,#d97706,#e11d48)"
+    ];
+
+    const ALL_50_MARKERS = [
+      ...CORE_ASSETS.map((a, idx) => ({ ...a, markerId: idx + 1, tv: a.tv })),
+      ...EXTRA_MARKERS.map((m, idx) => ({
+        markerId: CORE_ASSETS.length + idx + 1,
+        sym: m[0],
+        label: m[1],
+        badge: m[2],
+        grad: MARKER_GRADS[idx % MARKER_GRADS.length],
+        price: m[3],
+        dec: m[4],
+        vol: m[3] > 100 ? m[3] * 0.0015 : 0.0008,
+        scale: m[4] === 5 ? 100000 : 1,
+        payout: 82 + (idx % 12),
+        tv: "FX:EURUSD"
+      }))
+    ].slice(0, 50);
+
     const livePrices = {};
-    ASSETS.forEach((a) => { livePrices[a.sym] = a.price; });
+    const markerVelocity = {};
+    const markerSparks = {};
+    ALL_50_MARKERS.forEach((m) => {
+      livePrices[m.sym] = m.price;
+      markerVelocity[m.sym] = +(Math.random() * 2.4 - 1.1).toFixed(2);
+      markerSparks[m.sym] = [45, 62, 54, 78, 68, 84];
+    });
 
     let activeSymbol = "EURUSD";
+    let activeTimeframe = "15";
+    let activeGlamourTheme = "dark";
+    let historyFilter = "ALL";
     let currentClient = null;
     let pendingAuthClient = null;
     let generatedOtpCode = null;
     let tickTimer = null;
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let calSelectedDay = new Date().getDate();
+
+    function applyGlamourTheme(mode, reloadChart = true) {
+      activeGlamourTheme = mode === "white-plain" ? "white-plain" : "dark";
+      document.body.classList.toggle("theme-white-plain", activeGlamourTheme === "white-plain");
+      $id("themeDarkGlamourBtn")?.classList.toggle("active", activeGlamourTheme === "dark");
+      $id("themeWhitePlainBtn")?.classList.toggle("active", activeGlamourTheme === "white-plain");
+      try { localStorage.setItem(CLI_THEME_KEY, activeGlamourTheme); } catch (_e) {}
+
+      if (reloadChart && currentClient) {
+        mountTradingViewChart(getAsset(activeSymbol).tv, activeTimeframe);
+        mountBackgroundTradingChart(getAsset(activeSymbol).tv);
+      }
+    }
 
     function getTimeGreeting() {
       const hr = new Date().getHours();
@@ -1031,18 +1582,6 @@
       if (hr >= 12 && hr < 17) return "Good afternoon";
       if (hr >= 17 && hr < 22) return "Good evening";
       return "Good night";
-    }
-
-    function initBackgroundWallpaper() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(BG_KEY) || "null");
-        if (saved && saved.src) {
-          document.body.style.backgroundImage = `linear-gradient(rgba(7, 11, 20, 0.72), rgba(7, 11, 20, 0.82)), url("${saved.src}")`;
-          document.body.style.backgroundSize = "cover";
-          document.body.style.backgroundPosition = "center center";
-          document.body.style.backgroundAttachment = "fixed";
-        }
-      } catch (_e) {}
     }
 
     function resolveBrandLogo(db) {
@@ -1289,7 +1828,7 @@
     }
 
     function getAsset(sym) {
-      return ASSETS.find((a) => a.sym === sym) || ASSETS[0];
+      return ALL_50_MARKERS.find((a) => a.sym === sym) || ALL_50_MARKERS[0];
     }
 
     function calcPosPnl(pos, cliRecord) {
@@ -1304,9 +1843,9 @@
     }
 
     function bootClientTerminal() {
-      initBackgroundWallpaper();
       const db = loadDB();
       applyBranding(db);
+      applyGlamourTheme(activeGlamourTheme, false);
 
       const mgrTag = currentClient.manager_id || "mgr_a";
       if ($id("topMgrTagChip")) $id("topMgrTagChip").textContent = `Manager: ${mgrTag}`;
@@ -1314,6 +1853,7 @@
       if ($id("sideCliMgr")) $id("sideCliMgr").textContent = mgrTag;
       if ($id("portMgrSpan")) $id("portMgrSpan").textContent = mgrTag;
       if ($id("wdMgrSpan")) $id("wdMgrSpan").textContent = mgrTag;
+      if ($id("wdMgrCardDisp")) $id("wdMgrCardDisp").textContent = mgrTag;
       if ($id("chatMgrTag")) $id("chatMgrTag").textContent = mgrTag;
 
       if ($id("depAssetDisp")) $id("depAssetDisp").textContent = db.brand.depositAsset || "USDT (TRC20)";
@@ -1321,17 +1861,24 @@
       if ($id("depNowPayLink")) $id("depNowPayLink").href = db.brand.nowPaymentsUrl || "https://nowpayments.io";
       if ($id("depChangellyLink")) $id("depChangellyLink").href = db.brand.changellyUrl || "https://changelly.com/buy/usdt";
 
-      mountTradingViewChart(getAsset(activeSymbol).tv);
+      mountBackgroundTradingChart("FX:EURUSD");
+      mountTradingViewChart(getAsset(activeSymbol).tv, activeTimeframe);
+      renderMarketCalendar();
       updateProfitPreview();
       refreshClientTerminal();
 
       if (!tickTimer) {
         tickTimer = setInterval(() => {
-          ASSETS.forEach((a) => {
-            livePrices[a.sym] = Math.max(0.0001, +(livePrices[a.sym] + (Math.random() - 0.495) * a.vol).toFixed(a.dec));
+          ALL_50_MARKERS.forEach((m) => {
+            const delta = (Math.random() - 0.495) * m.vol;
+            livePrices[m.sym] = Math.max(0.0001, +(livePrices[m.sym] + delta).toFixed(m.dec));
+            const velDelta = (Math.random() - 0.48) * 0.35;
+            markerVelocity[m.sym] = +Math.max(-9.9, Math.min(9.9, (markerVelocity[m.sym] || 0) + velDelta)).toFixed(2);
+            const nextH = Math.max(20, Math.min(100, Math.round(50 + markerVelocity[m.sym] * 14)));
+            markerSparks[m.sym] = [...(markerSparks[m.sym] || [50, 50, 50, 50, 50, 50]).slice(1), nextH];
           });
           if (currentClient) refreshClientTerminal();
-        }, 1000);
+        }, 1100);
       }
     }
 
@@ -1341,9 +1888,29 @@
         btn.classList.toggle("active", btn.getAttribute("data-sym") === sym);
       });
       closeCenterDrawer();
-      mountTradingViewChart(getAsset(sym).tv);
+      const asset = getAsset(sym);
+      if ($id("chartActivePairLabel")) $id("chartActivePairLabel").textContent = `${asset.label} • ${formatTfLabel(activeTimeframe)}`;
+      mountTradingViewChart(asset.tv, activeTimeframe);
+      mountBackgroundTradingChart(asset.tv);
       updateProfitPreview();
       refreshClientTerminal();
+    }
+
+    function formatTfLabel(tf) {
+      if (tf === "60") return "1H";
+      if (tf === "240") return "4H";
+      if (tf === "1D") return "1D";
+      return `${tf}m`;
+    }
+
+    function setChartTimeframe(tf) {
+      activeTimeframe = tf;
+      document.querySelectorAll("#timeframeGroup .tf-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-tf") === tf);
+      });
+      const asset = getAsset(activeSymbol);
+      if ($id("chartActivePairLabel")) $id("chartActivePairLabel").textContent = `${asset.label} • ${formatTfLabel(tf)}`;
+      mountTradingViewChart(asset.tv, tf);
     }
 
     function updateProfitPreview() {
@@ -1392,6 +1959,23 @@
       refreshClientTerminal();
     }
 
+    function setHistoryFilter(status) {
+      historyFilter = status;
+      document.querySelectorAll("#historyFilterRow .filter-pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-status") === status);
+      });
+      refreshClientTerminal();
+    }
+
+    function setWithdrawPct(pct) {
+      if (!currentClient) return;
+      const db = loadDB();
+      const cli = db.clients.find((c) => c.id === currentClient.id);
+      if (!cli || !$id("wdAmountInp")) return;
+      const val = Math.max(10, Math.floor(Number(cli.balance || 0) * pct));
+      $id("wdAmountInp").value = String(val);
+    }
+
     function refreshClientTerminal() {
       if (!currentClient) return;
       const db = loadDB();
@@ -1406,6 +1990,7 @@
 
       const myPositions = db.positions.filter((p) => p.clientId === cli.id);
       const floatingPnl = +myPositions.reduce((sum, p) => sum + calcPosPnl(p, cli), 0).toFixed(2);
+      const totalLots = +myPositions.reduce((sum, p) => sum + Number(p.lots || 0), 0).toFixed(2);
       const baseBal = Number(cli.balance || 0);
       const liveCapital = +(baseBal + floatingPnl).toFixed(2);
       const pctGain = baseBal > 0 ? +((floatingPnl / baseBal) * 100).toFixed(2) : 0;
@@ -1433,20 +2018,43 @@
       if ($id("midLiveQuoteDisp")) {
         $id("midLiveQuoteDisp").textContent = `${activeAsset.label}: ${livePrices[activeAsset.sym].toFixed(activeAsset.dec)}`;
       }
+      if ($id("chartActivePairLabel")) {
+        $id("chartActivePairLabel").textContent = `${activeAsset.label} • ${formatTfLabel(activeTimeframe)} • ${livePrices[activeAsset.sym].toFixed(activeAsset.dec)}`;
+      }
       if ($id("railPosCount")) $id("railPosCount").textContent = String(myPositions.length);
       if ($id("midOpenCount")) $id("midOpenCount").textContent = String(myPositions.length);
 
+      // Portfolio Summary Cards
+      if ($id("portStatCount")) $id("portStatCount").textContent = String(myPositions.length);
+      if ($id("portStatLots")) $id("portStatLots").textContent = `${totalLots.toFixed(2)} lots`;
+      if ($id("portStatPnl")) {
+        $id("portStatPnl").textContent = `${floatingPnl >= 0 ? "+" : ""}$${floatingPnl.toFixed(2)}`;
+        $id("portStatPnl").style.color = floatingPnl >= 0 ? "#16c784" : "#ea3943";
+      }
+      if ($id("portStatEquity")) $id("portStatEquity").textContent = `$${liveCapital.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      // Portfolio Table
       const posBody = $id("cliPositionsBody");
       if (posBody) {
         posBody.innerHTML = myPositions.length
           ? myPositions.map((p) => {
               const pnl = calcPosPnl(p, cli);
+              const meta = getAsset(p.sym);
               return `
                 <tr>
-                  <td><strong>#${p.ticket}</strong></td>
-                  <td>${p.sym}</td>
-                  <td style="color:${p.side === "BUY" ? "#16c784" : "#ea3943"};font-weight:800;">${p.side === "BUY" ? "HIGHER (BUY)" : "LOWER (SELL)"}</td>
-                  <td>${Number(p.lots).toFixed(2)} lots</td>
+                  <td><strong style="color:var(--gold);">#${p.ticket}</strong></td>
+                  <td>
+                    <span class="sym-badge">
+                      <span class="sym-logo" style="background:${meta.grad};">${meta.badge}</span>
+                      <span><strong>${meta.label}</strong> <small style="color:var(--muted);">(${p.sym})</small></span>
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge" style="${p.side === "BUY" ? "color:#16c784;border-color:rgba(22,199,132,0.4);background:rgba(22,199,132,0.14);" : "color:#e11d48;border-color:rgba(225,29,72,0.4);background:rgba(225,29,72,0.15);"}">
+                      ${p.side === "BUY" ? "▲ HIGHER (BUY)" : "▼ LOWER (SELL)"}
+                    </span>
+                  </td>
+                  <td style="font-family:monospace;">${Number(p.lots).toFixed(2)} lots</td>
                   <td style="font-family:monospace;">${Number(p.entry).toFixed(p.dec)}</td>
                   <td style="font-family:monospace;font-weight:800;color:${pnl >= 0 ? "#16c784" : "#ea3943"};">${pnl >= 0 ? "+" : ""}$${pnl.toFixed(2)}</td>
                 </tr>
@@ -1455,33 +2063,131 @@
           : `<tr><td colspan="6" style="color:var(--muted);">No active positions yet.</td></tr>`;
       }
 
+      // Withdrawals & History
       const myWithdraws = db.withdrawals.filter((w) => w.clientId === cli.id);
+      const pendingSum = myWithdraws.filter((w) => w.status === "PENDING").reduce((s, w) => s + Number(w.amount || 0), 0);
+      const approvedSum = myWithdraws.filter((w) => w.status === "APPROVED").reduce((s, w) => s + Number(w.amount || 0), 0);
+
+      if ($id("wdAvailBalDisp")) $id("wdAvailBalDisp").textContent = `$${baseBal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      if ($id("wdPendingSumDisp")) $id("wdPendingSumDisp").textContent = `$${pendingSum.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      if ($id("histStatTotal")) $id("histStatTotal").textContent = String(myWithdraws.length);
+      if ($id("histStatPending")) $id("histStatPending").textContent = `$${pendingSum.toFixed(2)}`;
+      if ($id("histStatApproved")) $id("histStatApproved").textContent = `$${approvedSum.toFixed(2)}`;
+
+      const filteredWithdraws = historyFilter === "ALL"
+        ? myWithdraws
+        : myWithdraws.filter((w) => w.status === historyFilter);
+
       const histBody = $id("cliHistoryBody");
       if (histBody) {
-        histBody.innerHTML = myWithdraws.length
-          ? myWithdraws.map((w) => `
-              <tr>
-                <td><strong>${w.id}</strong></td>
-                <td>Withdrawal (${w.method})</td>
-                <td style="font-family:monospace;font-weight:700;">$${Number(w.amount).toFixed(2)}</td>
-                <td><code>${w.destination}</code></td>
-                <td><span class="badge">${w.status}</span></td>
-              </tr>
-            `).join("")
-          : `<tr><td colspan="5" style="color:var(--muted);">No withdrawal requests recorded yet.</td></tr>`;
+        histBody.innerHTML = filteredWithdraws.length
+          ? filteredWithdraws.map((w) => {
+              const badgeCls = w.status === "APPROVED" ? "badge-ok" : (w.status === "REJECTED" ? "badge-bad" : "badge-warn");
+              return `
+                <tr>
+                  <td><strong style="color:var(--gold);">${w.id}</strong></td>
+                  <td><strong>${w.method}</strong><div style="font-size:11px;color:var(--muted);">${w.note || "Withdrawal request"}</div></td>
+                  <td style="font-family:monospace;font-weight:800;">$${Number(w.amount).toFixed(2)}</td>
+                  <td><code>${w.destination}</code></td>
+                  <td><span class="badge ${badgeCls}">${w.status}</span></td>
+                </tr>
+              `;
+            }).join("")
+          : `<tr><td colspan="5" style="color:var(--muted);">No withdrawal records match this filter.</td></tr>`;
+      }
+
+      // Upgraded Watchlist up to 50 Markers
+      const limit = parseInt($id("markerLimitSelect")?.value || "50", 10);
+      const shownMarkers = ALL_50_MARKERS.slice(0, Math.min(50, Math.max(1, limit)));
+      if ($id("netPulseStatus")) {
+        const ms = Math.floor(14 + Math.random() * 14);
+        $id("netPulseStatus").textContent = `${shownMarkers.length}/50 Markers Active • Stream Latency ${ms}ms`;
       }
 
       const watchBody = $id("cliWatchlistBody");
       if (watchBody) {
-        watchBody.innerHTML = ASSETS.map((a) => `
-          <tr>
-            <td><strong>${a.label}</strong></td>
-            <td style="font-family:monospace;">${livePrices[a.sym].toFixed(a.dec)}</td>
-            <td style="color:var(--green);font-weight:700;">+${a.payout}%</td>
-            <td><button type="button" class="qf-btn" onclick="selectAssetTab('${a.sym}')">Open Chart</button></td>
-          </tr>
-        `).join("");
+        watchBody.innerHTML = shownMarkers.map((m) => {
+          const vel = markerVelocity[m.sym] ?? 0;
+          const up = vel >= 0;
+          const bars = (markerSparks[m.sym] || [50, 60, 55, 70, 65, 75])
+            .map((h) => `<span class="net-bar" style="height:${Math.max(3, Math.round((h / 100) * 12))}px;background:${up ? "#16c784" : "#ea3943"};"></span>`)
+            .join("");
+          return `
+            <tr>
+              <td style="font-family:monospace;color:var(--muted);">#${m.markerId}</td>
+              <td>
+                <span class="sym-badge">
+                  <span class="sym-logo" style="background:${m.grad};">${m.badge}</span>
+                  <span><strong>${m.label}</strong> <small style="color:var(--accent);">${m.sym}</small></span>
+                </span>
+              </td>
+              <td style="font-family:monospace;font-weight:700;color:var(--text-strong);">${livePrices[m.sym].toFixed(m.dec)}</td>
+              <td>
+                <span class="net-meter" style="color:${up ? "#16c784" : "#ea3943"};">
+                  <span class="net-spark">${bars}</span>
+                  <span>${up ? "+" : ""}${vel.toFixed(2)}/s</span>
+                </span>
+              </td>
+              <td style="color:var(--gold);font-weight:800;">+${m.payout}%</td>
+              <td><button type="button" class="qf-btn" onclick="selectAssetTab('${m.sym}')">Open Chart</button></td>
+            </tr>
+          `;
+        }).join("");
       }
+    }
+
+    function renderMarketCalendar() {
+      const grid = $id("marketCalendarGrid");
+      const title = $id("calMonthTitle");
+      if (!grid || !title) return;
+
+      const d = new Date(calYear, calMonth, 1);
+      title.textContent = `Market Schedule Calendar — ${d.toLocaleString("en-US", { month: "long", year: "numeric" })}`;
+
+      const dows = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const startDow = d.getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const now = new Date();
+
+      let html = dows.map((x) => `<div class="cal-dow">${x}</div>`).join("");
+      for (let i = 0; i < startDow; i++) html += `<div></div>`;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const isToday = day === now.getDate() && calMonth === now.getMonth() && calYear === now.getFullYear();
+        const isSel = day === calSelectedDay;
+        html += `<div class="cal-day ${isToday ? "today" : ""} ${isSel ? "selected" : ""}" onclick="pickCalendarDay(${day})">${day}</div>`;
+      }
+      grid.innerHTML = html;
+      updateCalendarNote();
+    }
+
+    function pickCalendarDay(day) {
+      calSelectedDay = day;
+      renderMarketCalendar();
+    }
+
+    function shiftCalendarMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+      if (calMonth > 11) { calMonth = 0; calYear += 1; }
+      calSelectedDay = 1;
+      renderMarketCalendar();
+    }
+
+    function resetCalendarMonth() {
+      const now = new Date();
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+      calSelectedDay = now.getDate();
+      renderMarketCalendar();
+    }
+
+    function updateCalendarNote() {
+      const note = $id("calSelectedNote");
+      if (!note) return;
+      const dateStr = new Date(calYear, calMonth, calSelectedDay).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+      note.textContent = `${dateStr}: London / New York Overlap • 50-Marker Liquidity Feed Active`;
     }
 
     function openCenterDrawer(name) {
@@ -1492,6 +2198,7 @@
       const rail = $id("rail-" + name);
       if (rail) rail.classList.add("active");
       if (name === "hangout") renderClientHangout();
+      if (name === "analysis") renderMarketCalendar();
       refreshClientTerminal();
     }
 
@@ -1515,8 +2222,18 @@
       const destination = ($id("wdDestInp")?.value || "").trim();
       const note = ($id("wdNoteInp")?.value || "").trim();
 
-      if (!amount || amount <= 0 || !destination) return;
       const db = loadDB();
+      const cli = db.clients.find((c) => c.id === currentClient.id);
+      if (!amount || amount <= 0 || !destination || !cli) return;
+
+      if (amount > Number(cli.balance || 0)) {
+        if ($id("wdSubmitStatus")) {
+          $id("wdSubmitStatus").style.color = "#e11d48";
+          $id("wdSubmitStatus").textContent = `Amount exceeds available base balance ($${Number(cli.balance || 0).toFixed(2)}).`;
+        }
+        return;
+      }
+
       const wdId = "WD-" + Math.floor(1000 + Math.random() * 9000);
       db.withdrawals.unshift({
         id: wdId,
@@ -1530,7 +2247,11 @@
       });
       saveDB(db);
       if ($id("wdDestInp")) $id("wdDestInp").value = "";
-      if ($id("wdSubmitStatus")) $id("wdSubmitStatus").textContent = `Request ${wdId} sent to ${currentClient.manager_id}!`;
+      if ($id("wdNoteInp")) $id("wdNoteInp").value = "";
+      if ($id("wdSubmitStatus")) {
+        $id("wdSubmitStatus").style.color = "#16c784";
+        $id("wdSubmitStatus").textContent = `Request ${wdId} ($${amount.toFixed(2)}) sent to ${currentClient.manager_id}!`;
+      }
       refreshClientTerminal();
     });
 
@@ -1588,9 +2309,10 @@
       renderClientHangout();
     });
 
-    function mountTradingViewChart(tvSymbol) {
+    function mountTradingViewChart(tvSymbol, interval = "15") {
       const box = $id("qc_tvBox");
       if (!box) return;
+      const isLight = activeGlamourTheme === "white-plain";
       box.innerHTML = "";
       const s = document.createElement("script");
       s.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
@@ -1599,13 +2321,13 @@
       s.innerHTML = JSON.stringify({
         autosize: true,
         symbol: tvSymbol,
-        interval: "15",
+        interval: String(interval || "15"),
         timezone: "Etc/UTC",
-        theme: "dark",
+        theme: isLight ? "light" : "dark",
         style: "1",
         locale: "en",
-        backgroundColor: "rgba(9, 14, 26, 1)",
-        gridColor: "rgba(148, 163, 184, 0.08)",
+        backgroundColor: isLight ? "rgba(255, 255, 255, 0.96)" : "rgba(9, 14, 26, 0.92)",
+        gridColor: isLight ? "rgba(15, 23, 42, 0.08)" : "rgba(148, 163, 184, 0.08)",
         allow_symbol_change: true,
         hide_top_toolbar: false,
         save_image: false,
@@ -1614,11 +2336,42 @@
       box.appendChild(s);
     }
 
+    function mountBackgroundTradingChart(tvSymbol) {
+      const box = $id("bg_tvBox");
+      if (!box) return;
+      const isLight = activeGlamourTheme === "white-plain";
+      box.innerHTML = "";
+      const s = document.createElement("script");
+      s.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+      s.type = "text/javascript";
+      s.async = true;
+      s.innerHTML = JSON.stringify({
+        autosize: true,
+        symbol: tvSymbol || "FX:EURUSD",
+        interval: "60",
+        timezone: "Etc/UTC",
+        theme: isLight ? "light" : "dark",
+        style: "1",
+        locale: "en",
+        backgroundColor: isLight ? "rgba(248, 250, 252, 1)" : "rgba(5, 9, 18, 1)",
+        gridColor: isLight ? "rgba(217, 119, 6, 0.08)" : "rgba(251, 191, 36, 0.05)",
+        hide_top_toolbar: true,
+        hide_legend: true,
+        allow_symbol_change: false,
+        save_image: false,
+        support_host: "https://www.tradingview.com"
+      });
+      box.appendChild(s);
+    }
+
     (function bootClientGate() {
       try {
-        initBackgroundWallpaper();
+        const savedTheme = localStorage.getItem(CLI_THEME_KEY) || "dark";
+        applyGlamourTheme(savedTheme, false);
+
         const db = loadDB();
         applyBranding(db);
+        mountBackgroundTradingChart("FX:EURUSD");
         if ($id("splashTimeGreeting")) $id("splashTimeGreeting").textContent = `${getTimeGreeting()} — Client Terminal`;
 
         const savedCfg = JSON.parse(localStorage.getItem(EJS_CONFIG_KEY) || "{}");
