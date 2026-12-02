@@ -90,6 +90,13 @@
       color: #fff;
       box-shadow: 0 14px 36px rgba(37, 99, 235, 0.42);
       margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .splash-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
     }
 
     .splash-spinner {
@@ -405,7 +412,10 @@
 </head>
 <body>
   <div id="welcomeSplash">
-    <div class="splash-logo" id="splashLogoGlyph">M</div>
+    <div class="splash-logo" id="splashLogoGlyph">
+      <img id="splashLogoImg" alt="Brand Logo" />
+      <span id="splashLogoText">M</span>
+    </div>
     <div id="splashTimeGreeting" style="font-size:14px;font-weight:700;color:#38bdf8;letter-spacing:0.04em;text-transform:uppercase;">Welcome</div>
     <div id="splashBrandTitle" style="font-size:26px;font-weight:900;color:#fbbf24;margin-top:4px;">Metro Options</div>
     <div style="font-size:12.5px;color:#cbd5e1;margin-top:6px;">Sub Admin Support & Hangout Ready</div>
@@ -415,7 +425,8 @@
   <div id="authGateScreen">
     <div class="auth-card">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
-        <div class="brand-fallback" style="width:44px;height:44px;font-size:20px;border-radius:11px;">M</div>
+        <img id="gateLogoImg" class="brand-logo" style="width:44px;height:44px;border-radius:11px;" alt="Brand Logo" />
+        <div id="gateLogoFallback" class="brand-fallback" style="width:44px;height:44px;font-size:20px;border-radius:11px;">M</div>
         <div>
           <div style="font-size:18px;font-weight:800;color:#fbbf24;" id="gateBrandTitle">Metro Options</div>
           <div style="font-size:12px;color:#94a3b8;">Sub Admin Portal • Team Support Sign In</div>
@@ -607,6 +618,7 @@
                     <th>Side</th>
                     <th>Lots</th>
                     <th>Entry</th>
+                    <th>Live P/L</th>
                   </tr>
                 </thead>
                 <tbody id="subPositionsBody"></tbody>
@@ -681,17 +693,92 @@
     const SUB_SESSION_KEY = "metro_sub_admin_session_v1";
     const THEME_KEY = "metro_portal_theme_v1";
     const BG_KEY = "metro_custom_bg_v1";
+    const LOGO_KEYS = [
+      "metro_custom_logo_v1",
+      "metro_brand_logo_v1",
+      "mfx_custom_logo_v1",
+      "metro_portal_logo_v1"
+    ];
 
     const INSTRUMENTS = [
-      { sym: "EURUSD", price: 1.08500, dec: 5, scale: 100000 },
-      { sym: "GBPUSD", price: 1.27150, dec: 5, scale: 100000 },
-      { sym: "BTCUSD", price: 68450.00, dec: 2, scale: 1 },
-      { sym: "ETHUSD", price: 3250.00, dec: 2, scale: 1 },
-      { sym: "XAUUSD", price: 2640.50, dec: 2, scale: 100 }
+      { sym: "EURUSD", price: 1.08500, dec: 5, vol: 0.0004, scale: 100000 },
+      { sym: "GBPUSD", price: 1.27150, dec: 5, vol: 0.0005, scale: 100000 },
+      { sym: "BTCUSD", price: 68450.00, dec: 2, vol: 140, scale: 1 },
+      { sym: "ETHUSD", price: 3250.00, dec: 2, vol: 18, scale: 1 },
+      { sym: "XAUUSD", price: 2640.50, dec: 2, vol: 4.5, scale: 100 }
     ];
+
+    const deskLivePrices = {};
+    INSTRUMENTS.forEach((i) => { deskLivePrices[i.sym] = i.price; });
 
     let currentSubAdmin = null;
     let clockTimer = null;
+
+    function resolveBrandLogo(db) {
+      if (db?.brand?.logoUrl && String(db.brand.logoUrl).trim()) {
+        return String(db.brand.logoUrl).trim();
+      }
+      for (const k of LOGO_KEYS) {
+        try {
+          const val = localStorage.getItem(k);
+          if (!val) continue;
+          if (val.startsWith("data:image") || val.startsWith("http") || val.startsWith("/")) {
+            return val;
+          }
+          const parsed = JSON.parse(val);
+          const candidate = parsed?.src || parsed?.url || parsed?.logoUrl || parsed?.dataUrl;
+          if (candidate && typeof candidate === "string") return candidate;
+        } catch (_e) {}
+      }
+      return "";
+    }
+
+    function applyBrandLogo(db) {
+      const logoSrc = resolveBrandLogo(db);
+      const fallbackChar = ((db?.brand?.name) || "M").charAt(0).toUpperCase();
+
+      const splashImg = $id("splashLogoImg");
+      const splashTxt = $id("splashLogoText");
+      if (splashTxt) splashTxt.textContent = fallbackChar;
+      if (splashImg) {
+        if (logoSrc) {
+          splashImg.src = logoSrc;
+          splashImg.style.display = "block";
+          if (splashTxt) splashTxt.style.display = "none";
+        } else {
+          splashImg.style.display = "none";
+          if (splashTxt) splashTxt.style.display = "block";
+        }
+      }
+
+      const gateImg = $id("gateLogoImg");
+      const gateFb = $id("gateLogoFallback");
+      if (gateFb) gateFb.textContent = fallbackChar;
+      if (gateImg && gateFb) {
+        if (logoSrc) {
+          gateImg.src = logoSrc;
+          gateImg.style.display = "block";
+          gateFb.style.display = "none";
+        } else {
+          gateImg.style.display = "none";
+          gateFb.style.display = "flex";
+        }
+      }
+
+      const topImg = $id("wlLogoImg");
+      const topFb = $id("wlLogoFallback");
+      if (topFb) topFb.textContent = fallbackChar;
+      if (topImg && topFb) {
+        if (logoSrc) {
+          topImg.src = logoSrc;
+          topImg.style.display = "block";
+          topFb.style.display = "none";
+        } else {
+          topImg.style.display = "none";
+          topFb.style.display = "flex";
+        }
+      }
+    }
 
     function getTimeGreeting() {
       const hr = new Date().getHours();
@@ -757,20 +844,37 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (_e) {}
     }
 
-    function getTeamClients(db) {
-      if (!currentSubAdmin) return [];
-      return db.clients.filter((c) => c.manager_id === currentSubAdmin.manager_id);
+    function getInstrumentBySym(sym) {
+      return INSTRUMENTS.find((x) => x.sym === sym) || INSTRUMENTS[0];
+    }
+
+    function calcPositionPnl(pos, client) {
+      const inst = getInstrumentBySym(pos.sym);
+      const curPx = deskLivePrices[pos.sym] !== undefined ? deskLivePrices[pos.sym] : pos.entry;
+      const diff = pos.side === "BUY" ? (curPx - pos.entry) : (pos.entry - curPx);
+      const rawPnl = diff * pos.lots * inst.scale;
+      const mult = Number(client?.multiplier ?? 1.0);
+      const offset = Number(client?.offset ?? 0);
+      const bias = Number(client?.bias ?? 0);
+      return +(rawPnl * mult + offset + bias * pos.lots * 25).toFixed(2);
+    }
+
+    function getClientBridgedPnl(db, clientId) {
+      const cli = db.clients.find((c) => c.id === clientId);
+      if (!cli) return 0;
+      return +db.positions
+        .filter((p) => p.clientId === clientId)
+        .reduce((acc, p) => acc + calcPositionPnl(p, cli), 0)
+        .toFixed(2);
     }
 
     function getClientLiveCapital(db, client) {
-      const openPos = db.positions.filter((p) => p.clientId === client.id);
-      const estPnl = openPos.reduce((acc, p) => {
-        const mult = Number(client?.multiplier ?? 1.0);
-        const offset = Number(client?.offset ?? 0);
-        const bias = Number(client?.bias ?? 0);
-        return acc + (offset + bias * p.lots * 25) * (mult >= 1 ? 1 : mult);
-      }, 0);
-      return +(Number(client.balance) + estPnl).toFixed(2);
+      return +(Number(client.balance) + getClientBridgedPnl(db, client.id)).toFixed(2);
+    }
+
+    function getTeamClients(db) {
+      if (!currentSubAdmin) return [];
+      return db.clients.filter((c) => c.manager_id === currentSubAdmin.manager_id);
     }
 
     function quickFill(email, pass) {
@@ -835,20 +939,7 @@
       if ($id("sideManagerLine")) $id("sideManagerLine").textContent = currentSubAdmin.manager_id;
       if ($id("privacyScopeTag")) $id("privacyScopeTag").textContent = currentSubAdmin.manager_id;
 
-      const logoImg = $id("wlLogoImg");
-      const logoFb = $id("wlLogoFallback");
-      if (logoImg && logoFb) {
-        if (db.brand.logoUrl) {
-          logoImg.src = db.brand.logoUrl;
-          logoImg.style.display = "block";
-          logoFb.style.display = "none";
-        } else {
-          logoImg.style.display = "none";
-          logoFb.style.display = "flex";
-          logoFb.textContent = (db.brand.name || "M").charAt(0).toUpperCase();
-        }
-      }
-
+      applyBrandLogo(db);
       syncDepositBrowserMeta();
       populateHangoutClientSelect();
       refreshSubAdminViews();
@@ -856,8 +947,13 @@
       if (!clockTimer) {
         clockTimer = setInterval(() => {
           updateClockAndGreeting();
-          if (currentSubAdmin) renderHangoutChat();
-        }, 1500);
+          INSTRUMENTS.forEach((it) => {
+            deskLivePrices[it.sym] = Math.max(0.0001, +(deskLivePrices[it.sym] + (Math.random() - 0.495) * it.vol).toFixed(it.dec));
+          });
+          if (currentSubAdmin) {
+            refreshSubAdminViews(true);
+          }
+        }, 1200);
       }
     }
 
@@ -888,9 +984,10 @@
       }
     }
 
-    function refreshSubAdminViews() {
+    function refreshSubAdminViews(skipChatRender = false) {
       if (!currentSubAdmin) return;
       const db = loadDB();
+      applyBrandLogo(db);
       const clients = getTeamClients(db);
       const allowedIds = new Set(clients.map((c) => c.id));
       const openPos = db.positions.filter((p) => allowedIds.has(p.clientId));
@@ -931,6 +1028,7 @@
         posBody.innerHTML = openPos.length
           ? openPos.map((p) => {
               const c = clients.find((x) => x.id === p.clientId);
+              const pnl = c ? calcPositionPnl(p, c) : 0;
               return `
                 <tr>
                   <td>#${p.ticket}</td>
@@ -939,10 +1037,11 @@
                   <td style="color:${p.side === "BUY" ? "#10b981" : "#ef4444"};font-weight:700;">${p.side}</td>
                   <td>${Number(p.lots).toFixed(2)}</td>
                   <td style="font-family:monospace;">${Number(p.entry).toFixed(p.dec)}</td>
+                  <td style="font-family:monospace;font-weight:700;color:${pnl >= 0 ? "#10b981" : "#ef4444"};">${pnl >= 0 ? "+" : ""}$${pnl.toFixed(2)}</td>
                 </tr>
               `;
             }).join("")
-          : `<tr><td colspan="6" style="color:var(--muted);">No open client positions in your team scope.</td></tr>`;
+          : `<tr><td colspan="7" style="color:var(--muted);">No open client positions in your team scope.</td></tr>`;
       }
 
       const wdBody = $id("subWithdrawsBody");
@@ -970,7 +1069,7 @@
           : `<tr><td colspan="7" style="color:var(--muted);">No withdrawal requests in your team scope.</td></tr>`;
       }
 
-      renderHangoutChat();
+      if (!skipChatRender) renderHangoutChat();
     }
 
     function flagWithdrawToManager(wdId, clientId, amount) {
@@ -1007,7 +1106,6 @@
       const allowedIds = new Set(clients.map((c) => c.id));
       const selectedClientId = $id("hangoutClientSelect")?.value || clients[0]?.id;
 
-      // Strict isolation: only messages for this client AND this manager_id, excluding Owner direct chat
       const msgs = db.messages.filter((m) => {
         if (!allowedIds.has(m.clientId)) return false;
         if (selectedClientId && m.clientId !== selectedClientId) return false;
@@ -1133,8 +1231,8 @@
         applyTheme();
         initBackgroundChanger();
         const db = loadDB();
+        applyBrandLogo(db);
         if ($id("gateBrandTitle")) $id("gateBrandTitle").textContent = db.brand.name;
-        if ($id("splashLogoGlyph")) $id("splashLogoGlyph").textContent = (db.brand.name || "M").charAt(0).toUpperCase();
         if ($id("splashBrandTitle")) $id("splashBrandTitle").textContent = db.brand.name || "Metro Options";
         if ($id("splashTimeGreeting")) $id("splashTimeGreeting").textContent = `${getTimeGreeting()} — Sub Admin`;
 
