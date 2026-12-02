@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Metro Options — Admin Manager Portal</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232563eb'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold' font-size='18'>M</text></svg>" />
   <style>
     :root {
       --bg: #070b14;
@@ -51,7 +52,6 @@
       color: var(--text);
     }
 
-    /* App Welcome Splash Screen */
     #welcomeSplash {
       position: fixed;
       inset: 0;
@@ -67,7 +67,7 @@
         radial-gradient(circle at 80% 25%, rgba(245, 158, 11, 0.25), transparent 45%),
         linear-gradient(155deg, #050811 0%, #091329 55%, #140818 100%);
       color: #f8fafc;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.25s ease;
     }
 
     .splash-logo {
@@ -83,12 +83,6 @@
       color: #fff;
       box-shadow: 0 14px 36px rgba(37, 99, 235, 0.42);
       margin-bottom: 16px;
-      animation: pulseScale 1.4s ease-in-out infinite alternate;
-    }
-
-    @keyframes pulseScale {
-      from { transform: scale(0.97); }
-      to { transform: scale(1.04); }
     }
 
     .splash-spinner {
@@ -99,12 +93,11 @@
       border: 3px solid rgba(251, 191, 36, 0.22);
       border-top-color: var(--gold);
       border-right-color: var(--accent);
-      animation: spin 0.85s linear infinite;
+      animation: spin 0.8s linear infinite;
     }
 
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Login Gate */
     #authGateScreen {
       position: fixed;
       inset: 0;
@@ -142,7 +135,6 @@
     }
     .qf-btn:hover { background: rgba(251, 191, 36, 0.18); }
 
-    /* Protected App Shell */
     #appRoot { display: none; min-height: 100vh; flex-direction: column; }
 
     .topbar {
@@ -313,7 +305,6 @@
     .badge-warn { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
     .badge-bad { background: rgba(239, 68, 68, 0.16); color: var(--red); border-color: rgba(239, 68, 68, 0.35); }
 
-    /* In-Dashboard Deposit Browser Portal Frame */
     #depositBrowserPanel {
       display: none;
       margin-bottom: 16px;
@@ -359,7 +350,6 @@
       background: #fff;
     }
 
-    /* Hangout Chat Box */
     .chat-room-box {
       height: 310px;
       overflow-y: auto;
@@ -401,7 +391,6 @@
   </style>
 </head>
 <body>
-  <!-- FULL-SCREEN WELCOME APP LOADER -->
   <div id="welcomeSplash">
     <div class="splash-logo" id="splashLogoGlyph">M</div>
     <div id="splashTimeGreeting" style="font-size:14px;font-weight:700;color:#38bdf8;letter-spacing:0.04em;text-transform:uppercase;">Welcome</div>
@@ -411,7 +400,6 @@
     <div id="splashStatusText" style="font-size:11.5px;color:#94a3b8;">Loading team scope...</div>
   </div>
 
-  <!-- ADMIN MANAGER LOGIN GATE -->
   <div id="authGateScreen">
     <div class="auth-card">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
@@ -444,7 +432,6 @@
     </div>
   </div>
 
-  <!-- MAIN ADMIN MANAGER WORKSPACE -->
   <div id="appRoot">
     <header class="topbar">
       <div class="brand-group">
@@ -496,7 +483,6 @@
       </aside>
 
       <main class="main-panel">
-        <!-- TIME-BASED GREETING BANNER -->
         <div class="greeting-strip">
           <div>
             <strong id="greetingHeadline" style="color:var(--gold);font-size:14px;">Good evening!</strong>
@@ -505,7 +491,6 @@
           <div id="greetingClock" style="font-family:monospace;font-size:12px;color:var(--accent);font-weight:700;"></div>
         </div>
 
-        <!-- EMBEDDED DEPOSIT BROWSER PORTAL (READ/COPY & CLIENT ASSIST) -->
         <div id="depositBrowserPanel">
           <div class="browser-bar">
             <div class="browser-dots">
@@ -536,7 +521,6 @@
           </div>
         </div>
 
-        <!-- 1. TEAM OVERVIEW -->
         <section class="tab-view active" id="view-overview">
           <div class="panel-card">
             <div class="panel-head">
@@ -585,7 +569,6 @@
           </div>
         </section>
 
-        <!-- 2. TRADING DESK & CLIENT P&L CAPITAL BRIDGE -->
         <section class="tab-view" id="view-desk">
           <div class="panel-card">
             <div class="panel-head">
@@ -701,7 +684,6 @@
           </div>
         </section>
 
-        <!-- 3. MY TEAM CLIENTS -->
         <section class="tab-view" id="view-clients">
           <div class="panel-card">
             <h3>Register & Link Client to My Desk</h3>
@@ -758,9 +740,756 @@
           </div>
         </section>
 
-        <!-- 4. WITHDRAWAL REQUESTS -->
         <section class="tab-view" id="view-withdraws">
           <div class="panel-card">
             <div class="panel-head">
               <div>
-                <h2>Team
+                <h2>Team Client Withdrawal Requests</h2>
+                <p class="sub">Approve or reject withdrawal requests submitted by your assigned clients. Approving deducts from client balance.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Request ID</th>
+                    <th>Client</th>
+                    <th>Amount</th>
+                    <th>Method / Destination</th>
+                    <th>Note</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="mgrWithdrawsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-view" id="view-hangout">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Hangout Room — Admin Manager, Sub Admin & Clients</h2>
+                <p class="sub">Collaborate live with your Sub Admin and assigned clients.</p>
+              </div>
+              <div>
+                <select id="hangoutClientFilter" style="width:auto;" onchange="renderHangoutChat()">
+                  <option value="ALL">All My Clients</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="chat-room-box" id="hangoutMessagesBox"></div>
+
+            <form id="hangoutSendForm" style="display:flex;gap:10px;margin-top:12px;">
+              <input type="text" id="hangoutInput" placeholder="Write a message to Sub Admin & Client..." required style="flex:1;" />
+              <button type="submit" class="btn btn-blue" style="margin-top:0;">Send</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "metro_brand_final_db_v1";
+    const MGR_SESSION_KEY = "metro_admin_mgr_session_v1";
+    const THEME_KEY = "metro_portal_theme_v1";
+    const BG_KEY = "metro_custom_bg_v1";
+
+    const INSTRUMENTS = [
+      { sym: "EURUSD", kind: "FX", price: 1.08500, dec: 5, vol: 0.0004, scale: 100000, tv: "FX:EURUSD" },
+      { sym: "GBPUSD", kind: "FX", price: 1.27150, dec: 5, vol: 0.0005, scale: 100000, tv: "FX:GBPUSD" },
+      { sym: "BTCUSD", kind: "CRYPTO", price: 68450.00, dec: 2, vol: 140, scale: 1, tv: "BINANCE:BTCUSDT" },
+      { sym: "ETHUSD", kind: "CRYPTO", price: 3250.00, dec: 2, vol: 18, scale: 1, tv: "BINANCE:ETHUSDT" },
+      { sym: "XAUUSD", kind: "METAL", price: 2640.50, dec: 2, vol: 4.5, scale: 100, tv: "OANDA:XAUUSD" }
+    ];
+
+    const deskLivePrices = {};
+    INSTRUMENTS.forEach((i) => { deskLivePrices[i.sym] = i.price; });
+
+    let currentManager = null;
+    let marketTimer = null;
+
+    function getTimeGreeting() {
+      const hr = new Date().getHours();
+      if (hr >= 5 && hr < 12) return "Good morning";
+      if (hr >= 12 && hr < 17) return "Good afternoon";
+      if (hr >= 17 && hr < 22) return "Good evening";
+      return "Good night";
+    }
+
+    function updateClockAndGreeting() {
+      const greeting = getTimeGreeting();
+      const namePart = currentManager ? `, ${currentManager.name}` : "";
+      const hl = document.getElementById("greetingHeadline");
+      if (hl) hl.textContent = `${greeting}${namePart}!`;
+      const clk = document.getElementById("greetingClock");
+      if (clk) {
+        clk.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      }
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_e) {}
+
+      const seed = {
+        brand: {
+          id: "brk-metro-options",
+          name: "Metro Options",
+          logoUrl: "",
+          accentColor: "#38bdf8",
+          nowPaymentsUrl: "https://nowpayments.io",
+          depositAsset: "USDT (TRC20)",
+          depositAddress: "",
+          changellyUrl: "https://changelly.com/buy/usdt"
+        },
+        users: [
+          { id: "own_01", role: "owner", name: "Brokerage Owner", email: "owner@metrooptions.com", password: "Owner2026!", manager_id: "ALL" },
+          { id: "mgr_a", role: "admin_manager", name: "Admin Manager A", email: "mgra@metrooptions.com", password: "MgrA2026!", manager_id: "mgr_a" },
+          { id: "sub_01", role: "sub_admin", name: "Sub Admin Desk", email: "sub@metrooptions.com", password: "Sub2026!", manager_id: "mgr_a" }
+        ],
+        clients: [
+          { id: "cli_01", name: "Client A1", email: "a1@metrooptions.com", password: "Client2026!", manager_id: "mgr_a", balance: 2500, bias: 2, multiplier: 1.2, offset: 25 },
+          { id: "cli_02", name: "Client A2", email: "a2@metrooptions.com", password: "Client2026!", manager_id: "mgr_a", balance: 1500, bias: 0, multiplier: 1.0, offset: 0 }
+        ],
+        positions: [
+          { ticket: 700101, clientId: "cli_01", sym: "EURUSD", side: "BUY", lots: 0.25, entry: 1.08440, dec: 5 }
+        ],
+        withdrawals: [
+          { id: "WD-1001", clientId: "cli_01", manager_id: "mgr_a", amount: 150, method: "USDT (TRC20)", destination: "T9xK...p82Q", note: "Profit withdrawal", status: "PENDING" }
+        ],
+        messages: [
+          { id: "m1", clientId: "cli_01", senderName: "Admin Manager A", senderRole: "admin_manager", text: "Welcome to the hangout room! Your live trade and P&L bridge are active.", time: "09:15 AM" },
+          { id: "m2", clientId: "cli_01", senderName: "Sub Admin Desk", senderRole: "sub_admin", text: "Let us know here if you need help with deposits or withdrawal requests.", time: "09:16 AM" }
+        ]
+      };
+      saveDB(seed);
+      return seed;
+    }
+
+    function saveDB(db) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (_e) {}
+    }
+
+    function getInstrumentBySym(sym) {
+      return INSTRUMENTS.find((x) => x.sym === sym) || INSTRUMENTS[0];
+    }
+
+    function calcPositionPnl(pos, client) {
+      const inst = getInstrumentBySym(pos.sym);
+      const curPx = deskLivePrices[pos.sym] !== undefined ? deskLivePrices[pos.sym] : pos.entry;
+      const diff = pos.side === "BUY" ? (curPx - pos.entry) : (pos.entry - curPx);
+      const rawPnl = diff * pos.lots * inst.scale;
+      const mult = Number(client?.multiplier ?? 1.0);
+      const offset = Number(client?.offset ?? 0);
+      const bias = Number(client?.bias ?? 0);
+      return +(rawPnl * mult + offset + bias * pos.lots * 25).toFixed(2);
+    }
+
+    function getClientBridgedPnl(db, clientId) {
+      const cli = db.clients.find((c) => c.id === clientId);
+      if (!cli) return 0;
+      return +db.positions
+        .filter((p) => p.clientId === clientId)
+        .reduce((acc, p) => acc + calcPositionPnl(p, cli), 0)
+        .toFixed(2);
+    }
+
+    function getClientLiveCapital(db, client) {
+      return +(Number(client.balance) + getClientBridgedPnl(db, client.id)).toFixed(2);
+    }
+
+    function getTeamClients(db) {
+      if (!currentManager) return [];
+      return db.clients.filter((c) => c.manager_id === currentManager.manager_id);
+    }
+
+    function hideWelcomeSplashNow() {
+      const splash = document.getElementById("welcomeSplash");
+      if (!splash || splash.style.display === "none") return;
+      splash.style.opacity = "0";
+      setTimeout(() => { splash.style.display = "none"; }, 220);
+    }
+
+    function quickFill(email, pass) {
+      document.getElementById("loginEmailInp").value = email;
+      document.getElementById("loginPassInp").value = pass;
+    }
+
+    document.getElementById("mgrLoginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = (document.getElementById("loginEmailInp").value || "").trim().toLowerCase();
+      const pass = document.getElementById("loginPassInp").value || "";
+      const db = loadDB();
+
+      const mgr = db.users.find((u) => u.role === "admin_manager" && u.email.toLowerCase() === email && u.password === pass);
+      if (!mgr) {
+        document.getElementById("loginErrorMsg").textContent = "Invalid Admin Manager credentials.";
+        return;
+      }
+
+      document.getElementById("loginErrorMsg").textContent = "";
+      activateSession({ id: mgr.id, role: mgr.role, name: mgr.name, email: mgr.email, manager_id: mgr.manager_id });
+    });
+
+    function activateSession(mgrObj) {
+      currentManager = mgrObj;
+      try { localStorage.setItem(MGR_SESSION_KEY, JSON.stringify(mgrObj)); } catch (_e) {}
+      document.getElementById("authGateScreen").style.display = "none";
+      document.getElementById("appRoot").style.display = "flex";
+      bootManagerWorkspace();
+    }
+
+    function logoutSession() {
+      currentManager = null;
+      try { localStorage.removeItem(MGR_SESSION_KEY); } catch (_e) {}
+      document.getElementById("loginPassInp").value = "";
+      document.getElementById("appRoot").style.display = "none";
+      document.getElementById("authGateScreen").style.display = "flex";
+    }
+
+    function bootManagerWorkspace() {
+      applyTheme();
+      initBackgroundChanger();
+      updateClockAndGreeting();
+      const db = loadDB();
+
+      document.getElementById("wlBrandName").textContent = db.brand.name;
+      document.getElementById("wlBrandName").style.color = db.brand.accentColor || "#fbbf24";
+      document.getElementById("topRoleBadge").textContent = `ADMIN MANAGER (${currentManager.manager_id})`;
+      document.getElementById("sideBrandName").textContent = db.brand.name;
+      document.getElementById("sideUserName").textContent = currentManager.name;
+      document.getElementById("sideScopeLine").textContent = currentManager.manager_id;
+
+      const logoImg = document.getElementById("wlLogoImg");
+      const logoFb = document.getElementById("wlLogoFallback");
+      if (db.brand.logoUrl) {
+        logoImg.src = db.brand.logoUrl;
+        logoImg.style.display = "block";
+        logoFb.style.display = "none";
+      } else {
+        logoImg.style.display = "none";
+        logoFb.style.display = "flex";
+        logoFb.textContent = (db.brand.name || "M").charAt(0).toUpperCase();
+      }
+
+      populateTargetClientSelect();
+      populateHangoutFilter();
+      syncDepositBrowserMeta();
+      renderTeamSubAdmins();
+      renderTeamClientsTable();
+      renderMgrWithdraws();
+      renderHangoutChat();
+      refreshManagerMetricsAndDesk();
+
+      if (!marketTimer) {
+        marketTimer = setInterval(() => {
+          updateClockAndGreeting();
+          INSTRUMENTS.forEach((it) => {
+            deskLivePrices[it.sym] = Math.max(0.0001, +(deskLivePrices[it.sym] + (Math.random() - 0.495) * it.vol).toFixed(it.dec));
+          });
+          if (currentManager) refreshManagerMetricsAndDesk();
+        }, 900);
+      }
+    }
+
+    document.querySelectorAll(".nav-item").forEach((b) => {
+      b.addEventListener("click", () => switchTab(b.getAttribute("data-tab")));
+    });
+
+    function switchTab(tab) {
+      document.querySelectorAll(".nav-item").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+      });
+      document.querySelectorAll(".tab-view").forEach((s) => {
+        s.classList.toggle("active", s.id === "view-" + tab);
+      });
+      document.getElementById("sidePanel")?.classList.remove("open");
+
+      if (tab === "desk") {
+        const sym = document.getElementById("mgr_chartSym")?.value || "EURUSD";
+        mountTV("mgr_tvBox", getInstrumentBySym(sym).tv);
+        refreshManagerMetricsAndDesk();
+      } else if (tab === "clients") {
+        renderTeamClientsTable();
+      } else if (tab === "withdraws") {
+        renderMgrWithdraws();
+      } else if (tab === "hangout") {
+        populateHangoutFilter();
+        renderHangoutChat();
+      }
+    }
+
+    document.getElementById("drawerToggleBtn")?.addEventListener("click", () => {
+      document.getElementById("sidePanel")?.classList.toggle("open");
+    });
+
+    function getDepositPortalUrl(db, mode) {
+      if (mode === "changelly") return db.brand.changellyUrl || "https://changelly.com/buy/usdt";
+      return db.brand.nowPaymentsUrl || db.brand.changellyUrl || "https://nowpayments.io";
+    }
+
+    function syncDepositBrowserMeta() {
+      const db = loadDB();
+      document.getElementById("portalWalletAsset").textContent = db.brand.depositAsset || "USDT (TRC20)";
+      document.getElementById("portalWalletAddr").textContent = db.brand.depositAddress || "Not configured by owner yet";
+    }
+
+    function toggleDepositBrowserPortal(open) {
+      const panel = document.getElementById("depositBrowserPanel");
+      if (!open) { panel.style.display = "none"; return; }
+      const db = loadDB();
+      const url = getDepositPortalUrl(db, "nowpayments");
+      syncDepositBrowserMeta();
+      document.getElementById("depositBrowserUrlDisp").textContent = url;
+      document.getElementById("depositBrowserExtLink").href = url;
+      document.getElementById("depositBrowserIframe").src = url;
+      panel.style.display = "block";
+    }
+
+    function switchBrowserTarget(mode) {
+      const db = loadDB();
+      const url = getDepositPortalUrl(db, mode);
+      document.getElementById("depositBrowserUrlDisp").textContent = url;
+      document.getElementById("depositBrowserExtLink").href = url;
+      document.getElementById("depositBrowserIframe").src = url;
+    }
+
+    function reloadDepositBrowser() {
+      const f = document.getElementById("depositBrowserIframe");
+      f.src = f.src;
+    }
+
+    function copyPortalWallet() {
+      const addr = document.getElementById("portalWalletAddr").textContent;
+      navigator.clipboard?.writeText(addr);
+      alert("Deposit wallet copied: " + addr);
+    }
+
+    function populateTargetClientSelect() {
+      const sel = document.getElementById("mgr_targetClient");
+      if (!sel) return;
+      const db = loadDB();
+      const prev = sel.value;
+      const list = getTeamClients(db);
+      sel.innerHTML = list.map((c) => `<option value="${c.id}">${c.name} (${c.id})</option>`).join("");
+      if (prev && list.some((c) => c.id === prev)) sel.value = prev;
+      onTargetClientSwitch();
+    }
+
+    function getActiveDeskClient(db) {
+      const list = getTeamClients(db);
+      const id = document.getElementById("mgr_targetClient")?.value;
+      return list.find((c) => c.id === id) || list[0] || null;
+    }
+
+    function onTargetClientSwitch() {
+      const db = loadDB();
+      const cli = getActiveDeskClient(db);
+      if (cli) {
+        document.getElementById("mgr_biasRange").value = cli.bias || 0;
+        document.getElementById("mgr_multInp").value = cli.multiplier ?? 1.0;
+        document.getElementById("mgr_offInp").value = cli.offset ?? 0;
+      }
+      refreshManagerMetricsAndDesk();
+    }
+
+    function onMgrBiasChange() {
+      const db = loadDB();
+      const cli = getActiveDeskClient(db);
+      if (!cli) return;
+      const bias = parseFloat(document.getElementById("mgr_biasRange").value) || 0;
+      cli.bias = bias;
+      cli.multiplier = bias > 0 ? +(1 + bias * 0.05).toFixed(2) : (bias < 0 ? Math.max(0.1, +(1 + bias * 0.02).toFixed(2)) : 1.0);
+      saveDB(db);
+      document.getElementById("mgr_multInp").value = cli.multiplier;
+      refreshManagerMetricsAndDesk();
+    }
+
+    function stepMgrProfit(dir) {
+      const db = loadDB();
+      const cli = getActiveDeskClient(db);
+      if (!cli) return;
+      if (dir === "UP") {
+        cli.bias = Math.min(40, (cli.bias || 0) + 5);
+        cli.multiplier = +((cli.multiplier || 1) + 0.35).toFixed(2);
+        cli.offset = +((cli.offset || 0) + 100).toFixed(2);
+      } else if (dir === "DOWN") {
+        cli.bias = Math.max(-40, (cli.bias || 0) - 5);
+        cli.multiplier = Math.max(0.1, +((cli.multiplier || 1) - 0.25).toFixed(2));
+        cli.offset = +((cli.offset || 0) - 100).toFixed(2);
+      } else {
+        cli.bias = 0; cli.multiplier = 1.0; cli.offset = 0;
+      }
+      saveDB(db);
+      onTargetClientSwitch();
+      document.getElementById("mgr_ruleMsg").textContent = `Updated ${cli.name}'s P&L rule — capital counter adjusted live.`;
+    }
+
+    function saveMgrClientRule() {
+      const db = loadDB();
+      const cli = getActiveDeskClient(db);
+      if (!cli) return;
+      cli.multiplier = parseFloat(document.getElementById("mgr_multInp").value) || 1.0;
+      cli.offset = parseFloat(document.getElementById("mgr_offInp").value) || 0;
+      saveDB(db);
+      refreshManagerMetricsAndDesk();
+      document.getElementById("mgr_ruleMsg").textContent = `Saved P&L rule for ${cli.name}.`;
+    }
+
+    function mgrPlaceTrade(side) {
+      const db = loadDB();
+      const cli = getActiveDeskClient(db);
+      if (!cli) return;
+      const sym = document.getElementById("mgr_tradeSym").value;
+      const lots = parseFloat(document.getElementById("mgr_lots").value);
+      if (!lots || lots <= 0) return;
+      const inst = getInstrumentBySym(sym);
+      const entry = deskLivePrices[inst.sym];
+      const ticket = Math.floor(100000 + Math.random() * 900000);
+      db.positions.unshift({ ticket, clientId: cli.id, sym: inst.sym, side, lots, entry, dec: inst.dec });
+      saveDB(db);
+      document.getElementById("mgr_tradeMsg").textContent = `Placed ${side} ${lots} ${inst.sym} for ${cli.name} (#${ticket}) — live P&L bridged to capital.`;
+      refreshManagerMetricsAndDesk();
+    }
+
+    function mgrCloseTrade(ticket) {
+      const db = loadDB();
+      const idx = db.positions.findIndex((p) => p.ticket === ticket);
+      if (idx === -1) return;
+      const pos = db.positions[idx];
+      const cli = db.clients.find((c) => c.id === pos.clientId);
+      if (cli && cli.manager_id === currentManager.manager_id) {
+        const realized = calcPositionPnl(pos, cli);
+        cli.balance = +(Number(cli.balance) + realized).toFixed(2);
+        db.positions.splice(idx, 1);
+        saveDB(db);
+        refreshManagerMetricsAndDesk();
+      }
+    }
+
+    function onMgrChartChange() {
+      const sym = document.getElementById("mgr_chartSym").value;
+      const inst = getInstrumentBySym(sym);
+      document.getElementById("mgr_tradeSym").value = inst.sym;
+      document.getElementById("mgr_livePx").textContent = deskLivePrices[inst.sym].toFixed(inst.dec);
+      mountTV("mgr_tvBox", inst.tv);
+    }
+
+    function refreshManagerMetricsAndDesk() {
+      const db = loadDB();
+      const clients = getTeamClients(db);
+      const allowedIds = new Set(clients.map((c) => c.id));
+      const openPos = db.positions.filter((p) => allowedIds.has(p.clientId));
+      const pendingWd = db.withdrawals.filter((w) => allowedIds.has(w.clientId) && w.status === "PENDING").length;
+      const totalCap = clients.reduce((sum, c) => sum + getClientLiveCapital(db, c), 0);
+
+      document.getElementById("balDisp").textContent = `$${totalCap.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById("ovScopeVal").textContent = currentManager.manager_id;
+      document.getElementById("ovClientCount").textContent = String(clients.length);
+      document.getElementById("ovPosCount").textContent = String(openPos.length);
+      document.getElementById("ovPendingWithdraws").textContent = String(pendingWd);
+      document.getElementById("navWdBadge").textContent = String(pendingWd);
+
+      const chartSym = document.getElementById("mgr_chartSym")?.value || "EURUSD";
+      const chartInst = getInstrumentBySym(chartSym);
+      if (document.getElementById("mgr_livePx")) {
+        document.getElementById("mgr_livePx").textContent = deskLivePrices[chartInst.sym].toFixed(chartInst.dec);
+      }
+
+      const selCli = getActiveDeskClient(db);
+      if (selCli) {
+        const pnl = getClientBridgedPnl(db, selCli.id);
+        const cap = getClientLiveCapital(db, selCli);
+        document.getElementById("mgr_kpiBase").textContent = `$${Number(selCli.balance).toFixed(2)}`;
+        const pnlEl = document.getElementById("mgr_kpiPnl");
+        pnlEl.textContent = `${pnl >= 0 ? "+" : ""}$${pnl.toFixed(2)}`;
+        pnlEl.style.color = pnl >= 0 ? "#10b981" : "#ef4444";
+        document.getElementById("mgr_kpiCap").textContent = `$${cap.toFixed(2)}`;
+        document.getElementById("mgr_biasDisp").textContent = `Bias: ${selCli.bias >= 0 ? "+" : ""}${selCli.bias}`;
+      }
+
+      const tbody = document.getElementById("mgr_posTbody");
+      if (tbody) {
+        tbody.innerHTML = openPos.length
+          ? openPos.map((p) => {
+              const c = clients.find((x) => x.id === p.clientId);
+              const pnl = c ? calcPositionPnl(p, c) : 0;
+              return `
+                <tr>
+                  <td>#${p.ticket}</td>
+                  <td><strong>${c ? c.name : p.clientId}</strong></td>
+                  <td><strong>${p.sym}</strong></td>
+                  <td style="color:${p.side === "BUY" ? "#10b981" : "#ef4444"};font-weight:700;">${p.side}</td>
+                  <td>${Number(p.lots).toFixed(2)}</td>
+                  <td style="font-family:monospace;">${Number(p.entry).toFixed(p.dec)}</td>
+                  <td style="font-family:monospace;font-weight:700;color:${pnl >= 0 ? "#10b981" : "#ef4444"};">${pnl >= 0 ? "+" : ""}$${pnl.toFixed(2)}</td>
+                  <td><button type="button" class="btn btn-ghost" style="margin-top:0;padding:4px 8px;font-size:11px;" onclick="mgrCloseTrade(${p.ticket})">Close</button></td>
+                </tr>
+              `;
+            }).join("")
+          : `<tr><td colspan="8" style="color:var(--muted);">No active trades for your assigned clients.</td></tr>`;
+      }
+
+      renderTeamClientsTable();
+    }
+
+    function renderTeamSubAdmins() {
+      const db = loadDB();
+      const subs = db.users.filter((u) => u.role === "sub_admin" && u.manager_id === currentManager.manager_id);
+      const tbody = document.getElementById("teamSubAdminsBody");
+      if (!tbody) return;
+      tbody.innerHTML = subs.length
+        ? subs.map((s) => `
+            <tr>
+              <td><strong>${s.id}</strong></td>
+              <td>${s.name}</td>
+              <td>${s.email}</td>
+              <td><span class="badge">${s.manager_id}</span></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="4" style="color:var(--muted);">No Sub Admins linked to ${currentManager.manager_id} yet.</td></tr>`;
+    }
+
+    function registerTeamClient() {
+      const db = loadDB();
+      const id = (document.getElementById("newCliIdInput").value || "").trim() || ("cli_" + Math.random().toString(36).slice(2, 6));
+      const name = (document.getElementById("newCliNameInput").value || "").trim();
+      const email = (document.getElementById("newCliEmailInput").value || "").trim().toLowerCase();
+      const password = document.getElementById("newCliPasswordInput").value || "";
+      const balance = parseFloat(document.getElementById("newCliStartBalInput").value) || 0;
+
+      if (!name || !email || password.length < 6) {
+        document.getElementById("mgrClientStatus").textContent = "Enter client name, email, and password (min 6 chars).";
+        return;
+      }
+
+      db.clients.push({
+        id, name, email, password,
+        manager_id: currentManager.manager_id,
+        balance, bias: 0, multiplier: 1.0, offset: 0
+      });
+      saveDB(db);
+
+      document.getElementById("newCliNameInput").value = "";
+      document.getElementById("newCliEmailInput").value = "";
+      document.getElementById("newCliPasswordInput").value = "";
+      document.getElementById("mgrClientStatus").textContent = `Client ${name} (${id}) registered under ${currentManager.manager_id}.`;
+
+      populateTargetClientSelect();
+      populateHangoutFilter();
+      renderTeamClientsTable();
+    }
+
+    function renderTeamClientsTable() {
+      const db = loadDB();
+      const clients = getTeamClients(db);
+      const tbody = document.getElementById("mgrClientsBody");
+      if (!tbody) return;
+      tbody.innerHTML = clients.map((c) => {
+        const pnl = getClientBridgedPnl(db, c.id);
+        const cap = getClientLiveCapital(db, c);
+        return `
+          <tr>
+            <td><strong>${c.id}</strong></td>
+            <td>${c.name}</td>
+            <td>${c.email}</td>
+            <td style="font-family:monospace;">$${Number(c.balance).toFixed(2)}</td>
+            <td style="font-size:11.5px;">Bias ${c.bias} | ${c.multiplier}x | $${c.offset}</td>
+            <td style="font-family:monospace;color:${pnl >= 0 ? "#10b981" : "#ef4444"};font-weight:700;">${pnl >= 0 ? "+" : ""}$${pnl.toFixed(2)}</td>
+            <td style="font-family:monospace;font-weight:800;color:var(--green);">$${cap.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderMgrWithdraws() {
+      const db = loadDB();
+      const allowedIds = new Set(getTeamClients(db).map((c) => c.id));
+      const list = db.withdrawals.filter((w) => allowedIds.has(w.clientId));
+      const tbody = document.getElementById("mgrWithdrawsBody");
+      if (!tbody) return;
+
+      tbody.innerHTML = list.length
+        ? list.map((w) => {
+            const cli = db.clients.find((c) => c.id === w.clientId);
+            const cls = w.status === "APPROVED" ? "badge-ok" : (w.status === "REJECTED" ? "badge-bad" : "badge-warn");
+            return `
+              <tr>
+                <td><strong>${w.id}</strong></td>
+                <td>${cli ? cli.name : w.clientId}</td>
+                <td style="font-family:monospace;font-weight:700;">$${Number(w.amount).toFixed(2)}</td>
+                <td>${w.method} — <code>${w.destination}</code></td>
+                <td>${w.note || "-"}</td>
+                <td><span class="badge ${cls}">${w.status}</span></td>
+                <td>
+                  ${w.status === "PENDING"
+                    ? `<button type="button" class="btn btn-green" style="margin-top:0;padding:4px 9px;font-size:11px;" onclick="decideWithdraw('${w.id}', 'APPROVED')">Approve</button>
+                       <button type="button" class="btn btn-red" style="margin-top:0;padding:4px 9px;font-size:11px;" onclick="decideWithdraw('${w.id}', 'REJECTED')">Reject</button>`
+                    : `<span style="font-size:11px;color:var(--muted);">Processed</span>`}
+                </td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="7" style="color:var(--muted);">No withdrawal requests from your assigned clients.</td></tr>`;
+    }
+
+    function decideWithdraw(wdId, decision) {
+      const db = loadDB();
+      const wd = db.withdrawals.find((x) => x.id === wdId);
+      if (!wd || wd.status !== "PENDING") return;
+      const cli = db.clients.find((c) => c.id === wd.clientId);
+      if (!cli || cli.manager_id !== currentManager.manager_id) return;
+
+      wd.status = decision;
+      if (decision === "APPROVED") {
+        cli.balance = Math.max(0, +(Number(cli.balance) - Number(wd.amount)).toFixed(2));
+      }
+      saveDB(db);
+      renderMgrWithdraws();
+      refreshManagerMetricsAndDesk();
+    }
+
+    function populateHangoutFilter() {
+      const sel = document.getElementById("hangoutClientFilter");
+      if (!sel) return;
+      const db = loadDB();
+      const clients = getTeamClients(db);
+      const prev = sel.value;
+      sel.innerHTML = `<option value="ALL">All My Clients (${currentManager.manager_id})</option>` +
+        clients.map((c) => `<option value="${c.id}">${c.name} (${c.id})</option>`).join("");
+      if (prev && (prev === "ALL" || clients.some((c) => c.id === prev))) sel.value = prev;
+    }
+
+    function renderHangoutChat() {
+      const box = document.getElementById("hangoutMessagesBox");
+      if (!box || !currentManager) return;
+      const db = loadDB();
+      const allowedIds = new Set(getTeamClients(db).map((c) => c.id));
+      const filterVal = document.getElementById("hangoutClientFilter")?.value || "ALL";
+
+      const msgs = db.messages.filter((m) => {
+        if (!allowedIds.has(m.clientId)) return false;
+        if (filterVal !== "ALL" && m.clientId !== filterVal) return false;
+        return true;
+      });
+
+      box.innerHTML = msgs.length
+        ? msgs.map((m) => {
+            const roleTag = {
+              owner: "Owner",
+              admin_manager: "Admin Manager",
+              sub_admin: "Sub Admin",
+              client: "Client"
+            }[m.senderRole] || m.senderRole;
+            return `
+              <div class="chat-msg">
+                <div class="chat-meta">
+                  <span><strong style="color:var(--gold);">${m.senderName}</strong> <span class="badge">${roleTag}</span> • Thread: <code>${m.clientId}</code></span>
+                  <span>${m.time}</span>
+                </div>
+                <div>${m.text}</div>
+              </div>
+            `;
+          }).join("")
+        : `<div style="color:var(--muted);font-size:12.5px;">No hangout messages for this client thread yet.</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById("hangoutSendForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("hangoutInput");
+      const text = (inp.value || "").trim();
+      if (!text || !currentManager) return;
+
+      const db = loadDB();
+      const clients = getTeamClients(db);
+      const filterVal = document.getElementById("hangoutClientFilter")?.value || "ALL";
+      const threadClientId = filterVal !== "ALL" ? filterVal : (clients[0]?.id || "cli_01");
+
+      db.messages.push({
+        id: "m_" + Date.now(),
+        clientId: threadClientId,
+        senderName: currentManager.name,
+        senderRole: "admin_manager",
+        text,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      saveDB(db);
+      inp.value = "";
+      renderHangoutChat();
+    });
+
+    function mountTV(containerId, tvSymbol) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.innerHTML = "";
+      const tvTheme = (localStorage.getItem(THEME_KEY) || "dark") === "light" ? "light" : "dark";
+      const s = document.createElement("script");
+      s.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+      s.type = "text/javascript";
+      s.async = true;
+      s.innerHTML = JSON.stringify({
+        autosize: true, symbol: tvSymbol, interval: "15", timezone: "Etc/UTC",
+        theme: tvTheme, style: "1", locale: "en", allow_symbol_change: true,
+        hide_top_toolbar: false, save_image: false, support_host: "https://www.tradingview.com"
+      });
+      box.appendChild(s);
+    }
+
+    function applyTheme(mode) {
+      const chosen = mode || localStorage.getItem(THEME_KEY) || "dark";
+      localStorage.setItem(THEME_KEY, chosen);
+      document.body.classList.remove("theme-light", "theme-dim");
+      if (chosen === "light") document.body.classList.add("theme-light");
+      if (chosen === "dim") document.body.classList.add("theme-dim");
+      document.querySelectorAll(".theme-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-theme") === chosen);
+      });
+    }
+
+    function initBackgroundChanger() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(BG_KEY) || "null");
+        if (saved && saved.src) {
+          document.body.style.backgroundImage = `linear-gradient(rgba(7, 11, 20, 0.62), rgba(7, 11, 20, 0.72)), url("${saved.src}")`;
+          document.body.style.backgroundSize = "cover";
+          document.body.style.backgroundPosition = "center center";
+          document.body.style.backgroundAttachment = "fixed";
+        }
+      } catch (_e) {}
+    }
+
+    (function initAdminManagerPortal() {
+      // Hard failsafe so welcomeSplash never freezes
+      setTimeout(hideWelcomeSplashNow, 900);
+
+      try {
+        applyTheme();
+        initBackgroundChanger();
+        const db = loadDB();
+        document.getElementById("gateBrandTitle").textContent = db.brand.name;
+        document.getElementById("splashLogoGlyph").textContent = (db.brand.name || "M").charAt(0).toUpperCase();
+        document.getElementById("splashBrandTitle").textContent = db.brand.name || "Metro Options";
+        document.getElementById("splashTimeGreeting").textContent = `${getTimeGreeting()} — Admin Manager`;
+
+        const saved = JSON.parse(localStorage.getItem(MGR_SESSION_KEY) || "null");
+        if (saved && saved.id && saved.role === "admin_manager") {
+          activateSession(saved);
+        } else {
+          document.getElementById("authGateScreen").style.display = "flex";
+        }
+      } catch (_err) {
+        document.getElementById("authGateScreen").style.display = "flex";
+      }
+      setTimeout(hideWelcomeSplashNow, 650);
+    })();
+  </script>
+</body>
+</html>
