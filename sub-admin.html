@@ -568,6 +568,10 @@
                 <div class="kpi-value" id="ovPosCount">0</div>
               </div>
               <div class="kpi-card">
+                <div class="kpi-label">Team Live P/L</div>
+                <div class="kpi-value" id="ovTeamPnl">$0.00</div>
+              </div>
+              <div class="kpi-card">
                 <div class="kpi-label">Pending Withdrawals</div>
                 <div class="kpi-value" id="ovPendingWithdraws" style="color:#fbbf24;">0</div>
               </div>
@@ -994,11 +998,24 @@
       const teamWithdraws = db.withdrawals.filter((w) => allowedIds.has(w.clientId));
       const pendingWd = teamWithdraws.filter((w) => w.status === "PENDING").length;
 
+      const teamLivePnl = +openPos
+        .reduce((sum, p) => {
+          const c = clients.find((x) => x.id === p.clientId);
+          return sum + (c ? calcPositionPnl(p, c) : 0);
+        }, 0)
+        .toFixed(2);
+
       if ($id("ovScopeVal")) $id("ovScopeVal").textContent = currentSubAdmin.manager_id;
       if ($id("ovClientCount")) $id("ovClientCount").textContent = String(clients.length);
       if ($id("ovPosCount")) $id("ovPosCount").textContent = String(openPos.length);
       if ($id("ovPendingWithdraws")) $id("ovPendingWithdraws").textContent = String(pendingWd);
       if ($id("navWdBadge")) $id("navWdBadge").textContent = String(pendingWd);
+
+      const teamPnlEl = $id("ovTeamPnl");
+      if (teamPnlEl) {
+        teamPnlEl.textContent = `${teamLivePnl >= 0 ? "+" : ""}$${teamLivePnl.toFixed(2)}`;
+        teamPnlEl.style.color = teamLivePnl >= 0 ? "#10b981" : "#ef4444";
+      }
 
       const mgr = db.users.find((u) => u.role === "admin_manager" && u.manager_id === currentSubAdmin.manager_id);
       if ($id("assignedManagerCard")) {
@@ -1029,6 +1046,9 @@
           ? openPos.map((p) => {
               const c = clients.find((x) => x.id === p.clientId);
               const pnl = c ? calcPositionPnl(p, c) : 0;
+              const pnlBadgeStyle = pnl >= 0
+                ? "background:rgba(16,185,129,0.16);color:#10b981;border:1px solid rgba(16,185,129,0.38);"
+                : "background:rgba(239,68,68,0.16);color:#ef4444;border:1px solid rgba(239,68,68,0.38);";
               return `
                 <tr>
                   <td>#${p.ticket}</td>
@@ -1037,7 +1057,11 @@
                   <td style="color:${p.side === "BUY" ? "#10b981" : "#ef4444"};font-weight:700;">${p.side}</td>
                   <td>${Number(p.lots).toFixed(2)}</td>
                   <td style="font-family:monospace;">${Number(p.entry).toFixed(p.dec)}</td>
-                  <td style="font-family:monospace;font-weight:700;color:${pnl >= 0 ? "#10b981" : "#ef4444"};">${pnl >= 0 ? "+" : ""}$${pnl.toFixed(2)}</td>
+                  <td>
+                    <span style="display:inline-block;padding:3px 9px;border-radius:6px;font-family:monospace;font-weight:800;${pnlBadgeStyle}">
+                      ${pnl >= 0 ? "+" : ""}$${pnl.toFixed(2)}
+                    </span>
+                  </td>
                 </tr>
               `;
             }).join("")
