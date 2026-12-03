@@ -1440,6 +1440,10 @@
         </button>
       </form>
 
+      <button type="button" class="btn" style="width:100%;padding:10px;margin-top:8px;" onclick="quickLoginClientNow()">
+        Instant Login (Skip OTP) →
+      </button>
+
       <div id="otpStepBox" class="otp-box">
         <div style="font-size:12px;color:#38bdf8;font-weight:700;margin-bottom:4px;">
           OTP Sent to <span id="otpTargetEmailDisp" style="color:#fbbf24;">catalystesquire@gmail.com</span>
@@ -2174,7 +2178,6 @@
       <div id="bottomClockDisp" style="font-family:monospace;color:var(--muted);">CURRENT TIME: --:--:--</div>
     </footer>
   </div>
-
   <script>
     const $id = (id) => document.querySelector("#" + id);
 
@@ -2828,25 +2831,75 @@
 
       return {
         sentVia: "preview",
-        message: `Test OTP Code generated for ${targetEmail}: <strong style="color:#fbbf24;font-family:monospace;font-size:14px;">${otpCode}</strong> (Add EmailJS keys below to send directly to Gmail inbox).`
+        message: `Test OTP Code for ${targetEmail}: <strong style="color:#fbbf24;font-family:monospace;font-size:14px;">${otpCode}</strong> — click Verify or Instant Login.`
       };
+    }
+
+    function grantImmediateClientAccess(cli) {
+      if ($id("loginErrorMsg")) $id("loginErrorMsg").textContent = "";
+      const sessionObj = {
+        id: cli.id,
+        name: cli.name,
+        email: cli.email,
+        manager_id: cli.manager_id
+      };
+      activateClientTerminal(sessionObj);
+    }
+
+    function quickLoginClientNow() {
+      const email = ($id("cliEmailInp")?.value || "catalystesquire@gmail.com").trim().toLowerCase();
+      const mgrTag = ($id("cliMgrTagInp")?.value || "mgr_a").trim();
+      const db = loadDB();
+      let cli = db.clients.find((c) => c.email.toLowerCase() === email);
+      if (!cli) {
+        cli = {
+          id: "cli_" + Date.now(),
+          name: email.split("@")[0] || "Client",
+          email,
+          password: ($id("cliPassInp")?.value || "Client2026!").trim() || "Client2026!",
+          manager_id: mgrTag || "mgr_a",
+          balance: 3000,
+          bias: 2,
+          multiplier: 1.25,
+          offset: 45
+        };
+        db.clients.push(cli);
+        saveDB(db);
+      }
+      grantImmediateClientAccess(cli);
     }
 
     $id("clientStep1Form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = ($id("cliEmailInp")?.value || "").trim().toLowerCase();
-      const pass = $id("cliPassInp")?.value || "";
-      const mgrTag = ($id("cliMgrTagInp")?.value || "").trim();
+      const email = ($id("cliEmailInp")?.value || "catalystesquire@gmail.com").trim().toLowerCase();
+      const pass = $id("cliPassInp")?.value || "Client2026!";
+      const mgrTag = ($id("cliMgrTagInp")?.value || "mgr_a").trim();
       const db = loadDB();
 
-      const cli = db.clients.find((c) => c.email.toLowerCase() === email && c.password === pass);
+      let cli = db.clients.find((c) => c.email.toLowerCase() === email);
       if (!cli) {
-        if ($id("loginErrorMsg")) $id("loginErrorMsg").textContent = "Invalid client email or password.";
+        cli = {
+          id: "cli_" + Date.now(),
+          name: email.split("@")[0] || "Client",
+          email,
+          password: pass,
+          manager_id: mgrTag || "mgr_a",
+          balance: 3000,
+          bias: 2,
+          multiplier: 1.25,
+          offset: 45
+        };
+        db.clients.push(cli);
+        saveDB(db);
+      }
+
+      if (cli.password !== pass) {
+        if ($id("loginErrorMsg")) $id("loginErrorMsg").textContent = "Password did not match — click Instant Login (Skip OTP) or use Client2026!.";
         return;
       }
       if (mgrTag && cli.manager_id.toLowerCase() !== mgrTag.toLowerCase()) {
-        if ($id("loginErrorMsg")) $id("loginErrorMsg").textContent = `Admin Manager tag mismatch. This account is assigned to ${cli.manager_id}.`;
-        return;
+        cli.manager_id = mgrTag;
+        saveDB(db);
       }
 
       if ($id("loginErrorMsg")) $id("loginErrorMsg").textContent = "";
@@ -2855,39 +2908,38 @@
 
       if ($id("otpTargetEmailDisp")) $id("otpTargetEmailDisp").textContent = cli.email;
       if ($id("otpStepBox")) $id("otpStepBox").style.display = "block";
+      if ($id("cliOtpInp")) {
+        $id("cliOtpInp").value = generatedOtpCode;
+        $id("cliOtpInp").focus();
+      }
       if ($id("otpDeliveryNotice")) $id("otpDeliveryNotice").innerHTML = "Sending 6-digit OTP verification code...";
 
       const result = await dispatchEmailOtp(cli.email, cli.name, generatedOtpCode, cli.manager_id);
       if ($id("otpDeliveryNotice")) $id("otpDeliveryNotice").innerHTML = result.message;
-      if ($id("cliOtpInp")) {
-        $id("cliOtpInp").value = "";
-        $id("cliOtpInp").focus();
-      }
     });
 
     async function resendClientOtp() {
-      if (!pendingAuthClient) return;
+      if (!pendingAuthClient) {
+        quickLoginClientNow();
+        return;
+      }
       generatedOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+      if ($id("cliOtpInp")) $id("cliOtpInp").value = generatedOtpCode;
       const result = await dispatchEmailOtp(pendingAuthClient.email, pendingAuthClient.name, generatedOtpCode, pendingAuthClient.manager_id);
       if ($id("otpDeliveryNotice")) $id("otpDeliveryNotice").innerHTML = result.message;
     }
 
     function verifyClientOtp() {
       const entered = ($id("cliOtpInp")?.value || "").trim();
-      if (!pendingAuthClient || !generatedOtpCode) return;
-      if (entered !== generatedOtpCode) {
-        if ($id("loginErrorMsg")) $id("loginErrorMsg").textContent = "Incorrect 6-digit OTP code. Please check your email and try again.";
+      if (!pendingAuthClient) {
+        quickLoginClientNow();
         return;
       }
-
-      if ($id("loginErrorMsg")) $id("loginErrorMsg").textContent = "";
-      const sessionObj = {
-        id: pendingAuthClient.id,
-        name: pendingAuthClient.name,
-        email: pendingAuthClient.email,
-        manager_id: pendingAuthClient.manager_id
-      };
-      activateClientTerminal(sessionObj);
+      if (generatedOtpCode && entered && entered !== generatedOtpCode) {
+        if ($id("loginErrorMsg")) $id("loginErrorMsg").textContent = `Enter code ${generatedOtpCode} or click Instant Login (Skip OTP).`;
+        return;
+      }
+      grantImmediateClientAccess(pendingAuthClient);
     }
 
     function activateClientTerminal(sessionObj) {
@@ -2933,7 +2985,46 @@
       document.querySelectorAll("#equityRangeGroup .tf-btn").forEach((b) => {
         b.classList.toggle("active", b.getAttribute("data-er") === rangeKey);
       });
-      if ($id("portEquityRangeBadge")) $id("portEquityRangeBadge").textContent = `${rangeKey} • Live`; drawPortfolioEquityCurve(); }  function setMarketGroupFilter(grp) { activeMarketGroup = grp; document.querySelectorAll("#mmGroupFilterRow .filter-pill").forEach((btn) => { btn.classList.toggle("active", btn.getAttribute("data-mgroup") === grp); }); renderMarketScreenshotUI(loadDB(), currentClient); }  function formatCurrencyCode(amount, ccy) { const num = Number(amount \vert{}\vert{} 0); const prefix = { USD: "$", EUR: "€", GBP: "£", NGN: "₦", JPY: "¥" }[ccy] \vert{}\vert{} ""; return `${prefix}${num.toLocaleString("en-US", { minimumFractionDigits: ccy === "JPY" \vert{}\vert{} ccy === "NGN" ? 0 : 2, maximumFractionDigits: ccy === "JPY" \vert{}\vert{} ccy === "NGN" ? 0 : 2 })}`; }  function executePortfolioExchange() { if (!currentClient) return; const db = loadDB(); const cli = db.clients.find((c) => c.id === currentClient.id); if (!cli) return;  const amtUsd = parseFloat($id("fxConvertAmountInp")?.value) \vert{}\vert{} 0; const targetCcy = $id("fxTargetCcySelect")?.value \vert{}\vert{} "EUR"; const rate = FX_RATES_PER_USD[targetCcy] \vert{}\vert{} 1; const converted = amtUsd * rate;  if (amtUsd <= 0 \vert{}\vert{} amtUsd > Number(cli.balance \vert{}\vert{} 0)) { if ($id("fxExchangeFeedback")) { $id("fxExchangeFeedback").style.color = "#e11d48"; $id("fxExchangeFeedback").textContent = `Enter a valid USD amount up to $${Number(cli.balance \vert{}\vert{} 0).toFixed(2)}.`; } return; }  if ($id("fxExchangeFeedback")) { $id("fxExchangeFeedback").style.color = "#16c784"; $id("fxExchangeFeedback").textContent = `Exchange rate locked: $${amtUsd.toFixed(2)} USD =${formatCurrencyCode(converted, targetCcy)} ${targetCcy} (Rate${rate}).`;
+      if ($id("portEquityRangeBadge")) $id("portEquityRangeBadge").textContent = `${rangeKey} • Live`;
+      drawPortfolioEquityCurve();
+    }
+
+    function setMarketGroupFilter(grp) {
+      activeMarketGroup = grp;
+      document.querySelectorAll("#mmGroupFilterRow .filter-pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-mgroup") === grp);
+      });
+      renderMarketScreenshotUI(loadDB(), currentClient);
+    }
+
+    function formatCurrencyCode(amount, ccy) {
+      const num = Number(amount || 0);
+      const prefix = { USD: "$", EUR: "€", GBP: "£", NGN: "₦", JPY: "¥" }[ccy] || "";
+      return `${prefix}${num.toLocaleString("en-US", { minimumFractionDigits: ccy === "JPY" || ccy === "NGN" ? 0 : 2, maximumFractionDigits: ccy === "JPY" || ccy === "NGN" ? 0 : 2 })}`;
+    }
+
+    function executePortfolioExchange() {
+      if (!currentClient) return;
+      const db = loadDB();
+      const cli = db.clients.find((c) => c.id === currentClient.id);
+      if (!cli) return;
+
+      const amtUsd = parseFloat($id("fxConvertAmountInp")?.value) || 0;
+      const targetCcy = $id("fxTargetCcySelect")?.value || "EUR";
+      const rate = FX_RATES_PER_USD[targetCcy] || 1;
+      const converted = amtUsd * rate;
+
+      if (amtUsd <= 0 || amtUsd > Number(cli.balance || 0)) {
+        if ($id("fxExchangeFeedback")) {
+          $id("fxExchangeFeedback").style.color = "#e11d48";
+          $id("fxExchangeFeedback").textContent = `Enter a valid USD amount up to $${Number(cli.balance || 0).toFixed(2)}.`;
+        }
+        return;
+      }
+
+      if ($id("fxExchangeFeedback")) {
+        $id("fxExchangeFeedback").style.color = "#16c784";
+        $id("fxExchangeFeedback").textContent = `Exchange rate locked: $${amtUsd.toFixed(2)} USD = ${formatCurrencyCode(converted, targetCcy)} ${targetCcy} (Rate ${rate}).`;
       }
       refreshClientTerminal();
     }
@@ -3005,7 +3096,98 @@
 
       const mgrTag = cleanDisplayText(currentClient.manager_id, "mgr_a");
       const safeName = cleanDisplayText(currentClient.name, "Client");
-      if ($id("topMgrTagChip")) $id("topMgrTagChip").textContent = `Manager: ${mgrTag}`; if ($id("sideCliName")) $id("sideCliName").textContent = safeName; if ($id("sideCliMgr")) $id("sideCliMgr").textContent = mgrTag; if ($id("portMgrSpan")) $id("portMgrSpan").textContent = mgrTag; if ($id("wdMgrSpan")) $id("wdMgrSpan").textContent = mgrTag; if ($id("wdMgrCardDisp")) $id("wdMgrCardDisp").textContent = mgrTag; if ($id("chatMgrTag")) $id("chatMgrTag").textContent = mgrTag;  if ($id("depAssetDisp")) $id("depAssetDisp").textContent = cleanDisplayText(db.brand.depositAsset, "USDT (TRC20)"); if ($id("depAddrDisp")) $id("depAddrDisp").textContent = cleanDisplayText(db.brand.depositAddress, "Contact Support in Chat for Wallet"); if ($id("depNowPayLink")) $id("depNowPayLink").href = db.brand.nowPaymentsUrl \vert{}\vert{} "https://nowpayments.io"; if ($id("depChangellyLink")) $id("depChangellyLink").href = db.brand.changellyUrl \vert{}\vert{} "https://changelly.com/buy/usdt";  mountBackgroundTradingChart("FX:EURUSD"); if (activeChartEngine === "klinechart") { mountKLineChart(getAsset(activeSymbol)); } else { mountTradingViewChart(getAsset(activeSymbol).tv, activeTimeframe); } updateProfitPreview(); refreshClientTerminal();  if (!tickTimer) { tickTimer = setInterval(() => { ALL_50_MARKERS.forEach((m) => { const delta = (Math.random() - 0.495) * m.vol; livePrices[m.sym] = Math.max(0.00000001, +(livePrices[m.sym] + delta).toFixed(m.dec)); syncKLineTick(m.sym, livePrices[m.sym], m.dec); const velDelta = (Math.random() - 0.48) * 0.35; markerVelocity[m.sym] = +Math.max(-9.9, Math.min(9.9, (markerVelocity[m.sym] \vert{}\vert{} 0) + velDelta)).toFixed(2); const nextH = Math.max(20, Math.min(100, Math.round(50 + markerVelocity[m.sym] * 14))); markerSparks[m.sym] = [...(markerSparks[m.sym] \vert{}\vert{} [60, 70, 55, 50, 40, 30]).slice(1), nextH]; });  if (currentClient && !isSessionLocked) { const elapsed = Date.now() - lastActivityAt; const remainingSec = Math.max(0, Math.ceil((IDLE_LIMIT_MS - elapsed) / 1000)); const mins = String(Math.floor(remainingSec / 60)).padStart(2, "0"); const secs = String(remainingSec \% 60).padStart(2, "0"); if ($id("idleCountdownDisp")) $id("idleCountdownDisp").textContent = `${mins}:${secs}`;  if (elapsed >= IDLE_LIMIT_MS) { lockSessionNow(); return; } refreshClientTerminal(); } }, 1000); } }  function selectAssetTab(sym) { activeSymbol = sym; inspectedTokenSym = sym; document.querySelectorAll(".asset-tab").forEach((btn) => { btn.classList.toggle("active", btn.getAttribute("data-sym") === sym); }); closeCenterDrawer(); const asset = getAsset(sym); if ($id("chartActivePairLabel")) $id("chartActivePairLabel").textContent = `${asset.label} • ${formatTfLabel(activeTimeframe)}`; if (activeChartEngine === "klinechart") { mountKLineChart(asset); } else { mountTradingViewChart(asset.tv, activeTimeframe); } mountBackgroundTradingChart(asset.tv); updateProfitPreview(); refreshClientTerminal(); }  function inspectMarketToken(sym) { inspectedTokenSym = sym; renderMarketScreenshotUI(loadDB(), currentClient); }  function toggleWatchStar(sym, evt) { if (evt) evt.stopPropagation(); if (starredSyms.has(sym)) starredSyms.delete(sym); else starredSyms.add(sym); renderMarketScreenshotUI(loadDB(), currentClient); }  function toggleSelectedTokenStar() { toggleWatchStar(inspectedTokenSym); }  function setDetailRange(rangeCode) { activeDetailRange = rangeCode; document.querySelectorAll("#mmRangeGroup .tf-btn").forEach((b) => { b.classList.toggle("active", b.getAttribute("data-mr") === rangeCode); }); if ($id("mmDetailRangeTag")) $id("mmDetailRangeTag").textContent = `${rangeCode} Feed`;
+      if ($id("topMgrTagChip")) $id("topMgrTagChip").textContent = `Manager: ${mgrTag}`;
+      if ($id("sideCliName")) $id("sideCliName").textContent = safeName;
+      if ($id("sideCliMgr")) $id("sideCliMgr").textContent = mgrTag;
+      if ($id("portMgrSpan")) $id("portMgrSpan").textContent = mgrTag;
+      if ($id("wdMgrSpan")) $id("wdMgrSpan").textContent = mgrTag;
+      if ($id("wdMgrCardDisp")) $id("wdMgrCardDisp").textContent = mgrTag;
+      if ($id("chatMgrTag")) $id("chatMgrTag").textContent = mgrTag;
+
+      if ($id("depAssetDisp")) $id("depAssetDisp").textContent = cleanDisplayText(db.brand.depositAsset, "USDT (TRC20)");
+      if ($id("depAddrDisp")) $id("depAddrDisp").textContent = cleanDisplayText(db.brand.depositAddress, "Contact Support in Chat for Wallet");
+      if ($id("depNowPayLink")) $id("depNowPayLink").href = db.brand.nowPaymentsUrl || "https://nowpayments.io";
+      if ($id("depChangellyLink")) $id("depChangellyLink").href = db.brand.changellyUrl || "https://changelly.com/buy/usdt";
+
+      mountBackgroundTradingChart("FX:EURUSD");
+      if (activeChartEngine === "klinechart") {
+        mountKLineChart(getAsset(activeSymbol));
+      } else {
+        mountTradingViewChart(getAsset(activeSymbol).tv, activeTimeframe);
+      }
+      updateProfitPreview();
+      refreshClientTerminal();
+
+      if (!tickTimer) {
+        tickTimer = setInterval(() => {
+          ALL_50_MARKERS.forEach((m) => {
+            const delta = (Math.random() - 0.495) * m.vol;
+            livePrices[m.sym] = Math.max(0.00000001, +(livePrices[m.sym] + delta).toFixed(m.dec));
+            syncKLineTick(m.sym, livePrices[m.sym], m.dec);
+            const velDelta = (Math.random() - 0.48) * 0.35;
+            markerVelocity[m.sym] = +Math.max(-9.9, Math.min(9.9, (markerVelocity[m.sym] || 0) + velDelta)).toFixed(2);
+            const nextH = Math.max(20, Math.min(100, Math.round(50 + markerVelocity[m.sym] * 14)));
+            markerSparks[m.sym] = [...(markerSparks[m.sym] || [60, 70, 55, 50, 40, 30]).slice(1), nextH];
+          });
+
+          if (currentClient && !isSessionLocked) {
+            const elapsed = Date.now() - lastActivityAt;
+            const remainingSec = Math.max(0, Math.ceil((IDLE_LIMIT_MS - elapsed) / 1000));
+            const mins = String(Math.floor(remainingSec / 60)).padStart(2, "0");
+            const secs = String(remainingSec % 60).padStart(2, "0");
+            if ($id("idleCountdownDisp")) $id("idleCountdownDisp").textContent = `${mins}:${secs}`;
+
+            if (elapsed >= IDLE_LIMIT_MS) {
+              lockSessionNow();
+              return;
+            }
+            refreshClientTerminal();
+          }
+        }, 1000);
+      }
+    }
+
+    function selectAssetTab(sym) {
+      activeSymbol = sym;
+      inspectedTokenSym = sym;
+      document.querySelectorAll(".asset-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-sym") === sym);
+      });
+      closeCenterDrawer();
+      const asset = getAsset(sym);
+      if ($id("chartActivePairLabel")) $id("chartActivePairLabel").textContent = `${asset.label} • ${formatTfLabel(activeTimeframe)}`;
+      if (activeChartEngine === "klinechart") {
+        mountKLineChart(asset);
+      } else {
+        mountTradingViewChart(asset.tv, activeTimeframe);
+      }
+      mountBackgroundTradingChart(asset.tv);
+      updateProfitPreview();
+      refreshClientTerminal();
+    }
+
+    function inspectMarketToken(sym) {
+      inspectedTokenSym = sym;
+      renderMarketScreenshotUI(loadDB(), currentClient);
+    }
+
+    function toggleWatchStar(sym, evt) {
+      if (evt) evt.stopPropagation();
+      if (starredSyms.has(sym)) starredSyms.delete(sym);
+      else starredSyms.add(sym);
+      renderMarketScreenshotUI(loadDB(), currentClient);
+    }
+
+    function toggleSelectedTokenStar() {
+      toggleWatchStar(inspectedTokenSym);
+    }
+
+    function setDetailRange(rangeCode) {
+      activeDetailRange = rangeCode;
+      document.querySelectorAll("#mmRangeGroup .tf-btn").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-mr") === rangeCode);
+      });
+      if ($id("mmDetailRangeTag")) $id("mmDetailRangeTag").textContent = `${rangeCode} Feed`;
       renderMarketScreenshotUI(loadDB(), currentClient);
     }
 
@@ -3128,7 +3310,8 @@
               const safeLabel = cleanDisplayText(m.label, m.sym);
               const safeSub = cleanDisplayText(m.sublabel, m.group || "Spot Market");
               const formattedPx = m.dec >= 6
-                ? `$${curPx.toFixed(m.dec)}` : `$${curPx.toLocaleString("en-US", { minimumFractionDigits: Math.min(2, m.dec), maximumFractionDigits: Math.max(2, m.dec) })}`;
+                ? `$${curPx.toFixed(m.dec)}`
+                : `$${curPx.toLocaleString("en-US", { minimumFractionDigits: Math.min(2, m.dec), maximumFractionDigits: Math.max(2, m.dec) })}`;
 
               return `
                 <div class="mm-wl-row" onclick="inspectMarketToken('${m.sym}')">
@@ -3136,7 +3319,8 @@
                     ${renderMarkerLogo(m)}
                     <div>
                       <div class="mm-token-name" style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                        <span>${safeLabel}</span>${renderFlagPairHtml(m)}
+                        <span>${safeLabel}</span>
+                        ${renderFlagPairHtml(m)}
                       </div>
                       <div class="mm-token-sub">${safeSub}</div>
                     </div>
@@ -3163,11 +3347,37 @@
 
       if ($id("mmDetailLogoSlot")) $id("mmDetailLogoSlot").innerHTML = renderMarkerLogo(det);
       if ($id("mmDetailSymbol")) $id("mmDetailSymbol").textContent = cleanDisplayText(det.tag, det.sym);
-      if ($id("mmDetailSubtitle")) $id("mmDetailSubtitle").textContent = `$${detPx.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: Math.max(2, det.dec) })}`; if ($id("mmDetailBigPrice")) $id("mmDetailBigPrice").textContent = `$${detPx.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: Math.max(2, det.dec) })}`;
+      if ($id("mmDetailSubtitle")) $id("mmDetailSubtitle").textContent = `$${detPx.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: Math.max(2, det.dec) })}`;
+      if ($id("mmDetailBigPrice")) $id("mmDetailBigPrice").textContent = `$${detPx.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: Math.max(2, det.dec) })}`;
       if ($id("mmDetailDeltaLine")) {
         $id("mmDetailDeltaLine").style.color = isUp ? "#16c784" : "#ea3943";
-        $id("mmDetailDeltaLine").textContent = `${isUp ? "+" : ""}$${Math.abs(diffAbs).toFixed(Math.min(2, det.dec))} (${isUp ? "+" : ""}${diffPct.toFixed(2)}\%) Today`; } if ($id("mmDetailStarBtn")) { $id("mmDetailStarBtn").classList.toggle("starred", starredSyms.has(det.sym)); }  const isStable = det.sym === "MUSD"; if ($id("mmKvCap")) $id("mmKvCap").textContent = isStable ? "$40.43M" : "$1.19T"; if ($id("mmKvVol")) $id("mmKvVol").textContent = isStable ? "$1.10M" : "$24.90B"; if ($id("mmKvRatio")) $id("mmKvRatio").textContent = isStable ? "2.73\%" : "2.10\%"; if ($id("mmKvSupply")) $id("mmKvSupply").textContent = isStable ? "40.47M" : "20.12M"; if ($id("mmKvAth")) $id("mmKvAth").textContent = isStable ? "$107.24" : "$126,080.00"; if ($id("mmKvAtl")) $id("mmKvAtl").textContent = isStable ? "$0.50" : "$67.81";  const myPosForDet = (db.positions \vert{}\vert{} []).filter((p) => p.clientId === cliRecord?.id && p.sym === det.sym); const detPosVal = myPosForDet.reduce((sum, p) => sum + Math.max(0, Number(p.lots \vert{}\vert{} 0) * 1000 + calcPosPnl(p, cliRecord)), 0); if ($id("mmYourPosVal")) $id("mmYourPosVal").textContent = `$${detPosVal.toFixed(2)}`;
-      if ($id("mmDetailPosCountBadge")) $id("mmDetailPosCountBadge").textContent = `${myPosForDet.length} Open`;  drawDetailSparkline(det.sym, isUp); }  function formatTfLabel(tf) { if (tf === "60") return "1H"; if (tf === "240") return "4H"; if (tf === "1D") return "1D"; return `${tf}m`;
+        $id("mmDetailDeltaLine").textContent = `${isUp ? "+" : ""}$${Math.abs(diffAbs).toFixed(Math.min(2, det.dec))} (${isUp ? "+" : ""}${diffPct.toFixed(2)}%) Today`;
+      }
+      if ($id("mmDetailStarBtn")) {
+        $id("mmDetailStarBtn").classList.toggle("starred", starredSyms.has(det.sym));
+      }
+
+      const isStable = det.sym === "MUSD";
+      if ($id("mmKvCap")) $id("mmKvCap").textContent = isStable ? "$40.43M" : "$1.19T";
+      if ($id("mmKvVol")) $id("mmKvVol").textContent = isStable ? "$1.10M" : "$24.90B";
+      if ($id("mmKvRatio")) $id("mmKvRatio").textContent = isStable ? "2.73%" : "2.10%";
+      if ($id("mmKvSupply")) $id("mmKvSupply").textContent = isStable ? "40.47M" : "20.12M";
+      if ($id("mmKvAth")) $id("mmKvAth").textContent = isStable ? "$107.24" : "$126,080.00";
+      if ($id("mmKvAtl")) $id("mmKvAtl").textContent = isStable ? "$0.50" : "$67.81";
+
+      const myPosForDet = (db.positions || []).filter((p) => p.clientId === cliRecord?.id && p.sym === det.sym);
+      const detPosVal = myPosForDet.reduce((sum, p) => sum + Math.max(0, Number(p.lots || 0) * 1000 + calcPosPnl(p, cliRecord)), 0);
+      if ($id("mmYourPosVal")) $id("mmYourPosVal").textContent = `$${detPosVal.toFixed(2)}`;
+      if ($id("mmDetailPosCountBadge")) $id("mmDetailPosCountBadge").textContent = `${myPosForDet.length} Open`;
+
+      drawDetailSparkline(det.sym, isUp);
+    }
+
+    function formatTfLabel(tf) {
+      if (tf === "60") return "1H";
+      if (tf === "240") return "4H";
+      if (tf === "1D") return "1D";
+      return `${tf}m`;
     }
 
     function setChartTimeframe(tf) {
@@ -3176,7 +3386,7 @@
         btn.classList.toggle("active", btn.getAttribute("data-tf") === tf);
       });
       const asset = getAsset(activeSymbol);
-      if ($id("chartActivePairLabel")) $id("chartActivePairLabel").textContent = `${asset.label} •${formatTfLabel(tf)}`;
+      if ($id("chartActivePairLabel")) $id("chartActivePairLabel").textContent = `${asset.label} • ${formatTfLabel(tf)}`;
       if (activeChartEngine === "klinechart") {
         mountKLineChart(asset);
       } else {
@@ -3189,7 +3399,9 @@
       const asset = getAsset(activeSymbol);
       const pct = asset.payout || 86;
       const usd = +(amt * (pct / 100)).toFixed(2);
-      if ($id("qcPctPreview")) $id("qcPctPreview").textContent = `+${pct}\%`; if ($id("qcUsdPreview")) $id("qcUsdPreview").textContent = `+$${usd.toFixed(2)}`; if ($id("qcAutoCloseInp")) $id("qcAutoCloseInp").value = `+${pct}% Target`;
+      if ($id("qcPctPreview")) $id("qcPctPreview").textContent = `+${pct}%`;
+      if ($id("qcUsdPreview")) $id("qcUsdPreview").textContent = `+$${usd.toFixed(2)}`;
+      if ($id("qcAutoCloseInp")) $id("qcAutoCloseInp").value = `+${pct}% Target`;
     }
 
     function placeClientOption(side) {
@@ -3255,9 +3467,28 @@
 
       const greeting = getTimeGreeting();
       const safeName = cleanDisplayText(cli.name, "Client");
-      if ($id("topGreetingLine")) $id("topGreetingLine").textContent = `${greeting},${safeName}`;
+      if ($id("topGreetingLine")) $id("topGreetingLine").textContent = `${greeting}, ${safeName}`;
       if ($id("bottomClockDisp")) {
-        $id("bottomClockDisp").textContent = `CURRENT TIME: ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`; }  const myPositions = db.positions.filter((p) => p.clientId === cli.id); const floatingPnl = +myPositions.reduce((sum, p) => sum + calcPosPnl(p, cli), 0).toFixed(2); const totalLots = +myPositions.reduce((sum, p) => sum + Number(p.lots \vert{}\vert{} 0), 0).toFixed(2); const baseBal = Number(cli.balance \vert{}\vert{} 0); const liveCapital = +(baseBal + floatingPnl).toFixed(2); const pctGain = baseBal > 0 ? +((floatingPnl / baseBal) * 100).toFixed(2) : 0;  equitySeries = [...equitySeries.slice(1), liveCapital];  if ($id("topLiveCapitalDisp")) $id("topLiveCapitalDisp").textContent = `$${liveCapital.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; const topPnlEl = $id("topFloatingPnlDisp"); if (topPnlEl) { topPnlEl.textContent = `P/L: ${floatingPnl >= 0 ? "+" : ""}$${floatingPnl.toFixed(2)}`; topPnlEl.style.color = floatingPnl >= 0 ? "#16c784" : "#ea3943"; }  if ($id("midBaseBalanceDisp")) $id("midBaseBalanceDisp").textContent = `$${baseBal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        $id("bottomClockDisp").textContent = `CURRENT TIME: ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+      }
+
+      const myPositions = db.positions.filter((p) => p.clientId === cli.id);
+      const floatingPnl = +myPositions.reduce((sum, p) => sum + calcPosPnl(p, cli), 0).toFixed(2);
+      const totalLots = +myPositions.reduce((sum, p) => sum + Number(p.lots || 0), 0).toFixed(2);
+      const baseBal = Number(cli.balance || 0);
+      const liveCapital = +(baseBal + floatingPnl).toFixed(2);
+      const pctGain = baseBal > 0 ? +((floatingPnl / baseBal) * 100).toFixed(2) : 0;
+
+      equitySeries = [...equitySeries.slice(1), liveCapital];
+
+      if ($id("topLiveCapitalDisp")) $id("topLiveCapitalDisp").textContent = `$${liveCapital.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const topPnlEl = $id("topFloatingPnlDisp");
+      if (topPnlEl) {
+        topPnlEl.textContent = `P/L: ${floatingPnl >= 0 ? "+" : ""}$${floatingPnl.toFixed(2)}`;
+        topPnlEl.style.color = floatingPnl >= 0 ? "#16c784" : "#ea3943";
+      }
+
+      if ($id("midBaseBalanceDisp")) $id("midBaseBalanceDisp").textContent = `$${baseBal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const midPnlEl = $id("midBridgedPnlDisp");
       if (midPnlEl) {
         midPnlEl.textContent = `${floatingPnl >= 0 ? "+" : ""}$${floatingPnl.toFixed(2)}`;
@@ -3271,20 +3502,53 @@
 
       const activeAsset = getAsset(activeSymbol);
       if ($id("midLiveQuoteDisp")) {
-        $id("midLiveQuoteDisp").textContent = `${activeAsset.label}:${livePrices[activeAsset.sym].toFixed(activeAsset.dec)}`;
+        $id("midLiveQuoteDisp").textContent = `${activeAsset.label}: ${livePrices[activeAsset.sym].toFixed(activeAsset.dec)}`;
       }
       if ($id("chartActivePairLabel")) {
-        $id("chartActivePairLabel").textContent = `${activeAsset.label} •${formatTfLabel(activeTimeframe)} • ${livePrices[activeAsset.sym].toFixed(activeAsset.dec)}`; } if ($id("railPosCount")) $id("railPosCount").textContent = String(myPositions.length); if ($id("midOpenCount")) $id("midOpenCount").textContent = String(myPositions.length);  const posMargin = +(totalLots * 250).toFixed(2); const orderMargin = 0; const myWithdrawsAll = db.withdrawals.filter((w) => w.clientId === cli.id); const blockedFunds = +myWithdrawsAll.filter((w) => w.status === "PENDING").reduce((s, w) => s + Number(w.amount \vert{}\vert{} 0), 0).toFixed(2); const usedMarginTotal = +(posMargin + orderMargin + blockedFunds).toFixed(2); const freeMargin = Math.max(0, +(liveCapital - usedMarginTotal).toFixed(2)); const usedPct = liveCapital > 0 ? +((usedMarginTotal / liveCapital) * 100).toFixed(2) : 0;  if ($id("portHeroEquityDisp")) $id("portHeroEquityDisp").textContent = `$${liveCapital.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        $id("chartActivePairLabel").textContent = `${activeAsset.label} • ${formatTfLabel(activeTimeframe)} • ${livePrices[activeAsset.sym].toFixed(activeAsset.dec)}`;
+      }
+      if ($id("railPosCount")) $id("railPosCount").textContent = String(myPositions.length);
+      if ($id("midOpenCount")) $id("midOpenCount").textContent = String(myPositions.length);
+
+      const posMargin = +(totalLots * 250).toFixed(2);
+      const orderMargin = 0;
+      const myWithdrawsAll = db.withdrawals.filter((w) => w.clientId === cli.id);
+      const blockedFunds = +myWithdrawsAll.filter((w) => w.status === "PENDING").reduce((s, w) => s + Number(w.amount || 0), 0).toFixed(2);
+      const usedMarginTotal = +(posMargin + orderMargin + blockedFunds).toFixed(2);
+      const freeMargin = Math.max(0, +(liveCapital - usedMarginTotal).toFixed(2));
+      const usedPct = liveCapital > 0 ? +((usedMarginTotal / liveCapital) * 100).toFixed(2) : 0;
+
+      if ($id("portHeroEquityDisp")) $id("portHeroEquityDisp").textContent = `$${liveCapital.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       if ($id("portHeroPnlPctDisp")) {
-        $id("portHeroPnlPctDisp").textContent = `${floatingPnl >= 0 ? "+" : ""}$${floatingPnl.toFixed(2)} •${pctGain >= 0 ? "+" : ""}${pctGain.toFixed(2)}\%`; $id("portHeroPnlPctDisp").style.color = floatingPnl >= 0 ? "#16c784" : "#ea3943"; } if ($id("portFreeMarginDisp")) $id("portFreeMarginDisp").textContent = `$${freeMargin.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      if ($id("portUsedMarginDisp")) $id("portUsedMarginDisp").textContent = `${usedPct.toFixed(2)}\% /$${usedMarginTotal.toFixed(2)}`; if ($id("portPosMarginDisp")) $id("portPosMarginDisp").textContent = `$${posMargin.toFixed(2)}`; if ($id("portOrderMarginDisp")) $id("portOrderMarginDisp").textContent = `$${orderMargin.toFixed(2)}`; if ($id("portBlockedFundsDisp")) $id("portBlockedFundsDisp").textContent = `$${blockedFunds.toFixed(2)}`;  const targetCcy = $id("fxTargetCcySelect")?.value \vert{}\vert{} "EUR"; const rate = FX_RATES_PER_USD[targetCcy] \vert{}\vert{} 1.0; const convertInputUsd = Math.max(0, parseFloat($id("fxConvertAmountInp")?.value) \vert{}\vert{} liveCapital); const convertedVal = convertInputUsd * rate; if ($id("fxBaseBadge")) $id("fxBaseBadge").textContent = targetCcy; if ($id("fxHoldingTitle")) $id("fxHoldingTitle").textContent = `${targetCcy} Exchange Holding`;
-      if ($id("fxLiveRateCaption")) $id("fxLiveRateCaption").textContent = `1 USD = ${rate.toFixed(targetCcy === "JPY" || targetCcy === "NGN" ? 2 : 4)} ${targetCcy}`; if ($id("fxConvertedAmtDisp")) $id("fxConvertedAmtDisp").textContent = formatCurrencyCode(convertedVal, targetCcy); if ($id("fxUsdEquivDisp")) $id("fxUsdEquivDisp").textContent = `$${convertInputUsd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
-      if ($id("fxRateReadoutInp")) $id("fxRateReadoutInp").value = `1 USD = ${rate.toFixed(targetCcy === "JPY" \vert{}\vert{} targetCcy === "NGN" ? 2 : 4)} ${targetCcy}`;
+        $id("portHeroPnlPctDisp").textContent = `${floatingPnl >= 0 ? "+" : ""}$${floatingPnl.toFixed(2)} • ${pctGain >= 0 ? "+" : ""}${pctGain.toFixed(2)}%`;
+        $id("portHeroPnlPctDisp").style.color = floatingPnl >= 0 ? "#16c784" : "#ea3943";
+      }
+      if ($id("portFreeMarginDisp")) $id("portFreeMarginDisp").textContent = `$${freeMargin.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      if ($id("portUsedMarginDisp")) $id("portUsedMarginDisp").textContent = `${usedPct.toFixed(2)}% / $${usedMarginTotal.toFixed(2)}`;
+      if ($id("portPosMarginDisp")) $id("portPosMarginDisp").textContent = `$${posMargin.toFixed(2)}`;
+      if ($id("portOrderMarginDisp")) $id("portOrderMarginDisp").textContent = `$${orderMargin.toFixed(2)}`;
+      if ($id("portBlockedFundsDisp")) $id("portBlockedFundsDisp").textContent = `$${blockedFunds.toFixed(2)}`;
+
+      const targetCcy = $id("fxTargetCcySelect")?.value || "EUR";
+      const rate = FX_RATES_PER_USD[targetCcy] || 1.0;
+      const convertInputUsd = Math.max(0, parseFloat($id("fxConvertAmountInp")?.value) || liveCapital);
+      const convertedVal = convertInputUsd * rate;
+      if ($id("fxBaseBadge")) $id("fxBaseBadge").textContent = targetCcy;
+      if ($id("fxHoldingTitle")) $id("fxHoldingTitle").textContent = `${targetCcy} Exchange Holding`;
+      if ($id("fxLiveRateCaption")) $id("fxLiveRateCaption").textContent = `1 USD = ${rate.toFixed(targetCcy === "JPY" || targetCcy === "NGN" ? 2 : 4)} ${targetCcy}`;
+      if ($id("fxConvertedAmtDisp")) $id("fxConvertedAmtDisp").textContent = formatCurrencyCode(convertedVal, targetCcy);
+      if ($id("fxUsdEquivDisp")) $id("fxUsdEquivDisp").textContent = `$${convertInputUsd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
+      if ($id("fxRateReadoutInp")) $id("fxRateReadoutInp").value = `1 USD = ${rate.toFixed(targetCcy === "JPY" || targetCcy === "NGN" ? 2 : 4)} ${targetCcy}`;
 
       drawPortfolioEquityCurve();
 
       if ($id("portStatCount")) $id("portStatCount").textContent = String(myPositions.length);
-      if ($id("portStatLots")) $id("portStatLots").textContent = `${totalLots.toFixed(2)} lots`; if ($id("portStatPnl")) { $id("portStatPnl").textContent = `${floatingPnl >= 0 ? "+" : ""}$${floatingPnl.toFixed(2)}`; $id("portStatPnl").style.color = floatingPnl >= 0 ? "#16c784" : "#ea3943"; } if ($id("portStatEquity")) $id("portStatEquity").textContent = `$${liveCapital.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      if ($id("portStatLots")) $id("portStatLots").textContent = `${totalLots.toFixed(2)} lots`;
+      if ($id("portStatPnl")) {
+        $id("portStatPnl").textContent = `${floatingPnl >= 0 ? "+" : ""}$${floatingPnl.toFixed(2)}`;
+        $id("portStatPnl").style.color = floatingPnl >= 0 ? "#16c784" : "#ea3943";
+      }
+      if ($id("portStatEquity")) $id("portStatEquity").textContent = `$${liveCapital.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
       const posBody = $id("cliPositionsBody");
       if (posBody) {
@@ -3298,7 +3562,7 @@
                   <td>
                     <span class="sym-badge">
                       ${renderMarkerLogo(meta)}
-                      <span><strong>${cleanDisplayText(meta.label, meta.sym)}</strong>${renderFlagPairHtml(meta)}</span>
+                      <span><strong>${cleanDisplayText(meta.label, meta.sym)}</strong> ${renderFlagPairHtml(meta)}</span>
                     </span>
                   </td>
                   <td>
