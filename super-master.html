@@ -60,18 +60,18 @@
       position: fixed;
       inset: 0;
       z-index: 100;
-      display: none;
+      display: flex;
       align-items: center;
       justify-content: center;
       padding: 18px;
-      background: rgba(5, 9, 18, 0.68);
+      background: rgba(5, 9, 18, 0.78);
       backdrop-filter: blur(14px);
     }
 
     .auth-box {
       width: 100%;
       max-width: 440px;
-      background: linear-gradient(165deg, rgba(15, 23, 42, 0.94), rgba(18, 9, 26, 0.96));
+      background: linear-gradient(165deg, rgba(15, 23, 42, 0.96), rgba(18, 9, 26, 0.98));
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 24px;
@@ -81,7 +81,7 @@
     }
 
     #smShell {
-      display: flex;
+      display: none;
       min-height: 100vh;
       flex-direction: column;
       position: relative;
@@ -271,20 +271,20 @@
         <div class="sm-logo-box auth-logo-preview">MB</div>
         <div>
           <div style="font-size:16px;font-weight:800;color:var(--gold);">Metro Business & Catalyst LLC</div>
-          <div style="font-size:12px;color:var(--muted);">Super Master • Broker Onboarding</div>
+          <div style="font-size:12px;color:var(--muted);">Super Master • Locked Access</div>
         </div>
       </div>
 
-      <form id="smLoginForm">
+      <form id="smLoginForm" autocomplete="off">
         <div style="margin-bottom:10px;">
           <label for="smEmailInp">Super Master Email</label>
-          <input type="email" id="smEmailInp" value="metrobusinesscatalystllc@gmail.com" required />
+          <input type="email" id="smEmailInp" placeholder="metrobusinesscatalystllc@gmail.com" required />
         </div>
         <div style="margin-bottom:12px;">
           <label for="smPassInp">Password</label>
-          <input type="password" id="smPassInp" value="771977" required />
+          <input type="password" id="smPassInp" placeholder="Enter Super Master password" required />
         </div>
-        <button type="submit" class="btn btn-green" style="width:100%;padding:10px;">Open Super Master →</button>
+        <button type="submit" class="btn btn-green" style="width:100%;padding:10px;">Unlock Super Master →</button>
       </form>
 
       <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border-soft);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
@@ -306,7 +306,7 @@
         <div class="sm-logo-box shell-logo-preview">MB</div>
         <div>
           <div style="font-size:15px;font-weight:800;color:var(--gold);">Metro Business & Catalyst LLC • Super Master</div>
-          <div style="font-size:11px;color:var(--accent);">metrobusinesscatalystllc@gmail.com • Broker Onboarding</div>
+          <div style="font-size:11px;color:var(--accent);">metrobusinesscatalystllc@gmail.com • Auto-locks after 15m idle</div>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -318,7 +318,7 @@
         <button type="button" id="shellLogoBtn" class="btn btn-ghost">Change Logo</button>
         <button type="button" id="topExportBtn" class="btn btn-ghost">Export Backup</button>
         <button type="button" id="topImportBtn" class="btn btn-ghost">Import Backup</button>
-        <button type="button" id="logoutSmBtn" class="btn btn-red">Lock</button>
+        <button type="button" id="logoutSmBtn" class="btn btn-red">Lock Now</button>
       </div>
     </header>
 
@@ -341,6 +341,25 @@
           <button type="button" id="cardImportBtn" class="btn btn-ghost">Restore JSON Backup</button>
           <span id="logoChangeStatus" style="font-size:12px;color:var(--green);font-weight:700;"></span>
         </div>
+      </section>
+
+      <section class="card">
+        <h2>Security & Passphrase Settings</h2>
+        <p class="sub">Change your browser lock passphrase (stored as a SHA-256 hash in this browser) or generate a new hash to paste into your Worker code.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-items:end;">
+          <div>
+            <label for="newPassInp">New Strong Passphrase (Min 8 chars)</label>
+            <input type="password" id="newPassInp" placeholder="e.g. MetroCatalyst#2026!" />
+          </div>
+          <div>
+            <label for="confirmPassInp">Confirm Passphrase</label>
+            <input type="password" id="confirmPassInp" placeholder="Re-enter passphrase" />
+          </div>
+          <div>
+            <button type="button" id="updatePassBtn" class="btn btn-green" style="width:100%;">Update Browser Password</button>
+          </div>
+        </div>
+        <div id="passStatusMsg" style="margin-top:8px;font-size:12px;color:var(--accent);word-break:break-all;"></div>
       </section>
 
       <section class="card">
@@ -499,9 +518,12 @@
       const SM_STATE_KEY = "metro_business_catalyst_super_master_v1";
       const SM_BG_ONLY_KEY = "metro_sm_only_bg_v1";
       const SM_LOGO_ONLY_KEY = "metro_sm_only_logo_v1";
+      const SM_PASS_HASH_KEY = "metro_sm_pass_hash_v1";
       const FX_CACHE_KEY = "metro_business_catalyst_fx_v1";
 
       const MASTER_EMAIL = "metrobusinesscatalystllc@gmail.com";
+      const DEFAULT_PASS_HASH = "e33949c004f8786e812398916667f6841625c24f84a69b5b67969996d544f320";
+      const IDLE_LOCK_MS = 15 * 60 * 1000;
 
       const DEFAULT_PITCH_TEMPLATE = [
         "Hello {broker_name},",
@@ -525,6 +547,32 @@
       };
 
       let rawPitchTemplateDraft = null;
+      let isUnlocked = false;
+      let idleTimer = null;
+
+      async function sha256Hex(text) {
+        const data = new TextEncoder().encode(String(text));
+        const digest = await window.crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(digest))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+      }
+
+      function getActivePassHash() {
+        try {
+          const saved = window.localStorage.getItem(SM_PASS_HASH_KEY);
+          if (saved && saved.length === 64) return saved;
+        } catch (_e) {}
+        return DEFAULT_PASS_HASH;
+      }
+
+      function resetIdleTimer() {
+        if (idleTimer) clearTimeout(idleTimer);
+        if (!isUnlocked) return;
+        idleTimer = setTimeout(() => {
+          logoutSuperMaster("Session locked automatically after 15 minutes of inactivity.");
+        }, IDLE_LOCK_MS);
+      }
 
       function loadSmState() {
         try {
@@ -690,17 +738,45 @@
       }
 
       function openSuperMasterShell() {
+        isUnlocked = true;
         if (byId("smAuthErr")) byId("smAuthErr").textContent = "";
+        if (byId("smPassInp")) byId("smPassInp").value = "";
         if (byId("smAuthGate")) byId("smAuthGate").style.setProperty("display", "none", "important");
         if (byId("smShell")) byId("smShell").style.setProperty("display", "flex", "important");
         applySmOnlyBackground();
         applySmLogo();
         renderSuperMaster();
+        resetIdleTimer();
       }
 
-      function logoutSuperMaster() {
+      function logoutSuperMaster(reason) {
+        isUnlocked = false;
+        if (idleTimer) clearTimeout(idleTimer);
+        if (byId("smPassInp")) byId("smPassInp").value = "";
         if (byId("smShell")) byId("smShell").style.setProperty("display", "none", "important");
         if (byId("smAuthGate")) byId("smAuthGate").style.setProperty("display", "flex", "important");
+        if (byId("smAuthErr")) byId("smAuthErr").textContent = typeof reason === "string" ? reason : "";
+      }
+
+      async function handlePasswordUpdate() {
+        const p1 = ((byId("newPassInp") && byId("newPassInp").value) || "").trim();
+        const p2 = ((byId("confirmPassInp") && byId("confirmPassInp").value) || "").trim();
+        const msgEl = byId("passStatusMsg");
+        if (p1.length < 8) {
+          if (msgEl) msgEl.textContent = "Passphrase must be at least 8 characters long.";
+          return;
+        }
+        if (p1 !== p2) {
+          if (msgEl) msgEl.textContent = "Passphrases do not match.";
+          return;
+        }
+        const hash = await sha256Hex(p1);
+        try { window.localStorage.setItem(SM_PASS_HASH_KEY, hash); } catch (_e) {}
+        if (byId("newPassInp")) byId("newPassInp").value = "";
+        if (byId("confirmPassInp")) byId("confirmPassInp").value = "";
+        if (msgEl) {
+          msgEl.textContent = "Browser password updated! SHA-256 hash (for permanent Worker deployment): " + hash;
+        }
       }
 
       function loadAffiliateInputs() {
@@ -995,13 +1071,27 @@
       function bindEvents() {
         const loginForm = byId("smLoginForm");
         if (loginForm) {
-          loginForm.addEventListener("submit", (e) => {
+          loginForm.addEventListener("submit", async (e) => {
             e.preventDefault();
-            openSuperMasterShell();
+            const emailInp = byId("smEmailInp");
+            const passInp = byId("smPassInp");
+            const email = String((emailInp && emailInp.value) || "").trim().toLowerCase();
+            const pass = String((passInp && passInp.value) || "").trim();
+            const enteredHash = await sha256Hex(pass);
+            if (email === MASTER_EMAIL.toLowerCase() && enteredHash === getActivePassHash()) {
+              openSuperMasterShell();
+            } else if (byId("smAuthErr")) {
+              byId("smAuthErr").textContent = "Incorrect email or password.";
+            }
           });
         }
 
-        if (byId("logoutSmBtn")) byId("logoutSmBtn").addEventListener("click", logoutSuperMaster);
+        ["mousemove", "keydown", "click", "touchstart"].forEach((evt) => {
+          document.addEventListener(evt, resetIdleTimer, { passive: true });
+        });
+
+        if (byId("logoutSmBtn")) byId("logoutSmBtn").addEventListener("click", () => logoutSuperMaster("Console locked."));
+        if (byId("updatePassBtn")) byId("updatePassBtn").addEventListener("click", handlePasswordUpdate);
 
         if (byId("authBgBtn")) byId("authBgBtn").addEventListener("click", () => byId("authBgUploadInp").click());
         if (byId("authLogoBtn")) byId("authLogoBtn").addEventListener("click", () => byId("authLogoUploadInp").click());
@@ -1169,7 +1259,8 @@
 
       bindEvents();
       loadSmState();
-      openSuperMasterShell();
+      applySmOnlyBackground();
+      applySmLogo();
       fetchLiveExchangeRates(false);
     })();
   </script>
