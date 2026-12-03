@@ -509,6 +509,9 @@
   <script>
     (function () {
       const byId = (id) => document.getElementById(id);
+      const QUOTE = String.fromCharCode(34);
+      const escAttr = (val) => String(val || "").split(QUOTE).join("");
+
       const SM_STATE_KEY = "metro_business_catalyst_super_master_v1";
       const SM_BG_ONLY_KEY = "metro_sm_only_bg_v1";
       const SM_LOGO_ONLY_KEY = "metro_sm_only_logo_v1";
@@ -593,7 +596,7 @@
         const layer = byId("smOnlyBgLayer");
         if (!layer) return;
         if (bg) {
-          layer.style.backgroundImage = 'url("' + bg.replace(/"/g, "%22") + '")';
+          layer.style.backgroundImage = "url(" + QUOTE + escAttr(bg) + QUOTE + ")";
           layer.classList.add("active");
         } else {
           layer.style.backgroundImage = "";
@@ -1018,11 +1021,11 @@
               const badgeCls = b.status === "Active" ? "badge" : "badge badge-pending";
               const npChecked = b.checklist && b.checklist.nowPaymentsDone ? "checked" : "";
               const chgChecked = b.checklist && b.checklist.changellyDone ? "checked" : "";
-              const safeDeal = String(b.dealTerms || "").replace(/"/g, """);
-              const safeNotes = String(b.notes || "").replace(/"/g, """);
-              const safeName = String(b.name || "").replace(/"/g, """);
-              const safeEmail = String(b.email || "").replace(/"/g, """);
-              const safeWa = String(b.whatsapp || "").replace(/"/g, """);
+              const safeDeal = escAttr(b.dealTerms);
+              const safeNotes = escAttr(b.notes);
+              const safeName = escAttr(b.name);
+              const safeEmail = escAttr(b.email);
+              const safeWa = escAttr(b.whatsapp);
               return (
                 "<tr>"
                 + "<td><strong>" + b.name + "</strong>"
@@ -1034,14 +1037,14 @@
                 + '<label class="chk-row"><input type="checkbox" data-chk-chg="' + b.id + '" ' + chgChecked + " /> Changelly Link Active</label>"
                 + "</td>"
                 + '<td style="min-width:200px;">'
-                + '<input type="text" data-deal-inp="' + b.id + '" value="' + safeDeal + '" placeholder="Deal / commission terms..." style="padding:5px 8px;font-size:11.5px;margin-bottom:5px;" />'
-                + '<input type="text" data-note-inp="' + b.id + '" value="' + safeNotes + '" placeholder="Onboarding notes..." style="padding:5px 8px;font-size:11.5px;" />'
+                + '<input type="text" data-deal-inp="' + b.id + '" value=' + QUOTE + safeDeal + QUOTE + ' placeholder="Deal / commission terms..." style="padding:5px 8px;font-size:11.5px;margin-bottom:5px;" />'
+                + '<input type="text" data-note-inp="' + b.id + '" value=' + QUOTE + safeNotes + QUOTE + ' placeholder="Onboarding notes..." style="padding:5px 8px;font-size:11.5px;" />'
                 + '<button type="button" class="btn btn-ghost" data-save-row="' + b.id + '" style="margin-top:5px;padding:4px 8px;font-size:11px;">Save Deal & Note</button>'
                 + "</td>"
                 + '<td><div style="margin-bottom:6px;"><span class="' + badgeCls + '">' + b.status + "</span></div>"
                 + '<div style="display:flex;gap:5px;flex-wrap:wrap;">'
-                + '<button type="button" class="btn" data-email-broker="' + b.id + '" data-em-to="' + safeEmail + '" data-em-name="' + safeName + '" style="padding:5px 9px;font-size:11px;">Email</button>'
-                + '<button type="button" class="btn btn-green" data-wa-broker="' + b.id + '" data-wa-phone="' + safeWa + '" data-wa-name="' + safeName + '" style="padding:5px 9px;font-size:11px;">WhatsApp</button>'
+                + '<button type="button" class="btn" data-email-broker="' + b.id + '" data-em-to=' + QUOTE + safeEmail + QUOTE + ' data-em-name=' + QUOTE + safeName + QUOTE + ' style="padding:5px 9px;font-size:11px;">Email</button>'
+                + '<button type="button" class="btn btn-green" data-wa-broker="' + b.id + '" data-wa-phone=' + QUOTE + safeWa + QUOTE + ' data-wa-name=' + QUOTE + safeName + QUOTE + ' style="padding:5px 9px;font-size:11px;">WhatsApp</button>'
                 + '<button type="button" class="btn btn-ghost" data-toggle-status="' + b.id + '" style="padding:5px 9px;font-size:11px;">Status</button>'
                 + '<button type="button" class="btn btn-red" data-remove-broker="' + b.id + '" style="padding:5px 9px;font-size:11px;">Remove</button>'
                 + "</div></td>"
