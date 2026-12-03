@@ -287,15 +287,6 @@
         <button type="submit" id="smLoginSubmitBtn" class="btn btn-green" style="width:100%;padding:10px;">Login to Super Master →</button>
       </form>
 
-      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border-soft);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-        <span style="font-size:11px;color:var(--gold-ink);">Super Master Only:</span>
-        <div style="display:flex;gap:6px;">
-          <input type="file" id="authBgUploadInp" accept="image/*" style="display:none;" />
-          <input type="file" id="authLogoUploadInp" accept="image/*" style="display:none;" />
-          <button type="button" id="authBgBtn" class="btn btn-ghost" style="padding:6px 10px;font-size:11px;">Background</button>
-          <button type="button" id="authLogoBtn" class="btn btn-ghost" style="padding:6px 10px;font-size:11px;">Logo</button>
-        </div>
-      </div>
       <div id="smAuthErr" style="margin-top:8px;font-size:12px;color:#fda4af;min-height:16px;"></div>
     </div>
   </div>
@@ -310,15 +301,10 @@
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <input type="file" id="shellBgUploadInp" accept="image/*" style="display:none;" />
-        <input type="file" id="shellLogoUploadInp" accept="image/*" style="display:none;" />
         <input type="file" id="importJsonInp" accept="application/json" style="display:none;" />
-        <button type="button" id="shellBgBtn" class="btn btn-ghost">Upload Background</button>
-        <button type="button" id="clearBgBtn" class="btn btn-ghost">Clear BG</button>
-        <button type="button" id="shellLogoBtn" class="btn btn-ghost">Change Logo</button>
         <button type="button" id="topExportBtn" class="btn btn-ghost">Export Backup</button>
         <button type="button" id="topImportBtn" class="btn btn-ghost">Import Backup</button>
-        <button type="button" id="logoutSmBtn" class="btn btn-red">Lock Now</button>
+        <button type="button" id="jumpSettingsBtn" class="btn">Settings</button>
       </div>
     </header>
 
@@ -329,41 +315,6 @@
         <div class="kpi-card"><small>Checklist Completed</small><strong id="kpiChecklistDone" style="color:var(--gold);">0/0</strong></div>
         <div class="kpi-card"><small>USD / NGN Rate</small><strong id="kpiUsdNgn" style="color:var(--accent);">--</strong></div>
       </div>
-
-      <section class="card">
-        <h2>Logo Changer & Backup Controls (Super Master Only)</h2>
-        <p class="sub">Customize your Super Master logo badge/image or export/import a JSON backup of your brokers, links, pitch template, and notes.</p>
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-          <input type="text" id="logoTextInp" value="MB" maxlength="4" placeholder="Badge (e.g. MB)" style="width:110px;" />
-          <button type="button" id="cardLogoUploadBtn" class="btn">Upload Logo Image</button>
-          <button type="button" id="resetLogoBtn" class="btn btn-ghost">Reset Logo</button>
-          <button type="button" id="cardExportBtn" class="btn btn-green">Download JSON Backup</button>
-          <button type="button" id="cardImportBtn" class="btn btn-ghost">Restore JSON Backup</button>
-          <span id="logoChangeStatus" style="font-size:12px;color:var(--green);font-weight:700;"></span>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>Security & Passphrase Settings</h2>
-        <p class="sub">Update your browser lock password anytime. If you forget a custom password, reset back to default (771977).</p>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;align-items:end;">
-          <div>
-            <label for="newPassInp">New Password</label>
-            <input type="password" id="newPassInp" placeholder="Enter new password" />
-          </div>
-          <div>
-            <label for="confirmPassInp">Confirm Password</label>
-            <input type="password" id="confirmPassInp" placeholder="Re-enter password" />
-          </div>
-          <div>
-            <button type="button" id="updatePassBtn" class="btn btn-green" style="width:100%;">Save New Password</button>
-          </div>
-          <div>
-            <button type="button" id="resetPassBtn" class="btn btn-ghost" style="width:100%;">Reset to Default (771977)</button>
-          </div>
-        </div>
-        <div id="passStatusMsg" style="margin-top:8px;font-size:12px;color:var(--accent);"></div>
-      </section>
 
       <section class="card">
         <h2>Step 1 — Save Affiliate Links (NOWPayments & Changelly)</h2>
@@ -512,6 +463,46 @@
           </table>
         </div>
       </section>
+
+      <section class="card" id="smSettingsSection">
+        <h2>Settings — Background, Logo, Password & Sign Out</h2>
+        <p class="sub">Manage background image, logo badge or logo image, login password, backups, and sign out.</p>
+
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
+          <input type="file" id="shellBgUploadInp" accept="image/*" style="display:none;" />
+          <input type="file" id="shellLogoUploadInp" accept="image/*" style="display:none;" />
+          <input type="text" id="logoTextInp" value="MB" maxlength="4" placeholder="Badge (e.g. MB)" style="width:110px;" />
+          <button type="button" id="cardLogoUploadBtn" class="btn">Upload Logo Image</button>
+          <button type="button" id="resetLogoBtn" class="btn btn-ghost">Reset Logo</button>
+          <button type="button" id="shellBgBtn" class="btn btn-ghost">Upload Background</button>
+          <button type="button" id="clearBgBtn" class="btn btn-ghost">Clear BG</button>
+          <button type="button" id="cardExportBtn" class="btn btn-green">Download JSON Backup</button>
+          <button type="button" id="cardImportBtn" class="btn btn-ghost">Restore JSON Backup</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;align-items:end;margin-bottom:14px;">
+          <div>
+            <label for="newPassInp">New Password</label>
+            <input type="password" id="newPassInp" placeholder="Enter new password" />
+          </div>
+          <div>
+            <label for="confirmPassInp">Confirm Password</label>
+            <input type="password" id="confirmPassInp" placeholder="Re-enter password" />
+          </div>
+          <div>
+            <button type="button" id="updatePassBtn" class="btn btn-green" style="width:100%;">Save New Password</button>
+          </div>
+          <div>
+            <button type="button" id="resetPassBtn" class="btn btn-ghost" style="width:100%;">Reset to Default (771977)</button>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--border-soft);">
+          <span id="logoChangeStatus" style="font-size:12px;color:var(--green);font-weight:700;"></span>
+          <button type="button" id="logoutSmBtn" class="btn btn-red">Sign Out & Lock</button>
+        </div>
+        <div id="passStatusMsg" style="margin-top:8px;font-size:12px;color:var(--accent);"></div>
+      </section>
     </main>
   </div>
 
@@ -617,6 +608,7 @@
         reader.onload = () => {
           try { window.localStorage.setItem(SM_BG_ONLY_KEY, String(reader.result || "")); } catch (_e) {}
           applySmOnlyBackground();
+          if (byId("logoChangeStatus")) byId("logoChangeStatus").textContent = "Background image updated.";
         };
         reader.readAsDataURL(file);
       }
@@ -624,6 +616,7 @@
       function clearSmBackground() {
         try { window.localStorage.removeItem(SM_BG_ONLY_KEY); } catch (_e) {}
         applySmOnlyBackground();
+        if (byId("logoChangeStatus")) byId("logoChangeStatus").textContent = "Background cleared.";
       }
 
       function applySmLogo() {
@@ -636,8 +629,12 @@
           logoInp.value = badge;
         }
         document.querySelectorAll(".sm-logo-box").forEach((box) => {
+          box.textContent = "";
           if (imgUrl) {
-            box.innerHTML = '<img src="' + imgUrl.replace(/"/g, """) + '" alt="Metro Business & Catalyst LLC Logo" />';
+            const img = document.createElement("img");
+            img.src = imgUrl;
+            img.alt = "Metro Business & Catalyst LLC Logo";
+            box.appendChild(img);
           } else {
             box.textContent = badge;
           }
@@ -651,7 +648,7 @@
         reader.onload = () => {
           try { window.localStorage.setItem(SM_LOGO_ONLY_KEY, String(reader.result || "")); } catch (_e) {}
           applySmLogo();
-          if (byId("logoChangeStatus")) byId("logoChangeStatus").textContent = "Custom logo image updated (Super Master only).";
+          if (byId("logoChangeStatus")) byId("logoChangeStatus").textContent = "Custom logo image updated.";
         };
         reader.readAsDataURL(file);
       }
@@ -1085,21 +1082,23 @@
           byId("smLoginSubmitBtn").addEventListener("click", attemptLogin);
         }
 
-        if (byId("logoutSmBtn")) byId("logoutSmBtn").addEventListener("click", () => logoutSuperMaster("Console locked."));
+        if (byId("jumpSettingsBtn")) {
+          byId("jumpSettingsBtn").addEventListener("click", () => {
+            const sec = byId("smSettingsSection");
+            if (sec) sec.scrollIntoView({ behavior: "smooth" });
+          });
+        }
+
+        if (byId("logoutSmBtn")) byId("logoutSmBtn").addEventListener("click", () => logoutSuperMaster("Signed out."));
         if (byId("updatePassBtn")) byId("updatePassBtn").addEventListener("click", handlePasswordUpdate);
         if (byId("resetPassBtn")) byId("resetPassBtn").addEventListener("click", handlePasswordReset);
 
-        if (byId("authBgBtn")) byId("authBgBtn").addEventListener("click", () => byId("authBgUploadInp").click());
-        if (byId("authLogoBtn")) byId("authLogoBtn").addEventListener("click", () => byId("authLogoUploadInp").click());
         if (byId("shellBgBtn")) byId("shellBgBtn").addEventListener("click", () => byId("shellBgUploadInp").click());
         if (byId("cardLogoUploadBtn")) byId("cardLogoUploadBtn").addEventListener("click", () => byId("shellLogoUploadInp").click());
-        if (byId("shellLogoBtn")) byId("shellLogoBtn").addEventListener("click", () => byId("shellLogoUploadInp").click());
 
-        if (byId("authBgUploadInp")) byId("authBgUploadInp").addEventListener("change", handleSmBackgroundUpload);
         if (byId("shellBgUploadInp")) byId("shellBgUploadInp").addEventListener("change", handleSmBackgroundUpload);
         if (byId("clearBgBtn")) byId("clearBgBtn").addEventListener("click", clearSmBackground);
 
-        if (byId("authLogoUploadInp")) byId("authLogoUploadInp").addEventListener("change", handleSmLogoUpload);
         if (byId("shellLogoUploadInp")) byId("shellLogoUploadInp").addEventListener("change", handleSmLogoUpload);
         if (byId("logoTextInp")) byId("logoTextInp").addEventListener("input", (e) => saveLogoBadgeText(e.target.value));
         if (byId("resetLogoBtn")) byId("resetLogoBtn").addEventListener("click", resetLogoBadge);
