@@ -529,6 +529,32 @@
     };
 
     let rawPitchTemplateDraft = null;
+    let fallbackSession = null;
+
+    function writeSession(data) {
+      fallbackSession = data;
+      try { window.localStorage.setItem(SM_SESSION_KEY, JSON.stringify(data)); } catch (_e) {}
+      try { window.sessionStorage.setItem(SM_SESSION_KEY, JSON.stringify(data)); } catch (_e) {}
+    }
+
+    function readSession() {
+      if (fallbackSession && fallbackSession.email) return fallbackSession;
+      try {
+        const raw = window.localStorage.getItem(SM_SESSION_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_e) {}
+      try {
+        const raw = window.sessionStorage.getItem(SM_SESSION_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_e) {}
+      return null;
+    }
+
+    function clearSession() {
+      fallbackSession = null;
+      try { window.localStorage.removeItem(SM_SESSION_KEY); } catch (_e) {}
+      try { window.sessionStorage.removeItem(SM_SESSION_KEY); } catch (_e) {}
+    }
 
     function loadSmState() {
       try {
@@ -693,10 +719,11 @@
     }
 
     function openSuperMasterShell(email = MASTER_EMAIL) {
-      try { localStorage.setItem(SM_SESSION_KEY, JSON.stringify({ email, ts: Date.now() })); } catch (_e) {}
+      const cleanEmail = String(email || MASTER_EMAIL).trim() || MASTER_EMAIL;
+      writeSession({ email: cleanEmail, authenticated: true, ts: Date.now() });
       if ($("smAuthErr")) $("smAuthErr").textContent = "";
-      if ($("smAuthGate")) $("smAuthGate").style.display = "none";
-      if ($("smShell")) $("smShell").style.display = "flex";
+      if ($("smAuthGate")) $("smAuthGate").style.setProperty("display", "none", "important");
+      if ($("smShell")) $("smShell").style.setProperty("display", "flex", "important");
       applySmOnlyBackground();
       applySmLogo();
       renderSuperMaster();
@@ -707,17 +734,17 @@
     }
 
     function logoutSuperMaster() {
-      try { localStorage.removeItem(SM_SESSION_KEY); } catch (_e) {}
-      if ($("smShell")) $("smShell").style.display = "none";
-      if ($("smAuthGate")) $("smAuthGate").style.display = "flex";
+      clearSession();
+      if ($("smShell")) $("smShell").style.setProperty("display", "none", "important");
+      if ($("smAuthGate")) $("smAuthGate").style.setProperty("display", "flex", "important");
     }
 
     $("smLoginForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
-      const email = ($("smEmailInp")?.value || "").trim().toLowerCase();
-      const pass = ($("smPassInp")?.value || "").trim();
+      const email = String($("smEmailInp")?.value || "").trim().toLowerCase();
+      const pass = String($("smPassInp")?.value || "").trim();
       if (email !== MASTER_EMAIL.toLowerCase() || pass !== MASTER_PASS) {
-        if ($("smAuthErr")) $("smAuthErr").textContent = `Use ${MASTER_EMAIL} and ${MASTER_PASS}, or click Instant Super Master Access.`;
+        if ($("smAuthErr")) $("smAuthErr").textContent = `Use ${MASTER_EMAIL} and password ${MASTER_PASS}, or click Instant Super Master Access.`;
         return;
       }
       openSuperMasterShell(MASTER_EMAIL);
@@ -1071,10 +1098,10 @@
       applySmOnlyBackground();
       applySmLogo();
       fetchLiveExchangeRates(false);
-      try {
-        const sess = JSON.parse(localStorage.getItem(SM_SESSION_KEY) || "null");
-        if (sess && sess.email) openSuperMasterShell(sess.email);
-      } catch (_e) {}
+      const sess = readSession();
+      if (sess && sess.authenticated) {
+        openSuperMasterShell(sess.email || MASTER_EMAIL);
+      }
     })();
   </script>
 </body>
