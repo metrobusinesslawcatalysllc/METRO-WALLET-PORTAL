@@ -1,17 +1,358 @@
-<section class="card">
-        <h2>ExchangeRate Live Feed & Broker Affiliate Link Vault</h2>
-        <p class="sub">Fetch live FX rates and save your personal NOWPayments and Changelly affiliate links for fast broker onboarding.</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MFX Options — Super Master Broker Onboarding</title>
+  <style>
+    :root {
+      --bg: #050912;
+      --panel: rgba(13, 21, 39, 0.88);
+      --panel-alt: rgba(8, 13, 25, 0.94);
+      --border: rgba(251, 191, 36, 0.45);
+      --border-soft: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --gold: #fbbf24;
+      --gold-ink: #fde68a;
+      --accent: #38bdf8;
+      --green: #16c784;
+      --crimson: #e11d48;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 14% 16%, rgba(225, 29, 72, 0.28), transparent 45%),
+        radial-gradient(circle at 86% 20%, rgba(251, 191, 36, 0.26), transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(37, 99, 235, 0.26), transparent 52%),
+        linear-gradient(155deg, #050912 0%, #0b162e 55%, #19091e 100%);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--text);
+      position: relative;
+    }
+
+    #customBgOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    #customBgOverlay.active { opacity: 0.44; }
+    #customBgOverlay::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(5, 9, 18, 0.48), rgba(5, 9, 18, 0.72));
+    }
+
+    #smAuthGate {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(5, 9, 18, 0.68);
+      backdrop-filter: blur(14px);
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 430px;
+      background: linear-gradient(165deg, rgba(15, 23, 42, 0.94), rgba(18, 9, 26, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), 0 0 36px rgba(225, 29, 72, 0.22);
+      position: relative;
+      z-index: 2;
+    }
+
+    #smShell {
+      display: none;
+      min-height: 100vh;
+      flex-direction: column;
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 20px;
+      background: linear-gradient(90deg, rgba(7, 12, 24, 0.92), rgba(22, 12, 34, 0.90), rgba(9, 18, 36, 0.92));
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand-row { display: flex; align-items: center; gap: 10px; }
+    .sm-emblem {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #e11d48 52%, #fbbf24);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(251, 191, 36, 0.3);
+    }
+
+    .container { width: 100%; max-width: 1240px; margin: 0 auto; padding: 20px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: linear-gradient(150deg, rgba(15, 23, 42, 0.88), rgba(24, 11, 29, 0.88));
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px 16px;
+      backdrop-filter: blur(14px);
+    }
+
+    .kpi-card small {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .kpi-card strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 22px;
+      font-family: monospace;
+      color: var(--gold);
+    }
+
+    .card {
+      background: linear-gradient(155deg, rgba(13, 21, 39, 0.88), rgba(19, 10, 26, 0.88));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.35);
+    }
+
+    .card h2 { margin: 0 0 6px; font-size: 16px; color: var(--gold-ink); }
+    .card p.sub { margin: 0 0 14px; font-size: 12px; color: var(--muted); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+      letter-spacing: 0.05em;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-soft);
+      background: var(--panel-alt);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid rgba(253, 224, 71, 0.42);
+      background: linear-gradient(135deg, #2563eb, #e11d48 55%, #d97706);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { filter: brightness(1.09); }
+    .btn-green { background: linear-gradient(180deg, #16c784, #0e9f68); border-color: rgba(110, 231, 183, 0.45); }
+    .btn-red { background: linear-gradient(180deg, #e11d48, #9f1239); border-color: rgba(253, 164, 175, 0.45); }
+    .btn-ghost { background: rgba(15, 23, 42, 0.85); border-color: var(--border); color: var(--text); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(22, 199, 132, 0.16);
+      color: var(--green);
+      border: 1px solid rgba(22, 199, 132, 0.36);
+    }
+    .badge-pending {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--gold);
+      border-color: rgba(251, 191, 36, 0.36);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border-soft); text-align: left; }
+    th {
+      color: var(--gold);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(8, 13, 25, 0.82);
+    }
+    tbody tr:hover { background: rgba(251, 191, 36, 0.08); }
+  </style>
+</head>
+<body>
+  <div id="customBgOverlay" aria-hidden="true"></div>
+
+  <div id="smAuthGate">
+    <div class="auth-box">
+      <div class="brand-row" style="margin-bottom:14px;">
+        <div class="sm-emblem">SM</div>
+        <div>
+          <div style="font-size:17px;font-weight:800;color:var(--gold);">Super Master Glamour</div>
+          <div style="font-size:12px;color:var(--muted);">Owner Console • New Broker Onboarding</div>
+        </div>
+      </div>
+
+      <form id="smLoginForm">
+        <div style="margin-bottom:10px;">
+          <label for="smEmailInp">Super Master Email</label>
+          <input type="email" id="smEmailInp" value="metrobusinesscatalystllc@gmail.com" required />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label for="smPassInp">Password</label>
+          <input type="password" id="smPassInp" value="771977" required />
+        </div>
+        <button type="submit" class="btn btn-green" style="width:100%;padding:10px;">Login to Super Master →</button>
+      </form>
+
+      <button type="button" class="btn" style="width:100%;padding:10px;margin-top:8px;" onclick="instantSuperMasterLogin()">
+        Instant Super Master Access →
+      </button>
+
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border-soft);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:11px;color:var(--gold-ink);">Background Photo:</span>
+        <input type="file" id="authBgUploadInp" accept="image/*" style="display:none;" onchange="handleBackgroundFileUpload(event)" />
+        <button type="button" class="btn btn-ghost" style="padding:6px 10px;font-size:11px;" onclick="document.querySelector('#authBgUploadInp').click()">
+          Upload Background
+        </button>
+      </div>
+      <div id="smAuthErr" style="margin-top:8px;font-size:12px;color:#fda4af;min-height:16px;"></div>
+    </div>
+  </div>
+
+  <div id="smShell">
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="sm-emblem">SM</div>
+        <div>
+          <div style="font-size:15px;font-weight:800;color:var(--gold);" id="smBrandTitle">MFX Options • Super Master</div>
+          <div style="font-size:11px;color:var(--accent);">metrobusinesscatalystllc@gmail.com • Broker Onboarding</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <input type="file" id="shellBgUploadInp" accept="image/*" style="display:none;" onchange="handleBackgroundFileUpload(event)" />
+        <button type="button" class="btn btn-ghost" onclick="document.querySelector('#shellBgUploadInp').click()">Upload Background</button>
+        <button type="button" class="btn btn-ghost" onclick="clearBackgroundUpload()">Clear BG</button>
+        <button type="button" class="btn btn-red" onclick="logoutSuperMaster()">Lock</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="kpi-grid">
+        <div class="kpi-card"><small>Onboarded Brokers</small><strong id="kpiBrokers">0</strong></div>
+        <div class="kpi-card"><small>Active Desks</small><strong id="kpiActiveBrokers" style="color:var(--green);">0</strong></div>
+        <div class="kpi-card"><small>USD / NGN Rate</small><strong id="kpiUsdNgn" style="color:var(--accent);">--</strong></div>
+        <div class="kpi-card"><small>USD / EUR Rate</small><strong id="kpiUsdEur">--</strong></div>
+      </div>
+
+      <section class="card">
+        <h2>Onboard New Broker</h2>
+        <p class="sub">Add a new broker partner directly—no manager tag required.</p>
+        <form id="onboardBrokerForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
+          <div>
+            <label>Broker / Brand Name</label>
+            <input type="text" id="newBrokerNameInp" placeholder="e.g. Apex Prime FX" required />
+          </div>
+          <div>
+            <label>Broker Contact / Email</label>
+            <input type="text" id="newBrokerContactInp" placeholder="founder@apexfx.com" required />
+          </div>
+          <div>
+            <label>WhatsApp Number</label>
+            <input type="tel" id="newBrokerWaInp" placeholder="e.g. 2348000000000" />
+          </div>
+          <div>
+            <label>Payout / Settlement Wallet</label>
+            <input type="text" id="newBrokerWalletInp" placeholder="USDT TRC20 / Wise / Bank" />
+          </div>
+          <div>
+            <label>Onboarding Status</label>
+            <select id="newBrokerStatusSel">
+              <option value="Active" selected>Active</option>
+              <option value="Pending Setup">Pending Setup</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button type="submit" class="btn btn-green" style="width:100%;">Onboard Broker +</button>
+          </div>
+        </form>
+        <div id="brokerOnboardStatus" style="margin-top:8px;font-size:12px;color:var(--green);font-weight:700;min-height:16px;"></div>
+      </section>
+
+      <section class="card">
+        <h2>Affiliate Links (NOWPayments & Changelly) & Live ExchangeRate</h2>
+        <p class="sub">Save your affiliate links once and use them when onboarding every new broker.</p>
 
         <div class="grid-2">
           <div>
-            <label>NOWPayments Affiliate Link (Broker Onboarding)</label>
+            <label>NOWPayments Affiliate Link</label>
             <div style="display:flex;gap:8px;">
               <input type="url" id="npAffLinkInp" placeholder="https://nowpayments.io/?ref=YOUR_CODE" />
               <button type="button" class="btn btn-ghost" onclick="copyAffLink('npAffLinkInp', 'npAffStatus')">Copy</button>
             </div>
             <div id="npAffStatus" style="font-size:11px;color:var(--green);margin-top:4px;min-height:14px;"></div>
 
-            <label style="margin-top:10px;">Changelly Affiliate Link (Broker Onboarding)</label>
+            <label style="margin-top:10px;">Changelly Affiliate Link</label>
             <div style="display:flex;gap:8px;">
               <input type="url" id="chgAffLinkInp" placeholder="https://changelly.com/?ref_id=YOUR_ID" />
               <button type="button" class="btn btn-ghost" onclick="copyAffLink('chgAffLinkInp', 'chgAffStatus')">Copy</button>
@@ -20,7 +361,7 @@
 
             <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-green" onclick="saveAffiliateLinks()">Save Affiliate Links</button>
-              <button type="button" class="btn" onclick="copyBrokerOnboardingBundle()">Copy Both Links for Broker</button>
+              <button type="button" class="btn" onclick="copyBrokerOnboardingBundle()">Copy Both Links</button>
             </div>
           </div>
 
@@ -28,7 +369,7 @@
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
               <label style="margin:0;">Live ExchangeRate Converter (USD Base)</label>
               <button type="button" class="btn btn-ghost" style="padding:5px 10px;font-size:11px;" onclick="fetchLiveExchangeRates(true)">
-                Refresh Live Rates
+                Refresh Rates
               </button>
             </div>
 
@@ -56,8 +397,54 @@
             </div>
           </div>
         </div>
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-soft);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <label style="margin:0;">Broker Onboarding Pitch Message</label>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input type="text" id="onboardBrokerNameInp" placeholder="Broker Name" style="width:170px;padding:6px 10px;font-size:12px;" oninput="renderBrokerOnboardingTemplate()" />
+              <input type="tel" id="onboardBrokerPhoneInp" placeholder="WhatsApp # (e.g. 234...)" style="width:175px;padding:6px 10px;font-size:12px;" />
+              <button type="button" class="btn btn-ghost" onclick="copyBrokerOnboardingTemplate()">Copy Pitch</button>
+              <button type="button" class="btn btn-green" onclick="openBrokerPitchInWhatsApp()">Open WhatsApp →</button>
+            </div>
+          </div>
+
+          <textarea id="brokerOnboardingPreview" rows="6" readonly></textarea>
+          <div id="onboardTemplateStatus" style="font-size:11.5px;color:var(--green);font-weight:700;margin-top:5px;min-height:16px;"></div>
+        </div>
       </section>
-      const FX_CACHE_KEY = "metro_exchangerate_cache_v1";
+
+      <section class="card">
+        <h2>Onboarded Brokers Directory</h2>
+        <p class="sub">All brokers you have onboarded from Super Master.</p>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Broker Name</th>
+                <th>Contact</th>
+                <th>WhatsApp</th>
+                <th>Wallet</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="brokersDirectoryBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    const $ = (id) => document.querySelector("#" + id);
+    const STORAGE_KEY = "metro_brand_final_db_v1";
+    const SM_SESSION_KEY = "metro_super_master_session_v1";
+    const FX_CACHE_KEY = "metro_exchangerate_cache_v1";
+    const SM_BG_KEY = "metro_owner_bg_image_v1";
+
+    const MASTER_EMAIL = "metrobusinesscatalystllc@gmail.com";
+    const MASTER_PASS = "771977";
+
     let liveFxRates = {
       USD: 1.0,
       EUR: 0.9217,
@@ -67,6 +454,163 @@
       CAD: 1.392,
       AUD: 1.53
     };
+
+    function applySavedBackground() {
+      let bgData = "";
+      try {
+        bgData = localStorage.getItem(SM_BG_KEY) || "";
+      } catch (_e) {}
+      const overlay = $("customBgOverlay");
+      if (!overlay) return;
+      if (bgData) {
+        overlay.style.backgroundImage = `url("${bgData}")`;
+        overlay.classList.add("active");
+      } else {
+        overlay.style.backgroundImage = "";
+        overlay.classList.remove("active");
+      }
+    }
+
+    function handleBackgroundFileUpload(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        try {
+          localStorage.setItem(SM_BG_KEY, dataUrl);
+          const db = loadDB();
+          db.owner = db.owner || {};
+          db.owner.backgroundUrl = dataUrl;
+          saveDB(db);
+        } catch (_e) {}
+        applySavedBackground();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearBackgroundUpload() {
+      try {
+        localStorage.removeItem(SM_BG_KEY);
+        const db = loadDB();
+        if (db.owner) db.owner.backgroundUrl = "";
+        saveDB(db);
+      } catch (_e) {}
+      applySavedBackground();
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_e) {}
+      const initial = {
+        brand: {
+          name: "MFX Options",
+          nowPaymentsUrl: "https://nowpayments.io",
+          changellyUrl: "https://changelly.com/buy/usdt"
+        },
+        owner: { backgroundUrl: "" },
+        affiliate: {
+          nowPaymentsLink: "https://nowpayments.io",
+          changellyLink: "https://changelly.com/buy/usdt"
+        },
+        brokers: []
+      };
+      saveDB(initial);
+      return initial;
+    }
+
+    function saveDB(db) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (_e) {}
+    }
+
+    function openSuperMasterShell(email = MASTER_EMAIL) {
+      try { localStorage.setItem(SM_SESSION_KEY, JSON.stringify({ email, ts: Date.now() })); } catch (_e) {}
+      if ($("smAuthErr")) $("smAuthErr").textContent = "";
+      if ($("smAuthGate")) $("smAuthGate").style.display = "none";
+      if ($("smShell")) $("smShell").style.display = "flex";
+      applySavedBackground();
+      renderSuperMaster();
+    }
+
+    function instantSuperMasterLogin() {
+      openSuperMasterShell(MASTER_EMAIL);
+    }
+
+    function logoutSuperMaster() {
+      try { localStorage.removeItem(SM_SESSION_KEY); } catch (_e) {}
+      if ($("smShell")) $("smShell").style.display = "none";
+      if ($("smAuthGate")) $("smAuthGate").style.display = "flex";
+    }
+
+    $("smLoginForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = ($("smEmailInp")?.value || "").trim().toLowerCase();
+      const pass = ($("smPassInp")?.value || "").trim();
+      if (email !== MASTER_EMAIL.toLowerCase() || pass !== MASTER_PASS) {
+        if ($("smAuthErr")) $("smAuthErr").textContent = `Use ${MASTER_EMAIL} and ${MASTER_PASS}, or click Instant Super Master Access.`;
+        return;
+      }
+      openSuperMasterShell(MASTER_EMAIL);
+    });
+
+    $("onboardBrokerForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = ($("newBrokerNameInp")?.value || "").trim();
+      const contact = ($("newBrokerContactInp")?.value || "").trim();
+      const whatsapp = ($("newBrokerWaInp")?.value || "").trim();
+      const wallet = ($("newBrokerWalletInp")?.value || "").trim();
+      const status = $("newBrokerStatusSel")?.value || "Active";
+      if (!name || !contact) return;
+
+      const db = loadDB();
+      db.brokers = db.brokers || [];
+      db.brokers.unshift({
+        id: "brk_" + Date.now(),
+        name,
+        contact,
+        whatsapp,
+        wallet,
+        status,
+        createdAt: new Date().toLocaleDateString()
+      });
+      saveDB(db);
+
+      if ($("newBrokerNameInp")) $("newBrokerNameInp").value = "";
+      if ($("newBrokerContactInp")) $("newBrokerContactInp").value = "";
+      if ($("newBrokerWaInp")) $("newBrokerWaInp").value = "";
+      if ($("newBrokerWalletInp")) $("newBrokerWalletInp").value = "";
+      if ($("onboardBrokerNameInp")) $("onboardBrokerNameInp").value = name;
+      if ($("onboardBrokerPhoneInp") && whatsapp) $("onboardBrokerPhoneInp").value = whatsapp;
+      if ($("brokerOnboardStatus")) $("brokerOnboardStatus").textContent = `Onboarded broker: ${name}`;
+      renderSuperMaster();
+    });
+
+    function toggleBrokerStatus(brokerId) {
+      const db = loadDB();
+      const brk = (db.brokers || []).find((b) => b.id === brokerId);
+      if (!brk) return;
+      brk.status = brk.status === "Active" ? "Pending Setup" : "Active";
+      saveDB(db);
+      renderSuperMaster();
+    }
+
+    function removeBroker(brokerId) {
+      const db = loadDB();
+      db.brokers = (db.brokers || []).filter((b) => b.id !== brokerId);
+      saveDB(db);
+      renderSuperMaster();
+    }
+
+    function pitchSpecificBroker(brokerId) {
+      const db = loadDB();
+      const brk = (db.brokers || []).find((b) => b.id === brokerId);
+      if (!brk) return;
+      if ($("onboardBrokerNameInp")) $("onboardBrokerNameInp").value = brk.name;
+      if ($("onboardBrokerPhoneInp")) $("onboardBrokerPhoneInp").value = brk.whatsapp || "";
+      openBrokerPitchInWhatsApp();
+    }
 
     function loadAffiliateInputs() {
       const db = loadDB();
@@ -99,20 +643,58 @@
       const val = ($(inputId)?.value || "").trim();
       if (!val) return;
       navigator.clipboard?.writeText(val);
-      if ($(statusId)) $(statusId).textContent = "Copied to clipboard!";
+      if ($(statusId)) $(statusId).textContent = "Copied!";
     }
 
     function copyBrokerOnboardingBundle() {
       saveAffiliateLinks();
       const npLink = ($("npAffLinkInp")?.value || "").trim() || "https://nowpayments.io";
       const chgLink = ($("chgAffLinkInp")?.value || "").trim() || "https://changelly.com/buy/usdt";
-      const bundle = [
-        "Broker Payment & Swap Setup Links:",
-        `• NOWPayments (Crypto Checkout / Payouts): ${npLink}`,
-        `• Changelly (Instant Crypto Swap / On-Ramp): ${chgLink}`
-      ].join("\n");
+      const bundle = `NOWPayments: ${npLink}\nChangelly: ${chgLink}`;
       navigator.clipboard?.writeText(bundle);
-      if ($("chgAffStatus")) $("chgAffStatus").textContent = "Copied both broker onboarding links!";
+      if ($("chgAffStatus")) $("chgAffStatus").textContent = "Copied both links!";
+    }
+
+    function buildBrokerOnboardingMessage() {
+      const db = loadDB();
+      const brandName = (db.brand?.name || "MFX Options").trim();
+      const brokerName = ($("onboardBrokerNameInp")?.value || "").trim() || "Partner";
+      const npLink = ($("npAffLinkInp")?.value || db.affiliate?.nowPaymentsLink || "https://nowpayments.io").trim();
+      const chgLink = ($("chgAffLinkInp")?.value || db.affiliate?.changellyLink || "https://changelly.com/buy/usdt").trim();
+
+      return [
+        `Hello ${brokerName},`,
+        ``,
+        `Welcome to ${brandName} broker onboarding. Set up your payment and swap rails using our official links:`,
+        `1. NOWPayments: ${npLink}`,
+        `2. Changelly: ${chgLink}`,
+        ``,
+        `Reply once registered so we can complete your desk setup.`
+      ].join("\n");
+    }
+
+    function renderBrokerOnboardingTemplate() {
+      const box = $("brokerOnboardingPreview");
+      if (box) box.value = buildBrokerOnboardingMessage();
+    }
+
+    function copyBrokerOnboardingTemplate() {
+      saveAffiliateLinks();
+      const msg = buildBrokerOnboardingMessage();
+      if ($("brokerOnboardingPreview")) $("brokerOnboardingPreview").value = msg;
+      navigator.clipboard?.writeText(msg);
+      if ($("onboardTemplateStatus")) $("onboardTemplateStatus").textContent = "Copied onboarding message!";
+    }
+
+    function openBrokerPitchInWhatsApp() {
+      saveAffiliateLinks();
+      const msg = buildBrokerOnboardingMessage();
+      if ($("brokerOnboardingPreview")) $("brokerOnboardingPreview").value = msg;
+      const rawPhone = ($("onboardBrokerPhoneInp")?.value || "").replace(/\D/g, "");
+      const encodedText = encodeURIComponent(msg);
+      const waUrl = rawPhone ? `https://wa.me/${rawPhone}?text=${encodedText}` : `https://wa.me/?text=${encodedText}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+      if ($("onboardTemplateStatus")) $("onboardTemplateStatus").textContent = "Opened WhatsApp with pitch ready.";
     }
 
     function renderSmFxConverter() {
@@ -120,6 +702,10 @@
       const ccy = $("smFxCcySel")?.value || "NGN";
       const rate = Number(liveFxRates[ccy] || 1);
       const converted = usdAmt * rate;
+
+      if ($("kpiUsdNgn")) $("kpiUsdNgn").textContent = `₦${Number(liveFxRates.NGN || 1645).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+      if ($("kpiUsdEur")) $("kpiUsdEur").textContent = `€${Number(liveFxRates.EUR || 0.9217).toFixed(4)}`;
+
       if ($("smFxRateLine")) $("smFxRateLine").textContent = `1 USD = ${rate.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${ccy}`;
       if ($("smFxConvertedLine")) {
         $("smFxConvertedLine").textContent = `${usdAmt.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD = ${converted.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${ccy}`;
@@ -146,666 +732,49 @@
       renderSmFxConverter();
     }
 
-    const _prevRenderSuperMaster = typeof renderSuperMaster === "function" ? renderSuperMaster : null;
-    renderSuperMaster = function () {
-      if (_prevRenderSuperMaster) _prevRenderSuperMaster();
-      loadAffiliateInputs();
-      renderSmFxConverter();
-    };
-
-    fetchLiveExchangeRates(false);
- <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-soft);">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-            <label style="margin:0;">One-Click Broker Onboarding Message (WhatsApp / LinkedIn / Email)</label>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <input type="text" id="onboardBrokerNameInp" placeholder="Broker / Desk Name (optional)" style="width:200px;padding:6px 10px;font-size:12px;" oninput="renderBrokerOnboardingTemplate()" />
-              <input type="text" id="onboardMgrTagInp" value="mgr_a" placeholder="Manager Tag" style="width:105px;padding:6px 10px;font-size:12px;" oninput="renderBrokerOnboardingTemplate()" />
-              <button type="button" class="btn btn-green" onclick="copyBrokerOnboardingTemplate()">Copy Full Pitch</button>
-            </div>
-          </div>
-
-          <textarea id="brokerOnboardingPreview" rows="8" readonly style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--border-soft);background:var(--panel-alt);color:var(--text);font-size:12.5px;line-height:1.5;resize:vertical;"></textarea>
-          <div id="onboardTemplateStatus" style="font-size:11.5px;color:var(--green);font-weight:700;margin-top:5px;min-height:16px;"></div>
-        </div>
-          function buildBrokerOnboardingMessage() {
+    function renderSuperMaster() {
       const db = loadDB();
-      const brandName = (db.brand?.name || "MFX Options").trim();
-      const brokerName = ($("onboardBrokerNameInp")?.value || "").trim() || "Partner";
-      const mgrTag = ($("onboardMgrTagInp")?.value || "mgr_a").trim() || "mgr_a";
-      const npLink = ($("npAffLinkInp")?.value || db.affiliate?.nowPaymentsLink || "https://nowpayments.io").trim();
-      const chgLink = ($("chgAffLinkInp")?.value || db.affiliate?.changellyLink || "https://changelly.com/buy/usdt").trim();
+      const brokers = db.brokers || [];
+      const activeCount = brokers.filter((b) => b.status === "Active").length;
 
-      return [
-        `Hello ${brokerName},`,
-        ``,
-        `Welcome to the ${brandName} White-Label Broker Desk. Your dedicated manager routing tag is: ${mgrTag}`,
-        ``,
-        `To activate instant crypto deposits, swaps, and automated payouts for your desk, register your merchant and swap rails using our official partner links below:`,
-        `1. Crypto Payment Gateway & Merchant Checkout (NOWPayments): ${npLink}`,
-        `2. Instant Fiat-to-Crypto On-Ramp & Swaps (Changelly): ${chgLink}`,
-        ``,
-        `Once registered, reply with your desk name and payout wallet so we can link your ${mgrTag} portal and activate live client routing.`
-      ].join("\n");
-    }
+      if ($("kpiBrokers")) $("kpiBrokers").textContent = String(brokers.length);
+      if ($("kpiActiveBrokers")) $("kpiActiveBrokers").textContent = String(activeCount);
 
-    function renderBrokerOnboardingTemplate() {
-      const box = $("brokerOnboardingPreview");
-      if (box) box.value = buildBrokerOnboardingMessage();
-    }
-
-    function copyBrokerOnboardingTemplate() {
-      saveAffiliateLinks();
-      const msg = buildBrokerOnboardingMessage();
-      if ($("brokerOnboardingPreview")) $("brokerOnboardingPreview").value = msg;
-      navigator.clipboard?.writeText(msg);
-      if ($("onboardTemplateStatus")) {
-        $("onboardTemplateStatus").textContent = "Full broker onboarding message copied to clipboard!";
-      }
-    }
-
-    const _prevRenderWithTemplate = typeof renderSuperMaster === "function" ? renderSuperMaster : null;
-    renderSuperMaster = function () {
-      if (_prevRenderWithTemplate) _prevRenderWithTemplate();
-      renderBrokerOnboardingTemplate();
-    };
-
-    renderBrokerOnboardingTemplate();
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <input type="text" id="onboardBrokerNameInp" placeholder="Broker / Desk Name (optional)" style="width:180px;padding:6px 10px;font-size:12px;" oninput="renderBrokerOnboardingTemplate()" />
-              <input type="tel" id="onboardBrokerPhoneInp" placeholder="WhatsApp # (e.g. 15551234567)" style="width:185px;padding:6px 10px;font-size:12px;" />
-              <input type="text" id="onboardMgrTagInp" value="mgr_a" placeholder="Manager Tag" style="width:95px;padding:6px 10px;font-size:12px;" oninput="renderBrokerOnboardingTemplate()" />
-              <button type="button" class="btn btn-ghost" onclick="copyBrokerOnboardingTemplate()">Copy Full Pitch</button>
-              <button type="button" class="btn btn-green" onclick="openBrokerPitchInWhatsApp()">Open in WhatsApp ↗</button>
-            </div>
-            function openBrokerPitchInWhatsApp() {
-      saveAffiliateLinks();
-      const msg = buildBrokerOnboardingMessage();
-      if ($("brokerOnboardingPreview")) $("brokerOnboardingPreview").value = msg;
-
-      const rawPhone = ($("onboardBrokerPhoneInp")?.value || "").replace(/\D/g, "");
-      const encodedText = encodeURIComponent(msg);
-      const waUrl = rawPhone
-        ? `https://wa.me/${rawPhone}?text=${encodedText}`
-        : `https://wa.me/?text=${encodedText}`;
-
-      window.open(waUrl, "_blank", "noopener,noreferrer");
-      if ($("onboardTemplateStatus")) {
-        $("onboardTemplateStatus").textContent = rawPhone
-          ? `Opened WhatsApp chat for +${rawPhone} with onboarding pitch pre-filled.`
-          : "Opened WhatsApp contact picker with onboarding pitch pre-filled.";
-      }
-    }
-          <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MFX Options — Admin Manager & Sub Admin Desk</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230284c7'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold' font-size='16'>AM</text></svg>" />
-  <style>
-    :root {
-      --bg: #050912;
-      --panel: rgba(13, 21, 39, 0.92);
-      --panel-alt: rgba(8, 13, 25, 0.96);
-      --border: rgba(56, 189, 248, 0.34);
-      --border-soft: rgba(148, 163, 184, 0.18);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --gold: #fbbf24;
-      --gold-ink: #fde68a;
-      --accent: #38bdf8;
-      --green: #16c784;
-      --red: #e11d48;
-    }
-
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(2, 132, 199, 0.22), transparent 45%),
-        radial-gradient(circle at 85% 20%, rgba(251, 191, 36, 0.16), transparent 45%),
-        linear-gradient(160deg, #050912 0%, #091529 55%, #0c1222 100%);
-      color: var(--text);
-    }
-
-    #mgrAuthGate {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      background: rgba(5, 9, 18, 0.88);
-      backdrop-filter: blur(14px);
-    }
-
-    .auth-box {
-      width: 100%;
-      max-width: 430px;
-      background: linear-gradient(165deg, rgba(15, 23, 42, 0.96), rgba(9, 14, 26, 0.99));
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-    }
-
-    #mgrShell { display: none; min-height: 100vh; flex-direction: column; }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 12px 20px;
-      background: rgba(8, 13, 25, 0.92);
-      border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(14px);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-    }
-
-    .brand-row { display: flex; align-items: center; gap: 10px; }
-    .mgr-emblem {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #0284c7, #38bdf8 60%, #fbbf24);
-      color: #050912;
-      font-weight: 900;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 20px; }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .kpi-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-    }
-
-    .kpi-card small {
-      display: block;
-      font-size: 10.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--muted);
-      letter-spacing: 0.05em;
-    }
-
-    .kpi-card strong {
-      display: block;
-      margin-top: 6px;
-      font-size: 22px;
-      font-family: monospace;
-      color: var(--accent);
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-
-    .card h2 { margin: 0 0 6px; font-size: 16px; color: var(--gold-ink); }
-    .card p.sub { margin: 0 0 14px; font-size: 12px; color: var(--muted); }
-
-    label {
-      display: block;
-      font-size: 10.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 5px;
-      letter-spacing: 0.05em;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 9px;
-      border: 1px solid var(--border-soft);
-      background: var(--panel-alt);
-      color: var(--text);
-      font-size: 13px;
-    }
-
-    input:focus, select:focus { outline: none; border-color: var(--accent); }
-
-    .btn {
-      padding: 8px 13px;
-      border-radius: 9px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn:hover { filter: brightness(1.08); }
-    .btn-green { background: linear-gradient(180deg, #16c784, #0e9f68); border-color: rgba(110, 231, 183, 0.4); }
-    .btn-red { background: linear-gradient(180deg, #e11d48, #9f1239); border-color: rgba(253, 164, 175, 0.4); }
-    .btn-ghost { background: rgba(15, 23, 42, 0.85); border-color: var(--border); color: var(--text); }
-
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 700;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.32);
-    }
-    .badge-ok { background: rgba(22, 199, 132, 0.16); color: var(--green); border-color: rgba(22, 199, 132, 0.35); }
-    .badge-warn { background: rgba(251, 191, 36, 0.16); color: var(--gold); border-color: rgba(251, 191, 36, 0.35); }
-    .badge-bad { background: rgba(225, 29, 72, 0.18); color: #fda4af; border-color: rgba(225, 29, 72, 0.35); }
-
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border-soft); text-align: left; }
-    th {
-      color: var(--accent);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      background: rgba(8, 13, 25, 0.75);
-    }
-    tbody tr:hover { background: rgba(56, 189, 248, 0.06); }
-
-    .chat-box {
-      height: 240px;
-      overflow-y: auto;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border-soft);
-      background: var(--panel-alt);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .chat-item {
-      padding: 9px 11px;
-      border-radius: 9px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid var(--border-soft);
-      font-size: 12.5px;
-    }
-  </style>
-</head>
-<body>
-  <div id="mgrAuthGate">
-    <div class="auth-box">
-      <div class="brand-row" style="margin-bottom:14px;">
-        <div class="mgr-emblem">AM</div>
-        <div>
-          <div style="font-size:17px;font-weight:800;color:var(--accent);">Admin Manager & Sub Admin Desk</div>
-          <div style="font-size:12px;color:var(--muted);">Client Tuning, Withdrawals & Support Room</div>
-        </div>
-      </div>
-
-      <form id="mgrLoginForm">
-        <div style="margin-bottom:10px;">
-          <label for="mgrOperatorNameInp">Operator Name</label>
-          <input type="text" id="mgrOperatorNameInp" value="Admin Manager A" required />
-        </div>
-        <div style="margin-bottom:10px;">
-          <label for="mgrRoleSelect">Operator Role</label>
-          <select id="mgrRoleSelect">
-            <option value="admin_manager" selected>Admin Manager</option>
-            <option value="sub_admin">Sub Admin</option>
-          </select>
-        </div>
-        <div style="margin-bottom:12px;">
-          <label for="mgrDeskTagInp">Assigned Desk Tag</label>
-          <input type="text" id="mgrDeskTagInp" value="mgr_a" placeholder="e.g. mgr_a or ALL" required />
-        </div>
-        <button type="submit" class="btn btn-green" style="width:100%;padding:10px;">Open Manager Desk →</button>
-      </form>
-
-      <button type="button" class="btn" style="width:100%;padding:10px;margin-top:8px;" onclick="instantManagerLogin()">
-        Instant Desk Login (mgr_a) →
-      </button>
-    </div>
-  </div>
-
-  <div id="mgrShell">
-    <header class="topbar">
-      <div class="brand-row">
-        <div class="mgr-emblem">AM</div>
-        <div>
-          <div style="font-size:15px;font-weight:800;color:var(--gold);" id="mgrTopTitle">MFX Options • Manager Desk</div>
-          <div style="font-size:11px;color:var(--accent);" id="mgrTopMeta">Operator: Admin Manager A • Tag: mgr_a</div>
-        </div>
-      </div>
-
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <select id="mgrActiveFilterSel" style="width:130px;padding:6px 10px;" onchange="renderManagerDesk()">
-          <option value="mgr_a" selected>Desk: mgr_a</option>
-          <option value="mgr_b">Desk: mgr_b</option>
-          <option value="ALL">All Desks (ALL)</option>
-        </select>
-        <button type="button" class="btn btn-red" onclick="logoutManagerDesk()">Lock</button>
-      </div>
-    </header>
-
-    <main class="container">
-      <div class="kpi-grid">
-        <div class="kpi-card"><small>Assigned Clients</small><strong id="mkpiClients">0</strong></div>
-        <div class="kpi-card"><small>Desk Client Balance</small><strong id="mkpiBalance" style="color:var(--green);">$0.00</strong></div>
-        <div class="kpi-card"><small>Open Positions</small><strong id="mkpiPositions">0</strong></div>
-        <div class="kpi-card"><small>Pending Withdrawals</small><strong id="mkpiPendingWd" style="color:var(--gold);">0</strong></div>
-      </div>
-
-      <section class="card">
-        <h2>Assigned Clients & P/L Calibration</h2>
-        <p class="sub">Tune client <code>balance</code>, <code>bias</code>, <code>multiplier</code>, and <code>offset</code> — changes immediately reflect in <code>client.html</code>.</p>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Client</th>
-                <th>Desk Tag</th>
-                <th>Base Balance ($)</th>
-                <th>Bias</th>
-                <th>Multiplier</th>
-                <th>Offset ($)</th>
-                <th>Update</th>
-              </tr>
-            </thead>
-            <tbody id="mgrClientsBody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>Client Withdrawal Requests</h2>
-        <p class="sub">Approve or reject payout requests for clients on your desk.</p>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Request ID</th>
-                <th>Client</th>
-                <th>Desk</th>
-                <th>Amount</th>
-                <th>Method & Destination</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="mgrWithdrawalsBody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>Client Support Hangout</h2>
-        <p class="sub">Respond directly to clients assigned to your desk tag.</p>
-        <div style="margin-bottom:10px;max-width:300px;">
-          <label>Select Client Thread</label>
-          <select id="mgrChatClientSel" onchange="renderManagerChat()"></select>
-        </div>
-        <div class="chat-box" id="mgrChatBox"></div>
-        <form id="mgrChatForm" style="display:flex;gap:8px;">
-          <input type="text" id="mgrChatInput" placeholder="Reply to client..." style="flex:1;" />
-          <button type="submit" class="btn btn-green">Send Reply</button>
-        </form>
-      </section>
-    </main>
-  </div>
-  <script>
-    const $ = (id) => document.querySelector("#" + id);
-    const STORAGE_KEY = "metro_brand_final_db_v1";
-    const MGR_SESSION_KEY = "metro_manager_desk_session_v1";
-
-    let mgrSession = {
-      name: "Admin Manager A",
-      role: "admin_manager",
-      tag: "mgr_a"
-    };
-
-    function loadDB() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (_e) {}
-      return {
-        brand: { name: "MFX Options" },
-        users: [],
-        clients: [
-          {
-            id: "cli_cat01",
-            name: "Catalyst Esquire",
-            email: "catalystesquire@gmail.com",
-            password: "Client2026!",
-            manager_id: "mgr_a",
-            balance: 3000,
-            bias: 2,
-            multiplier: 1.25,
-            offset: 45
-          }
-        ],
-        positions: [],
-        withdrawals: [],
-        messages: []
-      };
-    }
-
-    function saveDB(db) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (_e) {}
-    }
-
-    function openManagerShell(sess) {
-      mgrSession = {
-        name: sess?.name || "Admin Manager A",
-        role: sess?.role || "admin_manager",
-        tag: (sess?.tag || "mgr_a").trim() || "mgr_a"
-      };
-      try { localStorage.setItem(MGR_SESSION_KEY, JSON.stringify(mgrSession)); } catch (_e) {}
-      if ($("mgrActiveFilterSel")) $("mgrActiveFilterSel").value = mgrSession.tag;
-      if ($("mgrAuthGate")) $("mgrAuthGate").style.display = "none";
-      if ($("mgrShell")) $("mgrShell").style.display = "flex";
-      renderManagerDesk();
-    }
-
-    function instantManagerLogin() {
-      openManagerShell({
-        name: $("mgrOperatorNameInp")?.value || "Admin Manager A",
-        role: $("mgrRoleSelect")?.value || "admin_manager",
-        tag: $("mgrDeskTagInp")?.value || "mgr_a"
-      });
-    }
-
-    function logoutManagerDesk() {
-      try { localStorage.removeItem(MGR_SESSION_KEY); } catch (_e) {}
-      if ($("mgrShell")) $("mgrShell").style.display = "none";
-      if ($("mgrAuthGate")) $("mgrAuthGate").style.display = "flex";
-    }
-
-    $("mgrLoginForm")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      instantManagerLogin();
-    });
-
-    function getScopedClients(db) {
-      const filterTag = ($("mgrActiveFilterSel")?.value || mgrSession.tag || "mgr_a").trim();
-      const all = db.clients || [];
-      if (filterTag.toUpperCase() === "ALL") return all;
-      return all.filter((c) => (c.manager_id || "mgr_a").toLowerCase() === filterTag.toLowerCase());
-    }
-
-    function saveClientTuning(clientId) {
-      const db = loadDB();
-      const cli = (db.clients || []).find((c) => c.id === clientId);
-      if (!cli) return;
-
-      cli.manager_id = (document.querySelector(`#c_mgr_${clientId}`)?.value || cli.manager_id || "mgr_a").trim();
-      cli.balance = Math.max(0, parseFloat(document.querySelector(`#c_bal_${clientId}`)?.value) || 0);
-      cli.bias = parseFloat(document.querySelector(`#c_bias_${clientId}`)?.value) || 0;
-      cli.multiplier = parseFloat(document.querySelector(`#c_mult_${clientId}`)?.value) || 1;
-      cli.offset = parseFloat(document.querySelector(`#c_off_${clientId}`)?.value) || 0;
-
-      saveDB(db);
-      renderManagerDesk();
-    }
-
-    function updateManagerWithdrawal(wdId, status) {
-      const db = loadDB();
-      const wd = (db.withdrawals || []).find((w) => w.id === wdId);
-      if (!wd) return;
-      const prevStatus = wd.status;
-      wd.status = status;
-      if (status === "APPROVED" && prevStatus !== "APPROVED") {
-        const cli = (db.clients || []).find((c) => c.id === wd.clientId);
-        if (cli) cli.balance = Math.max(0, +(Number(cli.balance || 0) - Number(wd.amount || 0)).toFixed(2));
-      }
-      saveDB(db);
-      renderManagerDesk();
-    }
-
-    function renderManagerChat() {
-      const db = loadDB();
-      const sel = $("mgrChatClientSel");
-      const box = $("mgrChatBox");
-      if (!sel || !box) return;
-
-      const scopedClients = getScopedClients(db);
-      const prevVal = sel.value;
-      sel.innerHTML = scopedClients.length
-        ? scopedClients.map((c) => `<option value="${c.id}">${c.name} (${c.manager_id || "mgr_a"})</option>`).join("")
-        : `<option value="">No clients on this desk</option>`;
-      if (prevVal && scopedClients.some((c) => c.id === prevVal)) sel.value = prevVal;
-
-      const activeClientId = sel.value;
-      if (!activeClientId) {
-        box.innerHTML = `<div style="color:var(--muted);font-size:12px;">No client selected.</div>`;
-        return;
-      }
-
-      const msgs = (db.messages || []).filter((m) => m.clientId === activeClientId && m.senderRole !== "owner");
-      box.innerHTML = msgs.length
-        ? msgs.map((m) => `
-            <div class="chat-item">
-              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px;">
-                <span><strong style="color:var(--gold);">${m.senderName || "User"}</strong> <span class="badge">${m.senderRole || "member"}</span></span>
-                <span>${m.time || ""}</span>
-              </div>
-              <div>${m.text || (m.attachment ? `[Attachment: ${m.attachment.name || m.attachment.kind}]` : "")}</div>
-            </div>
-          `).join("")
-        : `<div style="color:var(--muted);font-size:12px;">No messages yet for this client.</div>`;
-      box.scrollTop = box.scrollHeight;
-    }
-
-    $("mgrChatForm")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const clientId = $("mgrChatClientSel")?.value;
-      const text = ($("mgrChatInput")?.value || "").trim();
-      if (!clientId || !text) return;
-
-      const db = loadDB();
-      const cli = (db.clients || []).find((c) => c.id === clientId);
-      db.messages = db.messages || [];
-      db.messages.push({
-        id: "m_" + Date.now(),
-        clientId,
-        manager_id: cli?.manager_id || mgrSession.tag,
-        senderName: mgrSession.name,
-        senderRole: mgrSession.role,
-        text,
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      });
-      saveDB(db);
-      if ($("mgrChatInput")) $("mgrChatInput").value = "";
-      renderManagerChat();
-    });
-
-    function renderManagerDesk() {
-      const db = loadDB();
-      const brandName = db.brand?.name || "MFX Options";
-      const filterTag = ($("mgrActiveFilterSel")?.value || mgrSession.tag || "mgr_a").trim();
-
-      if ($("mgrTopTitle")) $("mgrTopTitle").textContent = `${brandName} • Manager Desk`;
-      if ($("mgrTopMeta")) $("mgrTopMeta").textContent = `Operator: ${mgrSession.name} (${mgrSession.role}) • Active View: ${filterTag}`;
-
-      const clients = getScopedClients(db);
-      const clientIds = new Set(clients.map((c) => c.id));
-      const positions = (db.positions || []).filter((p) => clientIds.has(p.clientId));
-      const withdrawals = (db.withdrawals || []).filter((w) => clientIds.has(w.clientId));
-      const pendingWds = withdrawals.filter((w) => w.status === "PENDING");
-      const totalBal = clients.reduce((s, c) => s + Number(c.balance || 0), 0);
-
-      if ($("mkpiClients")) $("mkpiClients").textContent = String(clients.length);
-      if ($("mkpiBalance")) $("mkpiBalance").textContent = `$${totalBal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      if ($("mkpiPositions")) $("mkpiPositions").textContent = String(positions.length);
-      if ($("mkpiPendingWd")) $("mkpiPendingWd").textContent = String(pendingWds.length);
-
-      const cBody = $("mgrClientsBody");
-      if (cBody) {
-        cBody.innerHTML = clients.length
-          ? clients.map((c) => `
-              <tr>
-                <td><strong>${c.name}</strong><div style="font-size:11px;color:var(--muted);">${c.email}</div></td>
-                <td><input id="c_mgr_${c.id}" type="text" value="${c.manager_id || "mgr_a"}" style="width:85px;padding:6px 8px;" /></td>
-                <td><input id="c_bal_${c.id}" type="number" step="10" value="${Number(c.balance || 0)}" style="width:110px;padding:6px 8px;font-family:monospace;" /></td>
-                <td><input id="c_bias_${c.id}" type="number" step="0.5" value="${c.bias ?? 0}" style="width:72px;padding:6px 8px;font-family:monospace;" /></td>
-                <td><input id="c_mult_${c.id}" type="number" step="0.05" value="${c.multiplier ?? 1}" style="width:78px;padding:6px 8px;font-family:monospace;" /></td>
-                <td><input id="c_off_${c.id}" type="number" step="5" value="${c.offset ?? 0}" style="width:78px;padding:6px 8px;font-family:monospace;" /></td>
-                <td><button type="button" class="btn btn-green" onclick="saveClientTuning('${c.id}')">Apply</button></td>
-              </tr>
-            `).join("")
-          : `<tr><td colspan="7" style="color:var(--muted);">No clients assigned to ${filterTag}.</td></tr>`;
-      }
-
-      const wBody = $("mgrWithdrawalsBody");
-      if (wBody) {
-        wBody.innerHTML = withdrawals.length
-          ? withdrawals.map((w) => {
-              const cli = clients.find((c) => c.id === w.clientId);
-              const badgeCls = w.status === "APPROVED" ? "badge-ok" : (w.status === "REJECTED" ? "badge-bad" : "badge-warn");
+      const body = $("brokersDirectoryBody");
+      if (body) {
+        body.innerHTML = brokers.length
+          ? brokers.map((b) => {
+              const badgeCls = b.status === "Active" ? "badge" : "badge badge-pending";
               return `
                 <tr>
-                  <td><strong style="color:var(--gold);">${w.id}</strong></td>
-                  <td>${cli ? cli.name : w.clientId}</td>
-                  <td><span class="badge">${w.manager_id || "mgr_a"}</span></td>
-                  <td style="font-family:monospace;font-weight:800;">$${Number(w.amount || 0).toFixed(2)}</td>
-                  <td><strong>${w.method}</strong><div style="font-size:11px;color:var(--muted);"><code>${w.destination}</code></div></td>
-                  <td><span class="badge ${badgeCls}">${w.status}</span></td>
-                  <td style="display:flex;gap:6px;">
-                    <button type="button" class="btn btn-green" onclick="updateManagerWithdrawal('${w.id}', 'APPROVED')">Approve</button>
-                    <button type="button" class="btn btn-red" onclick="updateManagerWithdrawal('${w.id}', 'REJECTED')">Reject</button>
+                  <td><strong>${b.name}</strong><div style="font-size:11px;color:var(--muted);">${b.createdAt || ""}</div></td>
+                  <td>${b.contact}</td>
+                  <td style="font-family:monospace;">${b.whatsapp || "-"}</td>
+                  <td><code>${b.wallet || "-"}</code></td>
+                  <td><span class="${badgeCls}">${b.status}</span></td>
+                  <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-green" onclick="pitchSpecificBroker('${b.id}')">WhatsApp</button>
+                    <button type="button" class="btn btn-ghost" onclick="toggleBrokerStatus('${b.id}')">Toggle</button>
+                    <button type="button" class="btn btn-red" onclick="removeBroker('${b.id}')">Remove</button>
                   </td>
                 </tr>
               `;
             }).join("")
-          : `<tr><td colspan="7" style="color:var(--muted);">No withdrawal requests on ${filterTag}.</td></tr>`;
+          : `<tr><td colspan="6" style="color:var(--muted);">No brokers onboarded yet. Add your first broker above.</td></tr>`;
       }
 
-      renderManagerChat();
+      loadAffiliateInputs();
+      renderSmFxConverter();
+      renderBrokerOnboardingTemplate();
     }
 
-    (function initManagerDesk() {
+    (function initSuperMaster() {
+      loadDB();
+      applySavedBackground();
+      fetchLiveExchangeRates(false);
       try {
-        const saved = JSON.parse(localStorage.getItem(MGR_SESSION_KEY) || "null");
-        if (saved && saved.tag) openManagerShell(saved);
+        const sess = JSON.parse(localStorage.getItem(SM_SESSION_KEY) || "null");
+        if (sess && sess.email) openSuperMasterShell(sess.email);
       } catch (_e) {}
     })();
   </script>
