@@ -127,7 +127,7 @@
       display: block;
     }
 
-    .container { width: 100%; max-width: 1240px; margin: 0 auto; padding: 20px; }
+    .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 20px; }
 
     .kpi-grid {
       display: grid;
@@ -236,8 +236,22 @@
       border-color: rgba(251, 191, 36, 0.36);
     }
 
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .chk-row input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+      accent-color: var(--green);
+    }
+
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border-soft); text-align: left; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border-soft); text-align: left; vertical-align: top; }
     th {
       color: var(--gold);
       font-size: 10px;
@@ -302,9 +316,12 @@
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <input type="file" id="shellBgUploadInp" accept="image/*" style="display:none;" onchange="handleSmBackgroundUpload(event)" />
         <input type="file" id="shellLogoUploadInp" accept="image/*" style="display:none;" onchange="handleSmLogoUpload(event)" />
+        <input type="file" id="importJsonInp" accept="application/json" style="display:none;" onchange="importSmBackupJson(event)" />
         <button type="button" class="btn btn-ghost" onclick="document.querySelector('#shellBgUploadInp').click()">Upload Background</button>
         <button type="button" class="btn btn-ghost" onclick="clearSmBackground()">Clear BG</button>
         <button type="button" class="btn btn-ghost" onclick="document.querySelector('#shellLogoUploadInp').click()">Change Logo</button>
+        <button type="button" class="btn btn-ghost" onclick="exportSmBackupJson()">Export Backup</button>
+        <button type="button" class="btn btn-ghost" onclick="document.querySelector('#importJsonInp').click()">Import Backup</button>
         <button type="button" class="btn btn-red" onclick="logoutSuperMaster()">Lock</button>
       </div>
     </header>
@@ -313,17 +330,19 @@
       <div class="kpi-grid">
         <div class="kpi-card"><small>Onboarded Brokers</small><strong id="kpiBrokers">0</strong></div>
         <div class="kpi-card"><small>Active Brokers</small><strong id="kpiActiveBrokers" style="color:var(--green);">0</strong></div>
-        <div class="kpi-card"><small>Email Alerts Sent</small><strong id="kpiEmailAlerts" style="color:var(--accent);">0</strong></div>
-        <div class="kpi-card"><small>USD / NGN Rate</small><strong id="kpiUsdNgn">--</strong></div>
+        <div class="kpi-card"><small>Checklist Completed</small><strong id="kpiChecklistDone" style="color:var(--gold);">0/0</strong></div>
+        <div class="kpi-card"><small>USD / NGN Rate</small><strong id="kpiUsdNgn" style="color:var(--accent);">--</strong></div>
       </div>
 
       <section class="card">
-        <h2>Logo Changer (Super Master Only)</h2>
-        <p class="sub">Upload a custom logo image or set a short monogram badge for Metro Business & Catalyst LLC without affecting any broker owner.</p>
+        <h2>Logo Changer & Backup Controls (Super Master Only)</h2>
+        <p class="sub">Customize your Super Master logo badge/image or export/import a JSON backup of your brokers, links, pitch template, and notes.</p>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
           <input type="text" id="logoTextInp" value="MB" maxlength="4" placeholder="Badge (e.g. MB)" style="width:110px;" oninput="saveLogoBadgeText(this.value)" />
           <button type="button" class="btn" onclick="document.querySelector('#shellLogoUploadInp').click()">Upload Logo Image</button>
           <button type="button" class="btn btn-ghost" onclick="resetLogoBadge()">Reset Logo</button>
+          <button type="button" class="btn btn-green" onclick="exportSmBackupJson()">Download JSON Backup</button>
+          <button type="button" class="btn btn-ghost" onclick="document.querySelector('#importJsonInp').click()">Restore JSON Backup</button>
           <span id="logoChangeStatus" style="font-size:12px;color:var(--green);font-weight:700;"></span>
         </div>
       </section>
@@ -358,7 +377,7 @@
 
       <section class="card">
         <h2>Step 2 — Onboard New Broker & Send Invite</h2>
-        <p class="sub">Fill in the broker's name and email. WhatsApp is <strong>optional</strong>—leave it blank if you only want to copy or email the onboarding invite.</p>
+        <p class="sub">Enter broker details and commission terms. WhatsApp is <strong>optional</strong>—leave it blank if you only want to copy or email the invite.</p>
 
         <form id="onboardBrokerForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
           <div>
@@ -372,6 +391,10 @@
           <div>
             <label>WhatsApp Number (Optional)</label>
             <input type="tel" id="newBrokerWaInp" placeholder="Optional — e.g. 2348000000000" oninput="syncPitchFromForm()" />
+          </div>
+          <div>
+            <label>Commission / Deal Terms (Optional)</label>
+            <input type="text" id="newBrokerDealInp" placeholder="e.g. 25% RevShare / CPA" />
           </div>
           <div>
             <label>Settlement / Payout Wallet (Optional)</label>
@@ -392,14 +415,16 @@
 
         <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-soft);">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-            <label style="margin:0;">Broker Affiliate Onboarding Message</label>
+            <label style="margin:0;">Customizable Onboarding Message (Placeholders: <code>{broker_name}</code>, <code>{nowpayments_link}</code>, <code>{changelly_link}</code>)</label>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-ghost" onclick="saveCustomPitchTemplate()">Save Pitch Template</button>
+              <button type="button" class="btn btn-ghost" onclick="resetPitchTemplate()">Reset Default Pitch</button>
               <button type="button" class="btn btn-ghost" onclick="copyBrokerOnboardingTemplate()">Copy Invite</button>
-              <button type="button" class="btn" onclick="openEmailNotificationForPitch()">Send Email Notification →</button>
+              <button type="button" class="btn" onclick="openEmailNotificationForPitch()">Send Email →</button>
               <button type="button" class="btn btn-green" onclick="openBrokerPitchInWhatsApp()">WhatsApp (Optional) →</button>
             </div>
           </div>
-          <textarea id="brokerOnboardingPreview" rows="6" readonly></textarea>
+          <textarea id="brokerOnboardingPreview" rows="6" oninput="handlePitchEditorInput()"></textarea>
           <div id="onboardTemplateStatus" style="font-size:11.5px;color:var(--green);font-weight:700;margin-top:5px;min-height:16px;"></div>
         </div>
       </section>
@@ -442,18 +467,27 @@
       </div>
 
       <section class="card">
-        <h2>Onboarded Brokers</h2>
-        <p class="sub">Brokers onboarded under Metro Business & Catalyst LLC.</p>
+        <h2>Onboarded Brokers, Checklist & Notes</h2>
+        <p class="sub">Search, filter, track NOWPayments & Changelly setup, and record deal terms or onboarding notes per broker.</p>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <input type="search" id="brokerSearchInp" placeholder="Search broker name, email, deal, or notes..." style="max-width:340px;" oninput="renderBrokersTable()" />
+          <select id="brokerStatusFilterSel" style="max-width:180px;" onchange="renderBrokersTable()">
+            <option value="ALL" selected>All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Pending Setup">Pending Setup</option>
+          </select>
+        </div>
+
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
-                <th>Broker Name</th>
-                <th>Email</th>
+                <th>Broker & Contact</th>
                 <th>WhatsApp (Optional)</th>
-                <th>Wallet</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th>Onboarding Checklist</th>
+                <th>Deal & Onboarding Notes</th>
+                <th>Status & Actions</th>
               </tr>
             </thead>
             <tbody id="brokersDirectoryBody"></tbody>
@@ -473,6 +507,17 @@
     const MASTER_EMAIL = "metrobusinesscatalystllc@gmail.com";
     const MASTER_PASS = "771977";
 
+    const DEFAULT_PITCH_TEMPLATE = [
+      "Hello {broker_name},",
+      "",
+      "Welcome to Metro Business & Catalyst LLC broker onboarding.",
+      "Register your payment & swap accounts under our affiliate links so your desk is linked properly:",
+      "1. NOWPayments: {nowpayments_link}",
+      "2. Changelly: {changelly_link}",
+      "",
+      "Once registered, reply with your confirmation so we can finalize your onboarding."
+    ].join("\n");
+
     let liveFxRates = {
       USD: 1.0,
       EUR: 0.9217,
@@ -483,14 +528,21 @@
       AUD: 1.53
     };
 
+    let rawPitchTemplateDraft = null;
+
     function loadSmState() {
       try {
         const raw = localStorage.getItem(SM_STATE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.pitchTemplate) parsed.pitchTemplate = DEFAULT_PITCH_TEMPLATE;
+          return parsed;
+        }
       } catch (_e) {}
       const initial = {
         companyName: "Metro Business & Catalyst LLC",
         logoText: "MB",
+        pitchTemplate: DEFAULT_PITCH_TEMPLATE,
         affiliate: {
           nowPaymentsLink: "https://nowpayments.io",
           changellyLink: "https://changelly.com/buy/usdt"
@@ -583,6 +635,63 @@
       if ($("logoChangeStatus")) $("logoChangeStatus").textContent = "Logo reset to MB.";
     }
 
+    function exportSmBackupJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        state: loadSmState(),
+        smBackground: localStorage.getItem(SM_BG_ONLY_KEY) || "",
+        smLogo: localStorage.getItem(SM_LOGO_ONLY_KEY) || ""
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `metro-business-catalyst-super-master-backup-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      if ($("logoChangeStatus")) $("logoChangeStatus").textContent = "Exported Super Master JSON backup.";
+    }
+
+    function importSmBackupJson(e) {
+      const file = e.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          const nextState = parsed.state && typeof parsed.state === "object" ? parsed.state : parsed;
+          if (!nextState || typeof nextState !== "object") return;
+          saveSmState({
+            companyName: nextState.companyName || "Metro Business & Catalyst LLC",
+            logoText: nextState.logoText || "MB",
+            pitchTemplate: nextState.pitchTemplate || DEFAULT_PITCH_TEMPLATE,
+            affiliate: nextState.affiliate || {
+              nowPaymentsLink: "https://nowpayments.io",
+              changellyLink: "https://changelly.com/buy/usdt"
+            },
+            brokers: Array.isArray(nextState.brokers) ? nextState.brokers : [],
+            emailNotifications: Array.isArray(nextState.emailNotifications) ? nextState.emailNotifications : []
+          });
+          if (typeof parsed.smBackground === "string") {
+            if (parsed.smBackground) localStorage.setItem(SM_BG_ONLY_KEY, parsed.smBackground);
+            else localStorage.removeItem(SM_BG_ONLY_KEY);
+          }
+          if (typeof parsed.smLogo === "string") {
+            if (parsed.smLogo) localStorage.setItem(SM_LOGO_ONLY_KEY, parsed.smLogo);
+            else localStorage.removeItem(SM_LOGO_ONLY_KEY);
+          }
+          rawPitchTemplateDraft = null;
+          applySmOnlyBackground();
+          applySmLogo();
+          renderSuperMaster();
+          if ($("logoChangeStatus")) $("logoChangeStatus").textContent = "Restored Super Master backup successfully.";
+        } catch (_err) {
+          if ($("logoChangeStatus")) $("logoChangeStatus").textContent = "Invalid backup JSON file.";
+        }
+      };
+      reader.readAsText(file);
+    }
+
     function openSuperMasterShell(email = MASTER_EMAIL) {
       try { localStorage.setItem(SM_SESSION_KEY, JSON.stringify({ email, ts: Date.now() })); } catch (_e) {}
       if ($("smAuthErr")) $("smAuthErr").textContent = "";
@@ -651,22 +760,41 @@
       if ($("affSaveBanner")) $("affSaveBanner").textContent = "Copied both affiliate links!";
     }
 
+    function handlePitchEditorInput() {
+      rawPitchTemplateDraft = $("brokerOnboardingPreview")?.value ?? null;
+    }
+
+    function saveCustomPitchTemplate() {
+      const val = ($("brokerOnboardingPreview")?.value || "").trim();
+      if (!val) return;
+      const st = loadSmState();
+      st.pitchTemplate = val;
+      saveSmState(st);
+      rawPitchTemplateDraft = null;
+      renderBrokerOnboardingTemplate();
+      if ($("onboardTemplateStatus")) $("onboardTemplateStatus").textContent = "Saved custom onboarding pitch template.";
+    }
+
+    function resetPitchTemplate() {
+      const st = loadSmState();
+      st.pitchTemplate = DEFAULT_PITCH_TEMPLATE;
+      saveSmState(st);
+      rawPitchTemplateDraft = null;
+      renderBrokerOnboardingTemplate();
+      if ($("onboardTemplateStatus")) $("onboardTemplateStatus").textContent = "Reset onboarding pitch to default.";
+    }
+
     function buildBrokerOnboardingMessage(brokerNameOverride = "") {
       const st = loadSmState();
       const brokerName = (brokerNameOverride || $("newBrokerNameInp")?.value || "").trim() || "Partner";
       const npLink = ($("npAffLinkInp")?.value || st.affiliate?.nowPaymentsLink || "https://nowpayments.io").trim();
       const chgLink = ($("chgAffLinkInp")?.value || st.affiliate?.changellyLink || "https://changelly.com/buy/usdt").trim();
+      const tpl = rawPitchTemplateDraft !== null ? rawPitchTemplateDraft : (st.pitchTemplate || DEFAULT_PITCH_TEMPLATE);
 
-      return [
-        `Hello ${brokerName},`,
-        ``,
-        `Welcome to Metro Business & Catalyst LLC broker onboarding.`,
-        `Register your payment & swap accounts under our affiliate links so your desk is linked properly:`,
-        `1. NOWPayments: ${npLink}`,
-        `2. Changelly: ${chgLink}`,
-        ``,
-        `Once registered, reply with your confirmation so we can finalize your onboarding.`
-      ].join("\n");
+      return tpl
+        .replaceAll("{broker_name}", brokerName)
+        .replaceAll("{nowpayments_link}", npLink)
+        .replaceAll("{changelly_link}", chgLink);
     }
 
     function syncPitchFromForm() {
@@ -675,7 +803,9 @@
 
     function renderBrokerOnboardingTemplate(nameOverride = "") {
       const box = $("brokerOnboardingPreview");
-      if (box) box.value = buildBrokerOnboardingMessage(nameOverride);
+      if (!box) return;
+      if (document.activeElement === box && rawPitchTemplateDraft !== null) return;
+      box.value = buildBrokerOnboardingMessage(nameOverride);
     }
 
     function recordEmailNotification(recipientEmail, brokerName, subject, bodyText) {
@@ -692,7 +822,6 @@
       });
       saveSmState(st);
       renderEmailNotifications();
-      renderKpis();
     }
 
     function openEmailNotificationForPitch(customEmail = "", customName = "") {
@@ -739,7 +868,8 @@
       e.preventDefault();
       const name = ($("newBrokerNameInp")?.value || "").trim();
       const email = ($("newBrokerEmailInp")?.value || "").trim();
-      const whatsapp = ($("newBrokerWaInp")?.value || "").trim(); // Optional
+      const whatsapp = ($("newBrokerWaInp")?.value || "").trim();
+      const dealTerms = ($("newBrokerDealInp")?.value || "").trim();
       const wallet = ($("newBrokerWalletInp")?.value || "").trim();
       const status = $("newBrokerStatusSel")?.value || "Active";
       if (!name || !email) return;
@@ -751,8 +881,11 @@
         name,
         email,
         whatsapp,
+        dealTerms,
         wallet,
         status,
+        checklist: { nowPaymentsDone: false, changellyDone: false },
+        notes: "",
         createdAt: new Date().toLocaleDateString()
       });
       saveSmState(st);
@@ -772,6 +905,22 @@
       renderBrokersTable();
       renderKpis();
     });
+
+    function saveBrokerChecklistAndNotes(id) {
+      const st = loadSmState();
+      const brk = (st.brokers || []).find((b) => b.id === id);
+      if (!brk) return;
+      brk.checklist = brk.checklist || { nowPaymentsDone: false, changellyDone: false };
+      brk.checklist.nowPaymentsDone = Boolean(document.querySelector(`#chk_np_${id}`)?.checked);
+      brk.checklist.changellyDone = Boolean(document.querySelector(`#chk_chg_${id}`)?.checked);
+      brk.dealTerms = (document.querySelector(`#deal_inp_${id}`)?.value || "").trim();
+      brk.notes = (document.querySelector(`#note_inp_${id}`)?.value || "").trim();
+      saveSmState(st);
+      renderKpis();
+      if ($("brokerOnboardStatus")) {
+        $("brokerOnboardStatus").textContent = `Saved checklist, deal terms & notes for ${brk.name}.`;
+      }
+    }
 
     function toggleBrokerStatus(id) {
       const st = loadSmState();
@@ -844,44 +993,68 @@
               <div style="color:var(--muted);font-size:11px;margin-top:2px;">Copy: ${n.copyTo}</div>
             </div>
           `).join("")
-        : `<div style="color:var(--muted);font-size:12px;">No email notifications logged yet. Onboard a broker or click Send Email Notification.</div>`;
+        : `<div style="color:var(--muted);font-size:12px;">No email notifications logged yet. Onboard a broker or click Send Email.</div>`;
     }
 
     function renderBrokersTable() {
       const body = $("brokersDirectoryBody");
       if (!body) return;
       const st = loadSmState();
-      const brokers = st.brokers || [];
+      const q = ($("brokerSearchInp")?.value || "").trim().toLowerCase();
+      const statusFilter = $("brokerStatusFilterSel")?.value || "ALL";
+
+      const brokers = (st.brokers || []).filter((b) => {
+        const matchesStatus = statusFilter === "ALL" || b.status === statusFilter;
+        const hay = `${b.name} ${b.email} ${b.dealTerms || ""} ${b.notes || ""} ${b.wallet || ""}`.toLowerCase();
+        const matchesQuery = !q || hay.includes(q);
+        return matchesStatus && matchesQuery;
+      });
+
       body.innerHTML = brokers.length
         ? brokers.map((b) => {
             const badgeCls = b.status === "Active" ? "badge" : "badge badge-pending";
+            const npChecked = b.checklist?.nowPaymentsDone ? "checked" : "";
+            const chgChecked = b.checklist?.changellyDone ? "checked" : "";
             return `
               <tr>
-                <td><strong>${b.name}</strong><div style="font-size:11px;color:var(--muted);">${b.createdAt || ""}</div></td>
-                <td>${b.email}</td>
+                <td>
+                  <strong>${b.name}</strong>
+                  <div style="font-size:11.5px;color:var(--accent);">${b.email}</div>
+                  <div style="font-size:11px;color:var(--muted);">${b.wallet ? `Wallet: <code>${b.wallet}</code>` : `Added: ${b.createdAt || ""}`}</div>
+                </td>
                 <td style="font-family:monospace;">${b.whatsapp || "Optional (None)"}</td>
-                <td><code>${b.wallet || "-"}</code></td>
-                <td><span class="${badgeCls}">${b.status}</span></td>
-                <td style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" class="btn" onclick="openEmailNotificationForPitch('${b.email}', '${b.name}')">Email</button>
-                  <button type="button" class="btn btn-green" onclick="openBrokerPitchInWhatsApp('${b.whatsapp || ""}', '${b.name}')">WhatsApp</button>
-                  <button type="button" class="btn btn-ghost" onclick="toggleBrokerStatus('${b.id}')">Status</button>
-                  <button type="button" class="btn btn-red" onclick="removeBroker('${b.id}')">Remove</button>
+                <td>
+                  <label class="chk-row"><input type="checkbox" id="chk_np_${b.id}" ${npChecked} onchange="saveBrokerChecklistAndNotes('${b.id}')" /> NOWPayments Link Active</label>
+                  <label class="chk-row"><input type="checkbox" id="chk_chg_${b.id}" ${chgChecked} onchange="saveBrokerChecklistAndNotes('${b.id}')" /> Changelly Link Active</label>
+                </td>
+                <td style="min-width:200px;">
+                  <input type="text" id="deal_inp_${b.id}" value="${(b.dealTerms || "").replace(/"/g, """)}" placeholder="Deal / commission terms..." style="padding:5px 8px;font-size:11.5px;margin-bottom:5px;" />
+                  <input type="text" id="note_inp_${b.id}" value="${(b.notes || "").replace(/"/g, """)}" placeholder="Onboarding notes..." style="padding:5px 8px;font-size:11.5px;" />
+                  <button type="button" class="btn btn-ghost" style="margin-top:5px;padding:4px 8px;font-size:11px;" onclick="saveBrokerChecklistAndNotes('${b.id}')">Save Deal & Note</button>
+                </td>
+                <td>
+                  <div style="margin-bottom:6px;"><span class="${badgeCls}">${b.status}</span></div>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <button type="button" class="btn" style="padding:5px 9px;font-size:11px;" onclick="openEmailNotificationForPitch('${b.email}', '${b.name}')">Email</button>
+                    <button type="button" class="btn btn-green" style="padding:5px 9px;font-size:11px;" onclick="openBrokerPitchInWhatsApp('${b.whatsapp || ""}', '${b.name}')">WhatsApp</button>
+                    <button type="button" class="btn btn-ghost" style="padding:5px 9px;font-size:11px;" onclick="toggleBrokerStatus('${b.id}')">Status</button>
+                    <button type="button" class="btn btn-red" style="padding:5px 9px;font-size:11px;" onclick="removeBroker('${b.id}')">Remove</button>
+                  </div>
                 </td>
               </tr>
             `;
           }).join("")
-        : `<tr><td colspan="6" style="color:var(--muted);">No brokers onboarded yet.</td></tr>`;
+        : `<tr><td colspan="5" style="color:var(--muted);">No matching brokers found.</td></tr>`;
     }
 
     function renderKpis() {
       const st = loadSmState();
       const brokers = st.brokers || [];
       const active = brokers.filter((b) => b.status === "Active").length;
-      const alerts = (st.emailNotifications || []).length;
+      const doneCount = brokers.filter((b) => b.checklist?.nowPaymentsDone && b.checklist?.changellyDone).length;
       if ($("kpiBrokers")) $("kpiBrokers").textContent = String(brokers.length);
       if ($("kpiActiveBrokers")) $("kpiActiveBrokers").textContent = String(active);
-      if ($("kpiEmailAlerts")) $("kpiEmailAlerts").textContent = String(alerts);
+      if ($("kpiChecklistDone")) $("kpiChecklistDone").textContent = `${doneCount}/${brokers.length}`;
     }
 
     function renderSuperMaster() {
