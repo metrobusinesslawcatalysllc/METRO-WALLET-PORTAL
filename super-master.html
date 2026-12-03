@@ -981,9 +981,9 @@
               const chgChecked = b.checklist && b.checklist.changellyDone ? "checked" : "";
               const safeDeal = String(b.dealTerms || "").replace(/"/g, """);
               const safeNotes = String(b.notes || "").replace(/"/g, """);
-              const safeName = String(b.name || "").replace(/'/g, "'");
-              const safeEmail = String(b.email || "").replace(/'/g, "'");
-              const safeWa = String(b.whatsapp || "").replace(/'/g, "'");
+              const safeName = String(b.name || "").replace(/"/g, """);
+              const safeEmail = String(b.email || "").replace(/"/g, """);
+              const safeWa = String(b.whatsapp || "").replace(/"/g, """);
               return (
                 "<tr>"
                 + "<td><strong>" + b.name + "</strong>"
