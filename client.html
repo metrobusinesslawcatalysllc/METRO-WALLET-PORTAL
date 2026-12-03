@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MFX Options — Glamour Client Trading Terminal</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232563eb'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold' font-size='18'>M</text></svg>" />
+  <script src="https://cdn.jsdelivr.net/npm/klinecharts@10.1.1/dist/klinecharts.min.js"></script>
   <style>
     :root {
       --bg: #050912;
@@ -126,7 +127,6 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* BROKER OWNER BACKGROUND LAYER */
     #ownerBgLayer {
       position: fixed;
       inset: 0;
@@ -593,6 +593,35 @@
       border-bottom: 1px solid var(--border-soft);
     }
 
+    .engine-switcher {
+      display: inline-flex;
+      background: var(--surface-inset, rgba(9, 14, 26, 0.85));
+      border: 1px solid var(--border, rgba(251, 191, 36, 0.34));
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .engine-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted, #94a3b8);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .engine-btn.active {
+      background: linear-gradient(135deg, #2563eb, #d97706);
+      color: #ffffff;
+    }
+
+    body.theme-water-glamour .engine-btn.active {
+      background: linear-gradient(135deg, #0284c7, #06b6d4);
+    }
+
     .tf-group {
       display: inline-flex;
       align-items: center;
@@ -659,6 +688,37 @@
 
     #qc_tvBox { flex: 1; width: 100%; min-height: 420px; }
 
+    #kline-chart-container {
+      display: none;
+      width: 100%;
+      height: 100%;
+      min-height: 420px;
+    }
+
+    .calendar-card {
+      margin-top: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border, rgba(251, 191, 36, 0.34));
+      background: var(--surface-inset, rgba(9, 14, 26, 0.85));
+      overflow: hidden;
+    }
+
+    .calendar-card-head {
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold, #fbbf24);
+      border-bottom: 1px solid var(--border-soft, rgba(148, 163, 184, 0.18));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #tv-economic-calendar {
+      width: 100%;
+      min-height: 380px;
+    }
+
     .center-drawer {
       display: none;
       position: absolute;
@@ -685,7 +745,6 @@
       backdrop-filter: blur(18px);
     }
 
-    /* DARK WALLET MARKET & DETAIL STYLES */
     .mm-market-shell {
       background: #050608;
       color: #f8fafc;
@@ -836,7 +895,6 @@
       gap: 12px;
     }
 
-    /* BADGES, FLAGS & EXACT COIN EMBLEMS */
     .sym-badge { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
     .flag-svg-icon {
       width: 22px;
@@ -868,7 +926,7 @@
       flex-shrink: 0;
       color: #ffffff;
       font-weight: 900;
-      font-size: 12px;
+      font-size: 11.5px;
       letter-spacing: -0.02em;
       border: 1.5px solid rgba(255, 255, 255, 0.22);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
@@ -906,20 +964,12 @@
       background: radial-gradient(circle at 30% 25%, #ffb347, #f7931a 65%, #c25900);
       box-shadow: 0 0 14px rgba(247, 147, 26, 0.38);
     }
-    .marker-logo-badge.is-btc .logo-sub-badge {
-      background: #f7931a;
-      border-radius: 6px;
-      color: #ffffff;
-    }
+    .marker-logo-badge.is-btc .logo-sub-badge { background: #f7931a; border-radius: 6px; color: #ffffff; }
     .marker-logo-badge.is-eth {
       background: linear-gradient(145deg, #8b9cf8, #627eea 60%, #4b64d6);
       box-shadow: 0 0 14px rgba(98, 126, 234, 0.38);
     }
-    .marker-logo-badge.is-eth .logo-sub-badge {
-      background: #627eea;
-      border-radius: 6px;
-      color: #ffffff;
-    }
+    .marker-logo-badge.is-eth .logo-sub-badge { background: #627eea; border-radius: 6px; color: #ffffff; }
     .marker-logo-badge.is-sol {
       background: #0c0e12;
       border-color: rgba(255, 255, 255, 0.16);
@@ -934,20 +984,12 @@
       background: radial-gradient(circle at 30% 25%, #ffd34d, #f3ba2f 65%, #c88a04);
       box-shadow: 0 0 14px rgba(243, 186, 47, 0.35);
     }
-    .marker-logo-badge.is-bnb .logo-sub-badge {
-      background: #f3ba2f;
-      border-radius: 6px;
-      color: #ffffff;
-    }
+    .marker-logo-badge.is-bnb .logo-sub-badge { background: #f3ba2f; border-radius: 6px; color: #ffffff; }
     .marker-logo-badge.is-pepe {
       background: radial-gradient(circle at 35% 28%, #6ee76e, #3cb043 68%, #237829);
       font-size: 16px;
     }
-    .marker-logo-badge.is-pepe .logo-sub-badge {
-      background: #627eea;
-      border-radius: 6px;
-      color: #ffffff;
-    }
+    .marker-logo-badge.is-pepe .logo-sub-badge { background: #627eea; border-radius: 6px; color: #ffffff; }
     .marker-logo-badge.is-stock-apple { background: linear-gradient(145deg, #334155, #0f172a); font-size: 15px; }
     .marker-logo-badge.is-stock-msft {
       background: #0f172a;
@@ -1245,7 +1287,6 @@
       border-color: rgba(103, 232, 249, 0.5);
     }
 
-    /* CHAT ROOM + UPLOAD + VOICE RECORDER STYLES */
     .chat-room-box {
       height: 280px;
       overflow-y: auto;
@@ -1370,7 +1411,6 @@
     <div class="splash-spinner"></div>
   </div>
 
-  <!-- INITIAL CLIENT LOGIN + OTP GATE -->
   <div id="authGateScreen">
     <div class="auth-card">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
@@ -1433,7 +1473,6 @@
     </div>
   </div>
 
-  <!-- 5-MINUTE INACTIVITY SESSION LOCK OVERLAY -->
   <div id="idleLockScreen">
     <div class="auth-card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
@@ -1466,7 +1505,6 @@
     </div>
   </div>
 
-  <!-- MAIN CLIENT TERMINAL -->
   <div id="appRoot">
     <header class="qc-topbar">
       <div class="qc-top-left">
@@ -1583,6 +1621,10 @@
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="live-pulse-pill"><span class="pulse-dot"></span>AUTOMATED LIVE STREAM</span>
             <span id="chartActivePairLabel" style="font-size:12px;font-weight:800;color:var(--gold-ink);">EUR/USD • 15m</span>
+            <div class="engine-switcher" role="group" aria-label="Chart Engine">
+              <button type="button" class="engine-btn active" id="engineBtnTv" onclick="switchChartEngine('tradingview')">TradingView</button>
+              <button type="button" class="engine-btn" id="engineBtnKLine" onclick="switchChartEngine('klinechart')">KLineChart</button>
+            </div>
           </div>
           <div class="tf-group" id="timeframeGroup">
             <button type="button" class="tf-btn" data-tf="1" onclick="setChartTimeframe('1')">1m</button>
@@ -1596,6 +1638,7 @@
 
         <div class="chart-stage">
           <div id="qc_tvBox"></div>
+          <div id="kline-chart-container"></div>
         </div>
 
         <!-- DRAWER 1: TOTAL PORTFOLIO -->
@@ -1902,7 +1945,7 @@
           </div>
         </div>
 
-        <!-- DRAWER 6: MARKET ANALYSIS -->
+        <!-- DRAWER 6: MARKET ANALYSIS + ECONOMIC CALENDAR -->
         <div class="center-drawer" id="drawer-analysis">
           <div class="mm-market-shell">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
@@ -1934,7 +1977,6 @@
             </div>
             <div id="mmWatchlistRows"></div>
 
-            <!-- MARKET DETAIL INSPECTOR -->
             <div class="mm-detail-panel" id="mmTokenDetailPanel">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
                 <div style="display:flex;align-items:center;gap:10px;">
@@ -1942,7 +1984,7 @@
                   <div>
                     <div style="display:flex;align-items:center;gap:6px;">
                       <strong id="mmDetailSymbol" style="font-size:17px;color:#ffffff;">BTC</strong>
-                      <span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:999px;background:#6366f1;color:#fff;font-size:10px;">✓</span>
+                      <span style="display:inline-flex;align-items:center;justify-center;width:16px;height:16px;border-radius:999px;background:#6366f1;color:#fff;font-size:10px;">✓</span>
                     </div>
                     <div id="mmDetailSubtitle" style="font-size:13px;color:#9ca3af;font-family:monospace;">$58,970.13</div>
                   </div>
@@ -2015,6 +2057,14 @@
                 </div>
                 <span class="badge badge-ok" id="mmDetailPosCountBadge">0 Open</span>
               </div>
+            </div>
+
+            <div class="calendar-card">
+              <div class="calendar-card-head">
+                <span>Economic Calendar (Live)</span>
+                <span style="font-size:11px;color:var(--muted);">USD • EUR • GBP • JPY • AUD</span>
+              </div>
+              <div id="tv-economic-calendar"></div>
             </div>
           </div>
         </div>
@@ -2162,10 +2212,10 @@
     const SVG_SUB_BNB = "<svg viewBox='0 0 16 16' width='11' height='11' fill='none' aria-hidden='true'><path d='M8 2.2L10.3 4.5L6.5 8.3L4.2 6L8 2.2ZM11.5 5.7L13.8 8L8 13.8L5.7 11.5L11.5 5.7ZM8 6.5L9.5 8L8 9.5L6.5 8L8 6.5Z' fill='#ffffff'/></svg>";
 
     const CORE_ASSETS = [
-      { sym: "EURUSD", label: "EUR/USD", sublabel: "Euro / US dollar", group: "Forex", flagA: SVG_FLAG_EU, flagB: SVG_FLAG_US, tag: "FX", grad: "linear-gradient(135deg,#1d4ed8,#0284c7)", price: 1.08611, dec: 5, vol: 0.0004, scale: 100000, payout: 86, tv: "FX:EURUSD", bidQty: "1 M", askQty: "1 M" },
-      { sym: "XAUUSD", label: "Silver / Gold", sublabel: "Precious Spot Pair", group: "Forex", flagA: SVG_FLAG_AU, flagB: SVG_FLAG_US, tag: "GLD", grad: "linear-gradient(135deg,#d97706,#fbbf24)", price: 25.59003, dec: 5, vol: 0.015, scale: 1000, payout: 88, tv: "OANDA:XAGUSD", bidQty: "500 K", askQty: "500 K" },
+      { sym: "EURUSD", label: "EUR/USD", sublabel: "Euro / US dollar", group: "Forex", badge: "EU", flagA: SVG_FLAG_EU, flagB: SVG_FLAG_US, tag: "FX", grad: "linear-gradient(135deg,#1d4ed8,#0284c7)", price: 1.08611, dec: 5, vol: 0.0004, scale: 100000, payout: 86, tv: "FX:EURUSD", bidQty: "1 M", askQty: "1 M" },
+      { sym: "XAUUSD", label: "Silver / Gold", sublabel: "Precious Spot Pair", group: "Forex", badge: "AU", flagA: SVG_FLAG_AU, flagB: SVG_FLAG_US, tag: "GLD", grad: "linear-gradient(135deg,#d97706,#fbbf24)", price: 25.59003, dec: 5, vol: 0.015, scale: 1000, payout: 88, tv: "OANDA:XAGUSD", bidQty: "500 K", askQty: "500 K" },
       { sym: "BTCUSD", label: "Bitcoin", sublabel: "$1.19T cap • $24.90B vol", group: "Crypto", badge: "₿", tag: "BTC", grad: "radial-gradient(circle at 30% 30%,#fde047,#f7931a 62%,#b45309)", price: 58970.13, dec: 2, vol: 140, scale: 1, payout: 91, tv: "BINANCE:BTCUSDT", bidQty: "10.2", askQty: "5.8" },
-      { sym: "GBPUSD", label: "GBP/USD", sublabel: "British pound / US dollar", group: "Forex", flagA: SVG_FLAG_GB, flagB: SVG_FLAG_US, tag: "FX", grad: "linear-gradient(135deg,#1e40af,#e11d48)", price: 1.27348, dec: 5, vol: 0.0005, scale: 100000, payout: 85, tv: "FX:GBPUSD", bidQty: "500 K", askQty: "500 K" }
+      { sym: "GBPUSD", label: "GBP/USD", sublabel: "British pound / US dollar", group: "Forex", badge: "GB", flagA: SVG_FLAG_GB, flagB: SVG_FLAG_US, tag: "FX", grad: "linear-gradient(135deg,#1e40af,#e11d48)", price: 1.27348, dec: 5, vol: 0.0005, scale: 100000, payout: 85, tv: "FX:GBPUSD", bidQty: "500 K", askQty: "500 K" }
     ];
 
     const EXTRA_MARKERS = [
@@ -2274,6 +2324,13 @@
       }))
     ].slice(0, 50);
 
+    function cleanDisplayText(val, fallback = "") {
+      if (val === undefined || val === null) return fallback;
+      const str = String(val).trim();
+      if (!str || str.toLowerCase() === "undefined" || str.toLowerCase() === "null") return fallback;
+      return str;
+    }
+
     function renderFlagPairHtml(meta) {
       if (!meta.flagA && !meta.flagB) return "";
       const imgA = meta.flagA ? `<img class="flag-svg-icon" src="${meta.flagA}" alt="" />` : "";
@@ -2282,21 +2339,29 @@
     }
 
     function renderMarkerLogo(meta) {
+      const safeLabel = cleanDisplayText(meta.label, cleanDisplayText(meta.sym, "FX"));
+      const safeSym = cleanDisplayText(meta.sym, "FX");
       const custom = CUSTOM_LOGO_STYLES[meta.sym];
+
       if (custom?.isMsft) {
+        const subLbl = cleanDisplayText(custom.sub, "US");
         return `
-          <span class="marker-logo-badge is-stock-msft" title="${meta.label}">
+          <span class="marker-logo-badge is-stock-msft" title="${safeLabel}">
             <span style="background:#f25022;"></span>
             <span style="background:#7fba00;"></span>
             <span style="background:#00a4ef;"></span>
             <span style="background:#ffb900;"></span>
-            <span class="logo-sub-badge">${custom.sub || "US"}</span>
+            <span class="logo-sub-badge">${subLbl}</span>
           </span>
         `;
       }
-      const grad = custom?.grad || meta.grad;
-      const glyph = custom?.glyph || meta.badge;
-      const subContent = custom?.subHtml || (custom?.sub || (meta.group === "Crypto" ? "Ξ" : "FX"));
+
+      const grad = cleanDisplayText(custom?.grad, cleanDisplayText(meta.grad, "linear-gradient(135deg,#2563eb,#0284c7)"));
+      const fallbackGlyph = cleanDisplayText(meta.badge, cleanDisplayText(meta.tag, safeSym.slice(0, 2)));
+      const glyph = custom?.glyph !== undefined ? (custom.glyph || fallbackGlyph) : fallbackGlyph;
+      const fallbackSub = cleanDisplayText(meta.tag, meta.group === "Crypto" ? "Ξ" : "FX");
+      const subContent = custom?.subHtml || cleanDisplayText(custom?.sub, fallbackSub);
+
       const extraCls = [
         custom?.isCrypto || meta.group === "Crypto" ? "is-crypto" : "",
         custom?.isBtc ? "is-btc" : "",
@@ -2308,7 +2373,7 @@
       ].filter(Boolean).join(" ");
 
       return `
-        <span class="marker-logo-badge ${extraCls}" style="${grad ? `background:${grad};` : ""}" title="${meta.label} (${meta.sym})">
+        <span class="marker-logo-badge ${extraCls}" style="${grad ? `background:${grad};` : ""}" title="${safeLabel} (${safeSym})">
           <span class="logo-glyph">${glyph}</span>
           <span class="logo-sub-badge">${subContent}</span>
         </span>
@@ -2351,12 +2416,147 @@
     let isSessionLocked = false;
     let equitySeries = [2980, 2995, 3010, 3005, 3028, 3045];
 
-    // CHAT UPLOAD & VOICE RECORDER STATE
+    let activeChartEngine = "tradingview";
+    let klineChartInstance = null;
+    let klineCandleHistory = [];
+    let activeKLineBar = null;
+
     let pendingChatAttachment = null;
     let mediaRecorderInstance = null;
     let recordedAudioChunks = [];
     let voiceRecordSeconds = 0;
     let voiceRecordInterval = null;
+
+    function buildKLineSeed(basePrice) {
+      const rows = [];
+      let px = Number(basePrice) || 1.08611;
+      const dec = px > 100 ? 2 : (px < 0.01 ? 8 : 5);
+      const nowMin = Math.floor(Date.now() / 60000) * 60000;
+      const vol = Math.max(px * 0.0004, 0.000001);
+
+      for (let i = 60; i > 0; i--) {
+        const ts = nowMin - i * 60000;
+        const open = px;
+        const close = +Math.max(0.00000001, open + (Math.random() - 0.49) * vol).toFixed(dec);
+        const high = +Math.max(open, close + Math.random() * vol * 0.6).toFixed(dec);
+        const low = +Math.max(0.00000001, Math.min(open, close - Math.random() * vol * 0.6)).toFixed(dec);
+        const volume = Math.floor(100 + Math.random() * 800);
+        rows.push({ timestamp: ts, open, high, low, close, volume });
+        px = close;
+      }
+
+      activeKLineBar = { timestamp: nowMin, open: px, high: px, low: px, close: px, volume: 100 };
+      return rows;
+    }
+
+    function applyKLinePalette() {
+      if (!klineChartInstance) return;
+      const isLight = activeGlamourTheme === "white-plain";
+      klineChartInstance.setStyles({
+        grid: {
+          horizontal: { color: isLight ? "rgba(15, 23, 42, 0.08)" : "rgba(148, 163, 184, 0.12)" },
+          vertical: { color: isLight ? "rgba(15, 23, 42, 0.08)" : "rgba(148, 163, 184, 0.12)" }
+        },
+        candle: {
+          bar: { upColor: "#16c784", downColor: "#e11d48", noChangeColor: "#94a3b8" }
+        }
+      });
+    }
+
+    function mountKLineChart(asset) {
+      const el = $id("kline-chart-container");
+      if (!el || typeof klinecharts === "undefined") return;
+      if (!klineChartInstance) {
+        klineChartInstance = klinecharts.init("kline-chart-container");
+        klineChartInstance.createIndicator("MA", false, { id: "candle_pane" });
+        klineChartInstance.createIndicator("VOL");
+      }
+      applyKLinePalette();
+      const startPx = livePrices[asset.sym] ?? asset.price;
+      klineCandleHistory = buildKLineSeed(startPx);
+      klineChartInstance.applyNewData([...klineCandleHistory, activeKLineBar]);
+      klineChartInstance.resize();
+    }
+
+    function syncKLineTick(sym, price, dec) {
+      if (!activeKLineBar || activeSymbol !== sym) return;
+      const px = Number(price);
+      const minuteBucket = Math.floor(Date.now() / 60000) * 60000;
+      if (minuteBucket > activeKLineBar.timestamp) {
+        klineCandleHistory.push({ ...activeKLineBar });
+        activeKLineBar = {
+          timestamp: minuteBucket,
+          open: px,
+          high: px,
+          low: px,
+          close: px,
+          volume: 40
+        };
+      } else {
+        activeKLineBar.close = +px.toFixed(dec);
+        activeKLineBar.high = +Math.max(activeKLineBar.high, px).toFixed(dec);
+        activeKLineBar.low = +Math.min(activeKLineBar.low, px).toFixed(dec);
+        activeKLineBar.volume += Math.floor(10 + Math.random() * 25);
+      }
+      if (activeChartEngine === "klinechart" && klineChartInstance) {
+        klineChartInstance.updateData(activeKLineBar);
+      }
+    }
+
+    function switchChartEngine(engine) {
+      activeChartEngine = engine === "klinechart" ? "klinechart" : "tradingview";
+      $id("engineBtnTv")?.classList.toggle("active", activeChartEngine === "tradingview");
+      $id("engineBtnKLine")?.classList.toggle("active", activeChartEngine === "klinechart");
+
+      const tvBox = $id("qc_tvBox");
+      const klBox = $id("kline-chart-container");
+      const asset = getAsset(activeSymbol);
+
+      if (activeChartEngine === "klinechart") {
+        if (tvBox) tvBox.style.display = "none";
+        if (klBox) klBox.style.display = "block";
+        mountKLineChart(asset);
+      } else {
+        if (klBox) klBox.style.display = "none";
+        if (tvBox) tvBox.style.display = "block";
+        mountTradingViewChart(asset.tv, activeTimeframe);
+      }
+    }
+
+    function renderEconomicCalendar() {
+      const container = $id("tv-economic-calendar");
+      if (!container) return;
+      const isLight = activeGlamourTheme === "white-plain";
+      container.innerHTML = "";
+
+      const wrap = document.createElement("div");
+      wrap.className = "tradingview-widget-container";
+      wrap.style.width = "100%";
+      wrap.style.height = "380px";
+
+      const widgetInner = document.createElement("div");
+      widgetInner.className = "tradingview-widget-container__widget";
+      widgetInner.style.width = "100%";
+      widgetInner.style.height = "100%";
+      wrap.appendChild(widgetInner);
+
+      const script = document.createElement("script");
+      script.type = "text/javascript";
+      script.src = "https://s3.tradingview.com/external-embedding/embed-widget-events.js";
+      script.async = true;
+      script.innerHTML = JSON.stringify({
+        colorTheme: isLight ? "light" : "dark",
+        isTransparent: true,
+        width: "100%",
+        height: "380",
+        locale: "en",
+        importanceFilter: "0,1",
+        countryFilter: "us,eu,gb,jp,au,ca"
+      });
+
+      wrap.appendChild(script);
+      container.appendChild(wrap);
+    }
 
     function recordUserActivity() {
       if (!currentClient || isSessionLocked) return;
@@ -2394,6 +2594,12 @@
 
     ["pointerdown", "keydown", "mousemove", "scroll", "touchstart"].forEach((evName) => {
       window.addEventListener(evName, recordUserActivity, { passive: true });
+    });
+
+    window.addEventListener("resize", () => {
+      if (klineChartInstance && activeChartEngine === "klinechart") {
+        klineChartInstance.resize();
+      }
     });
 
     function resolveOwnerBackground(db) {
@@ -2436,9 +2642,16 @@
       try { localStorage.setItem(CLI_THEME_KEY, normalized); } catch (_e) {}
 
       if (reloadChart && currentClient) {
-        mountTradingViewChart(getAsset(activeSymbol).tv, activeTimeframe);
+        if (activeChartEngine === "klinechart") {
+          applyKLinePalette();
+        } else {
+          mountTradingViewChart(getAsset(activeSymbol).tv, activeTimeframe);
+        }
         mountBackgroundTradingChart(getAsset(activeSymbol).tv);
         drawPortfolioEquityCurve();
+        if ($id("drawer-analysis")?.classList.contains("open")) {
+          renderEconomicCalendar();
+        }
       }
     }
 
@@ -2466,7 +2679,7 @@
     }
 
     function applyBranding(db) {
-      const brandName = db?.brand?.name || "MFX Options";
+      const brandName = cleanDisplayText(db?.brand?.name, "MFX Options");
       const logoSrc = resolveBrandLogo(db);
       const char = brandName.charAt(0).toUpperCase();
 
@@ -2720,46 +2933,7 @@
       document.querySelectorAll("#equityRangeGroup .tf-btn").forEach((b) => {
         b.classList.toggle("active", b.getAttribute("data-er") === rangeKey);
       });
-      if ($id("portEquityRangeBadge")) $id("portEquityRangeBadge").textContent = `${rangeKey} • Live`;
-      drawPortfolioEquityCurve();
-    }
-
-    function setMarketGroupFilter(grp) {
-      activeMarketGroup = grp;
-      document.querySelectorAll("#mmGroupFilterRow .filter-pill").forEach((btn) => {
-        btn.classList.toggle("active", btn.getAttribute("data-mgroup") === grp);
-      });
-      renderMarketScreenshotUI(loadDB(), currentClient);
-    }
-
-    function formatCurrencyCode(amount, ccy) {
-      const num = Number(amount || 0);
-      const prefix = { USD: "$", EUR: "€", GBP: "£", NGN: "₦", JPY: "¥" }[ccy] || "";
-      return `${prefix}${num.toLocaleString("en-US", { minimumFractionDigits: ccy === "JPY" || ccy === "NGN" ? 0 : 2, maximumFractionDigits: ccy === "JPY" || ccy === "NGN" ? 0 : 2 })}`;
-    }
-
-    function executePortfolioExchange() {
-      if (!currentClient) return;
-      const db = loadDB();
-      const cli = db.clients.find((c) => c.id === currentClient.id);
-      if (!cli) return;
-
-      const amtUsd = parseFloat($id("fxConvertAmountInp")?.value) || 0;
-      const targetCcy = $id("fxTargetCcySelect")?.value || "EUR";
-      const rate = FX_RATES_PER_USD[targetCcy] || 1;
-      const converted = amtUsd * rate;
-
-      if (amtUsd <= 0 || amtUsd > Number(cli.balance || 0)) {
-        if ($id("fxExchangeFeedback")) {
-          $id("fxExchangeFeedback").style.color = "#e11d48";
-          $id("fxExchangeFeedback").textContent = `Enter a valid USD amount up to $${Number(cli.balance || 0).toFixed(2)}.`;
-        }
-        return;
-      }
-
-      if ($id("fxExchangeFeedback")) {
-        $id("fxExchangeFeedback").style.color = "#16c784";
-        $id("fxExchangeFeedback").textContent = `Exchange rate locked: $${amtUsd.toFixed(2)} USD = ${formatCurrencyCode(converted, targetCcy)} ${targetCcy} (Rate ${rate}).`;
+      if ($id("portEquityRangeBadge")) $id("portEquityRangeBadge").textContent = `${rangeKey} • Live`; drawPortfolioEquityCurve(); }  function setMarketGroupFilter(grp) { activeMarketGroup = grp; document.querySelectorAll("#mmGroupFilterRow .filter-pill").forEach((btn) => { btn.classList.toggle("active", btn.getAttribute("data-mgroup") === grp); }); renderMarketScreenshotUI(loadDB(), currentClient); }  function formatCurrencyCode(amount, ccy) { const num = Number(amount \vert{}\vert{} 0); const prefix = { USD: "$", EUR: "€", GBP: "£", NGN: "₦", JPY: "¥" }[ccy] \vert{}\vert{} ""; return `${prefix}${num.toLocaleString("en-US", { minimumFractionDigits: ccy === "JPY" \vert{}\vert{} ccy === "NGN" ? 0 : 2, maximumFractionDigits: ccy === "JPY" \vert{}\vert{} ccy === "NGN" ? 0 : 2 })}`; }  function executePortfolioExchange() { if (!currentClient) return; const db = loadDB(); const cli = db.clients.find((c) => c.id === currentClient.id); if (!cli) return;  const amtUsd = parseFloat($id("fxConvertAmountInp")?.value) \vert{}\vert{} 0; const targetCcy = $id("fxTargetCcySelect")?.value \vert{}\vert{} "EUR"; const rate = FX_RATES_PER_USD[targetCcy] \vert{}\vert{} 1; const converted = amtUsd * rate;  if (amtUsd <= 0 \vert{}\vert{} amtUsd > Number(cli.balance \vert{}\vert{} 0)) { if ($id("fxExchangeFeedback")) { $id("fxExchangeFeedback").style.color = "#e11d48"; $id("fxExchangeFeedback").textContent = `Enter a valid USD amount up to $${Number(cli.balance \vert{}\vert{} 0).toFixed(2)}.`; } return; }  if ($id("fxExchangeFeedback")) { $id("fxExchangeFeedback").style.color = "#16c784"; $id("fxExchangeFeedback").textContent = `Exchange rate locked: $${amtUsd.toFixed(2)} USD =${formatCurrencyCode(converted, targetCcy)} ${targetCcy} (Rate${rate}).`;
       }
       refreshClientTerminal();
     }
@@ -2829,90 +3003,9 @@
       applyOwnerBackground(db);
       applyGlamourTheme(activeGlamourTheme, false);
 
-      const mgrTag = currentClient.manager_id || "mgr_a";
-      if ($id("topMgrTagChip")) $id("topMgrTagChip").textContent = `Manager: ${mgrTag}`;
-      if ($id("sideCliName")) $id("sideCliName").textContent = currentClient.name;
-      if ($id("sideCliMgr")) $id("sideCliMgr").textContent = mgrTag;
-      if ($id("portMgrSpan")) $id("portMgrSpan").textContent = mgrTag;
-      if ($id("wdMgrSpan")) $id("wdMgrSpan").textContent = mgrTag;
-      if ($id("wdMgrCardDisp")) $id("wdMgrCardDisp").textContent = mgrTag;
-      if ($id("chatMgrTag")) $id("chatMgrTag").textContent = mgrTag;
-
-      if ($id("depAssetDisp")) $id("depAssetDisp").textContent = db.brand.depositAsset || "USDT (TRC20)";
-      if ($id("depAddrDisp")) $id("depAddrDisp").textContent = db.brand.depositAddress || "Contact Support in Chat for Wallet";
-      if ($id("depNowPayLink")) $id("depNowPayLink").href = db.brand.nowPaymentsUrl || "https://nowpayments.io";
-      if ($id("depChangellyLink")) $id("depChangellyLink").href = db.brand.changellyUrl || "https://changelly.com/buy/usdt";
-
-      mountBackgroundTradingChart("FX:EURUSD");
-      mountTradingViewChart(getAsset(activeSymbol).tv, activeTimeframe);
-      updateProfitPreview();
-      refreshClientTerminal();
-
-      if (!tickTimer) {
-        tickTimer = setInterval(() => {
-          ALL_50_MARKERS.forEach((m) => {
-            const delta = (Math.random() - 0.495) * m.vol;
-            livePrices[m.sym] = Math.max(0.00000001, +(livePrices[m.sym] + delta).toFixed(m.dec));
-            const velDelta = (Math.random() - 0.48) * 0.35;
-            markerVelocity[m.sym] = +Math.max(-9.9, Math.min(9.9, (markerVelocity[m.sym] || 0) + velDelta)).toFixed(2);
-            const nextH = Math.max(20, Math.min(100, Math.round(50 + markerVelocity[m.sym] * 14)));
-            markerSparks[m.sym] = [...(markerSparks[m.sym] || [60, 70, 55, 50, 40, 30]).slice(1), nextH];
-          });
-
-          if (currentClient && !isSessionLocked) {
-            const elapsed = Date.now() - lastActivityAt;
-            const remainingSec = Math.max(0, Math.ceil((IDLE_LIMIT_MS - elapsed) / 1000));
-            const mins = String(Math.floor(remainingSec / 60)).padStart(2, "0");
-            const secs = String(remainingSec % 60).padStart(2, "0");
-            if ($id("idleCountdownDisp")) $id("idleCountdownDisp").textContent = `${mins}:${secs}`;
-
-            if (elapsed >= IDLE_LIMIT_MS) {
-              lockSessionNow();
-              return;
-            }
-            refreshClientTerminal();
-          }
-        }, 1000);
-      }
-    }
-
-    function selectAssetTab(sym) {
-      activeSymbol = sym;
-      inspectedTokenSym = sym;
-      document.querySelectorAll(".asset-tab").forEach((btn) => {
-        btn.classList.toggle("active", btn.getAttribute("data-sym") === sym);
-      });
-      closeCenterDrawer();
-      const asset = getAsset(sym);
-      if ($id("chartActivePairLabel")) $id("chartActivePairLabel").textContent = `${asset.label} • ${formatTfLabel(activeTimeframe)}`;
-      mountTradingViewChart(asset.tv, activeTimeframe);
-      mountBackgroundTradingChart(asset.tv);
-      updateProfitPreview();
-      refreshClientTerminal();
-    }
-
-    function inspectMarketToken(sym) {
-      inspectedTokenSym = sym;
-      renderMarketScreenshotUI(loadDB(), currentClient);
-    }
-
-    function toggleWatchStar(sym, evt) {
-      if (evt) evt.stopPropagation();
-      if (starredSyms.has(sym)) starredSyms.delete(sym);
-      else starredSyms.add(sym);
-      renderMarketScreenshotUI(loadDB(), currentClient);
-    }
-
-    function toggleSelectedTokenStar() {
-      toggleWatchStar(inspectedTokenSym);
-    }
-
-    function setDetailRange(rangeCode) {
-      activeDetailRange = rangeCode;
-      document.querySelectorAll("#mmRangeGroup .tf-btn").forEach((b) => {
-        b.classList.toggle("active", b.getAttribute("data-mr") === rangeCode);
-      });
-      if ($id("mmDetailRangeTag")) $id("mmDetailRangeTag").textContent = `${rangeCode} Feed`;
+      const mgrTag = cleanDisplayText(currentClient.manager_id, "mgr_a");
+      const safeName = cleanDisplayText(currentClient.name, "Client");
+      if ($id("topMgrTagChip")) $id("topMgrTagChip").textContent = `Manager: ${mgrTag}`; if ($id("sideCliName")) $id("sideCliName").textContent = safeName; if ($id("sideCliMgr")) $id("sideCliMgr").textContent = mgrTag; if ($id("portMgrSpan")) $id("portMgrSpan").textContent = mgrTag; if ($id("wdMgrSpan")) $id("wdMgrSpan").textContent = mgrTag; if ($id("wdMgrCardDisp")) $id("wdMgrCardDisp").textContent = mgrTag; if ($id("chatMgrTag")) $id("chatMgrTag").textContent = mgrTag;  if ($id("depAssetDisp")) $id("depAssetDisp").textContent = cleanDisplayText(db.brand.depositAsset, "USDT (TRC20)"); if ($id("depAddrDisp")) $id("depAddrDisp").textContent = cleanDisplayText(db.brand.depositAddress, "Contact Support in Chat for Wallet"); if ($id("depNowPayLink")) $id("depNowPayLink").href = db.brand.nowPaymentsUrl \vert{}\vert{} "https://nowpayments.io"; if ($id("depChangellyLink")) $id("depChangellyLink").href = db.brand.changellyUrl \vert{}\vert{} "https://changelly.com/buy/usdt";  mountBackgroundTradingChart("FX:EURUSD"); if (activeChartEngine === "klinechart") { mountKLineChart(getAsset(activeSymbol)); } else { mountTradingViewChart(getAsset(activeSymbol).tv, activeTimeframe); } updateProfitPreview(); refreshClientTerminal();  if (!tickTimer) { tickTimer = setInterval(() => { ALL_50_MARKERS.forEach((m) => { const delta = (Math.random() - 0.495) * m.vol; livePrices[m.sym] = Math.max(0.00000001, +(livePrices[m.sym] + delta).toFixed(m.dec)); syncKLineTick(m.sym, livePrices[m.sym], m.dec); const velDelta = (Math.random() - 0.48) * 0.35; markerVelocity[m.sym] = +Math.max(-9.9, Math.min(9.9, (markerVelocity[m.sym] \vert{}\vert{} 0) + velDelta)).toFixed(2); const nextH = Math.max(20, Math.min(100, Math.round(50 + markerVelocity[m.sym] * 14))); markerSparks[m.sym] = [...(markerSparks[m.sym] \vert{}\vert{} [60, 70, 55, 50, 40, 30]).slice(1), nextH]; });  if (currentClient && !isSessionLocked) { const elapsed = Date.now() - lastActivityAt; const remainingSec = Math.max(0, Math.ceil((IDLE_LIMIT_MS - elapsed) / 1000)); const mins = String(Math.floor(remainingSec / 60)).padStart(2, "0"); const secs = String(remainingSec \% 60).padStart(2, "0"); if ($id("idleCountdownDisp")) $id("idleCountdownDisp").textContent = `${mins}:${secs}`;  if (elapsed >= IDLE_LIMIT_MS) { lockSessionNow(); return; } refreshClientTerminal(); } }, 1000); } }  function selectAssetTab(sym) { activeSymbol = sym; inspectedTokenSym = sym; document.querySelectorAll(".asset-tab").forEach((btn) => { btn.classList.toggle("active", btn.getAttribute("data-sym") === sym); }); closeCenterDrawer(); const asset = getAsset(sym); if ($id("chartActivePairLabel")) $id("chartActivePairLabel").textContent = `${asset.label} • ${formatTfLabel(activeTimeframe)}`; if (activeChartEngine === "klinechart") { mountKLineChart(asset); } else { mountTradingViewChart(asset.tv, activeTimeframe); } mountBackgroundTradingChart(asset.tv); updateProfitPreview(); refreshClientTerminal(); }  function inspectMarketToken(sym) { inspectedTokenSym = sym; renderMarketScreenshotUI(loadDB(), currentClient); }  function toggleWatchStar(sym, evt) { if (evt) evt.stopPropagation(); if (starredSyms.has(sym)) starredSyms.delete(sym); else starredSyms.add(sym); renderMarketScreenshotUI(loadDB(), currentClient); }  function toggleSelectedTokenStar() { toggleWatchStar(inspectedTokenSym); }  function setDetailRange(rangeCode) { activeDetailRange = rangeCode; document.querySelectorAll("#mmRangeGroup .tf-btn").forEach((b) => { b.classList.toggle("active", b.getAttribute("data-mr") === rangeCode); }); if ($id("mmDetailRangeTag")) $id("mmDetailRangeTag").textContent = `${rangeCode} Feed`;
       renderMarketScreenshotUI(loadDB(), currentClient);
     }
 
@@ -3008,15 +3101,15 @@
       const baseWlSyms = ["BTCUSD", "ETHUSD", "SOLUSD", "BNBUSD", "PEPEUSD", ...ALL_50_MARKERS.slice(0, 12).map((x) => x.sym)];
       const filteredMarkets = [...new Set(baseWlSyms)]
         .map((sym) => getAsset(sym))
-        .filter((m) => m && m.label && m.sym)
+        .filter((m) => cleanDisplayText(m?.label) && cleanDisplayText(m?.sym))
         .filter((m) => activeMarketGroup === "ALL" || m.group === activeMarketGroup)
         .filter((m) => {
           if (!query) return true;
           return (
             m.sym.toLowerCase().includes(query) ||
             m.label.toLowerCase().includes(query) ||
-            (m.sublabel || "").toLowerCase().includes(query) ||
-            (m.tag || "").toLowerCase().includes(query)
+            cleanDisplayText(m.sublabel).toLowerCase().includes(query) ||
+            cleanDisplayText(m.tag).toLowerCase().includes(query)
           );
         });
 
@@ -3032,9 +3125,10 @@
               const openPx = openPrices[m.sym] || curPx;
               const pct = openPx > 0 ? +(((curPx - openPx) / openPx) * 100).toFixed(2) : -1.02;
               const isStar = starredSyms.has(m.sym);
+              const safeLabel = cleanDisplayText(m.label, m.sym);
+              const safeSub = cleanDisplayText(m.sublabel, m.group || "Spot Market");
               const formattedPx = m.dec >= 6
-                ? `$${curPx.toFixed(m.dec)}`
-                : `$${curPx.toLocaleString("en-US", { minimumFractionDigits: Math.min(2, m.dec), maximumFractionDigits: Math.max(2, m.dec) })}`;
+                ? `$${curPx.toFixed(m.dec)}` : `$${curPx.toLocaleString("en-US", { minimumFractionDigits: Math.min(2, m.dec), maximumFractionDigits: Math.max(2, m.dec) })}`;
 
               return `
                 <div class="mm-wl-row" onclick="inspectMarketToken('${m.sym}')">
@@ -3042,10 +3136,9 @@
                     ${renderMarkerLogo(m)}
                     <div>
                       <div class="mm-token-name" style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                        <span>${m.label}</span>
-                        ${renderFlagPairHtml(m)}
+                        <span>${safeLabel}</span>${renderFlagPairHtml(m)}
                       </div>
-                      <div class="mm-token-sub">${m.sublabel}</div>
+                      <div class="mm-token-sub">${safeSub}</div>
                     </div>
                   </div>
                   <div style="display:flex;align-items:center;gap:8px;">
@@ -3069,38 +3162,12 @@
       const isUp = diffAbs >= 0;
 
       if ($id("mmDetailLogoSlot")) $id("mmDetailLogoSlot").innerHTML = renderMarkerLogo(det);
-      if ($id("mmDetailSymbol")) $id("mmDetailSymbol").textContent = det.tag || det.sym;
-      if ($id("mmDetailSubtitle")) $id("mmDetailSubtitle").textContent = `$${detPx.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: Math.max(2, det.dec) })}`;
-      if ($id("mmDetailBigPrice")) $id("mmDetailBigPrice").textContent = `$${detPx.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: Math.max(2, det.dec) })}`;
+      if ($id("mmDetailSymbol")) $id("mmDetailSymbol").textContent = cleanDisplayText(det.tag, det.sym);
+      if ($id("mmDetailSubtitle")) $id("mmDetailSubtitle").textContent = `$${detPx.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: Math.max(2, det.dec) })}`; if ($id("mmDetailBigPrice")) $id("mmDetailBigPrice").textContent = `$${detPx.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: Math.max(2, det.dec) })}`;
       if ($id("mmDetailDeltaLine")) {
         $id("mmDetailDeltaLine").style.color = isUp ? "#16c784" : "#ea3943";
-        $id("mmDetailDeltaLine").textContent = `${isUp ? "+" : ""}$${Math.abs(diffAbs).toFixed(Math.min(2, det.dec))} (${isUp ? "+" : ""}${diffPct.toFixed(2)}%) Today`;
-      }
-      if ($id("mmDetailStarBtn")) {
-        $id("mmDetailStarBtn").classList.toggle("starred", starredSyms.has(det.sym));
-      }
-
-      const isStable = det.sym === "MUSD";
-      if ($id("mmKvCap")) $id("mmKvCap").textContent = isStable ? "$40.43M" : "$1.19T";
-      if ($id("mmKvVol")) $id("mmKvVol").textContent = isStable ? "$1.10M" : "$24.90B";
-      if ($id("mmKvRatio")) $id("mmKvRatio").textContent = isStable ? "2.73%" : "2.10%";
-      if ($id("mmKvSupply")) $id("mmKvSupply").textContent = isStable ? "40.47M" : "20.12M";
-      if ($id("mmKvAth")) $id("mmKvAth").textContent = isStable ? "$107.24" : "$126,080.00";
-      if ($id("mmKvAtl")) $id("mmKvAtl").textContent = isStable ? "$0.50" : "$67.81";
-
-      const myPosForDet = (db.positions || []).filter((p) => p.clientId === cliRecord?.id && p.sym === det.sym);
-      const detPosVal = myPosForDet.reduce((sum, p) => sum + Math.max(0, Number(p.lots || 0) * 1000 + calcPosPnl(p, cliRecord)), 0);
-      if ($id("mmYourPosVal")) $id("mmYourPosVal").textContent = `$${detPosVal.toFixed(2)}`;
-      if ($id("mmDetailPosCountBadge")) $id("mmDetailPosCountBadge").textContent = `${myPosForDet.length} Open`;
-
-      drawDetailSparkline(det.sym, isUp);
-    }
-
-    function formatTfLabel(tf) {
-      if (tf === "60") return "1H";
-      if (tf === "240") return "4H";
-      if (tf === "1D") return "1D";
-      return `${tf}m`;
+        $id("mmDetailDeltaLine").textContent = `${isUp ? "+" : ""}$${Math.abs(diffAbs).toFixed(Math.min(2, det.dec))} (${isUp ? "+" : ""}${diffPct.toFixed(2)}\%) Today`; } if ($id("mmDetailStarBtn")) { $id("mmDetailStarBtn").classList.toggle("starred", starredSyms.has(det.sym)); }  const isStable = det.sym === "MUSD"; if ($id("mmKvCap")) $id("mmKvCap").textContent = isStable ? "$40.43M" : "$1.19T"; if ($id("mmKvVol")) $id("mmKvVol").textContent = isStable ? "$1.10M" : "$24.90B"; if ($id("mmKvRatio")) $id("mmKvRatio").textContent = isStable ? "2.73\%" : "2.10\%"; if ($id("mmKvSupply")) $id("mmKvSupply").textContent = isStable ? "40.47M" : "20.12M"; if ($id("mmKvAth")) $id("mmKvAth").textContent = isStable ? "$107.24" : "$126,080.00"; if ($id("mmKvAtl")) $id("mmKvAtl").textContent = isStable ? "$0.50" : "$67.81";  const myPosForDet = (db.positions \vert{}\vert{} []).filter((p) => p.clientId === cliRecord?.id && p.sym === det.sym); const detPosVal = myPosForDet.reduce((sum, p) => sum + Math.max(0, Number(p.lots \vert{}\vert{} 0) * 1000 + calcPosPnl(p, cliRecord)), 0); if ($id("mmYourPosVal")) $id("mmYourPosVal").textContent = `$${detPosVal.toFixed(2)}`;
+      if ($id("mmDetailPosCountBadge")) $id("mmDetailPosCountBadge").textContent = `${myPosForDet.length} Open`;  drawDetailSparkline(det.sym, isUp); }  function formatTfLabel(tf) { if (tf === "60") return "1H"; if (tf === "240") return "4H"; if (tf === "1D") return "1D"; return `${tf}m`;
     }
 
     function setChartTimeframe(tf) {
@@ -3109,8 +3176,12 @@
         btn.classList.toggle("active", btn.getAttribute("data-tf") === tf);
       });
       const asset = getAsset(activeSymbol);
-      if ($id("chartActivePairLabel")) $id("chartActivePairLabel").textContent = `${asset.label} • ${formatTfLabel(tf)}`;
-      mountTradingViewChart(asset.tv, tf);
+      if ($id("chartActivePairLabel")) $id("chartActivePairLabel").textContent = `${asset.label} •${formatTfLabel(tf)}`;
+      if (activeChartEngine === "klinechart") {
+        mountKLineChart(asset);
+      } else {
+        mountTradingViewChart(asset.tv, tf);
+      }
     }
 
     function updateProfitPreview() {
@@ -3118,9 +3189,7 @@
       const asset = getAsset(activeSymbol);
       const pct = asset.payout || 86;
       const usd = +(amt * (pct / 100)).toFixed(2);
-      if ($id("qcPctPreview")) $id("qcPctPreview").textContent = `+${pct}%`;
-      if ($id("qcUsdPreview")) $id("qcUsdPreview").textContent = `+$${usd.toFixed(2)}`;
-      if ($id("qcAutoCloseInp")) $id("qcAutoCloseInp").value = `+${pct}% Target`;
+      if ($id("qcPctPreview")) $id("qcPctPreview").textContent = `+${pct}\%`; if ($id("qcUsdPreview")) $id("qcUsdPreview").textContent = `+$${usd.toFixed(2)}`; if ($id("qcAutoCloseInp")) $id("qcAutoCloseInp").value = `+${pct}% Target`;
     }
 
     function placeClientOption(side) {
@@ -3185,28 +3254,10 @@
       applyOwnerBackground(db);
 
       const greeting = getTimeGreeting();
-      if ($id("topGreetingLine")) $id("topGreetingLine").textContent = `${greeting}, ${cli.name}`;
+      const safeName = cleanDisplayText(cli.name, "Client");
+      if ($id("topGreetingLine")) $id("topGreetingLine").textContent = `${greeting},${safeName}`;
       if ($id("bottomClockDisp")) {
-        $id("bottomClockDisp").textContent = `CURRENT TIME: ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
-      }
-
-      const myPositions = db.positions.filter((p) => p.clientId === cli.id);
-      const floatingPnl = +myPositions.reduce((sum, p) => sum + calcPosPnl(p, cli), 0).toFixed(2);
-      const totalLots = +myPositions.reduce((sum, p) => sum + Number(p.lots || 0), 0).toFixed(2);
-      const baseBal = Number(cli.balance || 0);
-      const liveCapital = +(baseBal + floatingPnl).toFixed(2);
-      const pctGain = baseBal > 0 ? +((floatingPnl / baseBal) * 100).toFixed(2) : 0;
-
-      equitySeries = [...equitySeries.slice(1), liveCapital];
-
-      if ($id("topLiveCapitalDisp")) $id("topLiveCapitalDisp").textContent = `$${liveCapital.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      const topPnlEl = $id("topFloatingPnlDisp");
-      if (topPnlEl) {
-        topPnlEl.textContent = `P/L: ${floatingPnl >= 0 ? "+" : ""}$${floatingPnl.toFixed(2)}`;
-        topPnlEl.style.color = floatingPnl >= 0 ? "#16c784" : "#ea3943";
-      }
-
-      if ($id("midBaseBalanceDisp")) $id("midBaseBalanceDisp").textContent = `$${baseBal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        $id("bottomClockDisp").textContent = `CURRENT TIME: ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`; }  const myPositions = db.positions.filter((p) => p.clientId === cli.id); const floatingPnl = +myPositions.reduce((sum, p) => sum + calcPosPnl(p, cli), 0).toFixed(2); const totalLots = +myPositions.reduce((sum, p) => sum + Number(p.lots \vert{}\vert{} 0), 0).toFixed(2); const baseBal = Number(cli.balance \vert{}\vert{} 0); const liveCapital = +(baseBal + floatingPnl).toFixed(2); const pctGain = baseBal > 0 ? +((floatingPnl / baseBal) * 100).toFixed(2) : 0;  equitySeries = [...equitySeries.slice(1), liveCapital];  if ($id("topLiveCapitalDisp")) $id("topLiveCapitalDisp").textContent = `$${liveCapital.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; const topPnlEl = $id("topFloatingPnlDisp"); if (topPnlEl) { topPnlEl.textContent = `P/L: ${floatingPnl >= 0 ? "+" : ""}$${floatingPnl.toFixed(2)}`; topPnlEl.style.color = floatingPnl >= 0 ? "#16c784" : "#ea3943"; }  if ($id("midBaseBalanceDisp")) $id("midBaseBalanceDisp").textContent = `$${baseBal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const midPnlEl = $id("midBridgedPnlDisp");
       if (midPnlEl) {
         midPnlEl.textContent = `${floatingPnl >= 0 ? "+" : ""}$${floatingPnl.toFixed(2)}`;
@@ -3220,53 +3271,20 @@
 
       const activeAsset = getAsset(activeSymbol);
       if ($id("midLiveQuoteDisp")) {
-        $id("midLiveQuoteDisp").textContent = `${activeAsset.label}: ${livePrices[activeAsset.sym].toFixed(activeAsset.dec)}`;
+        $id("midLiveQuoteDisp").textContent = `${activeAsset.label}:${livePrices[activeAsset.sym].toFixed(activeAsset.dec)}`;
       }
       if ($id("chartActivePairLabel")) {
-        $id("chartActivePairLabel").textContent = `${activeAsset.label} • ${formatTfLabel(activeTimeframe)} • ${livePrices[activeAsset.sym].toFixed(activeAsset.dec)}`;
-      }
-      if ($id("railPosCount")) $id("railPosCount").textContent = String(myPositions.length);
-      if ($id("midOpenCount")) $id("midOpenCount").textContent = String(myPositions.length);
-
-      const posMargin = +(totalLots * 250).toFixed(2);
-      const orderMargin = 0;
-      const myWithdrawsAll = db.withdrawals.filter((w) => w.clientId === cli.id);
-      const blockedFunds = +myWithdrawsAll.filter((w) => w.status === "PENDING").reduce((s, w) => s + Number(w.amount || 0), 0).toFixed(2);
-      const usedMarginTotal = +(posMargin + orderMargin + blockedFunds).toFixed(2);
-      const freeMargin = Math.max(0, +(liveCapital - usedMarginTotal).toFixed(2));
-      const usedPct = liveCapital > 0 ? +((usedMarginTotal / liveCapital) * 100).toFixed(2) : 0;
-
-      if ($id("portHeroEquityDisp")) $id("portHeroEquityDisp").textContent = `$${liveCapital.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        $id("chartActivePairLabel").textContent = `${activeAsset.label} •${formatTfLabel(activeTimeframe)} • ${livePrices[activeAsset.sym].toFixed(activeAsset.dec)}`; } if ($id("railPosCount")) $id("railPosCount").textContent = String(myPositions.length); if ($id("midOpenCount")) $id("midOpenCount").textContent = String(myPositions.length);  const posMargin = +(totalLots * 250).toFixed(2); const orderMargin = 0; const myWithdrawsAll = db.withdrawals.filter((w) => w.clientId === cli.id); const blockedFunds = +myWithdrawsAll.filter((w) => w.status === "PENDING").reduce((s, w) => s + Number(w.amount \vert{}\vert{} 0), 0).toFixed(2); const usedMarginTotal = +(posMargin + orderMargin + blockedFunds).toFixed(2); const freeMargin = Math.max(0, +(liveCapital - usedMarginTotal).toFixed(2)); const usedPct = liveCapital > 0 ? +((usedMarginTotal / liveCapital) * 100).toFixed(2) : 0;  if ($id("portHeroEquityDisp")) $id("portHeroEquityDisp").textContent = `$${liveCapital.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       if ($id("portHeroPnlPctDisp")) {
-        $id("portHeroPnlPctDisp").textContent = `${floatingPnl >= 0 ? "+" : ""}$${floatingPnl.toFixed(2)} • ${pctGain >= 0 ? "+" : ""}${pctGain.toFixed(2)}%`;
-        $id("portHeroPnlPctDisp").style.color = floatingPnl >= 0 ? "#16c784" : "#ea3943";
-      }
-      if ($id("portFreeMarginDisp")) $id("portFreeMarginDisp").textContent = `$${freeMargin.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      if ($id("portUsedMarginDisp")) $id("portUsedMarginDisp").textContent = `${usedPct.toFixed(2)}% / $${usedMarginTotal.toFixed(2)}`;
-      if ($id("portPosMarginDisp")) $id("portPosMarginDisp").textContent = `$${posMargin.toFixed(2)}`;
-      if ($id("portOrderMarginDisp")) $id("portOrderMarginDisp").textContent = `$${orderMargin.toFixed(2)}`;
-      if ($id("portBlockedFundsDisp")) $id("portBlockedFundsDisp").textContent = `$${blockedFunds.toFixed(2)}`;
-
-      const targetCcy = $id("fxTargetCcySelect")?.value || "EUR";
-      const rate = FX_RATES_PER_USD[targetCcy] || 1.0;
-      const convertInputUsd = Math.max(0, parseFloat($id("fxConvertAmountInp")?.value) || liveCapital);
-      const convertedVal = convertInputUsd * rate;
-      if ($id("fxBaseBadge")) $id("fxBaseBadge").textContent = targetCcy;
-      if ($id("fxHoldingTitle")) $id("fxHoldingTitle").textContent = `${targetCcy} Exchange Holding`;
-      if ($id("fxLiveRateCaption")) $id("fxLiveRateCaption").textContent = `1 USD = ${rate.toFixed(targetCcy === "JPY" || targetCcy === "NGN" ? 2 : 4)} ${targetCcy}`;
-      if ($id("fxConvertedAmtDisp")) $id("fxConvertedAmtDisp").textContent = formatCurrencyCode(convertedVal, targetCcy);
-      if ($id("fxUsdEquivDisp")) $id("fxUsdEquivDisp").textContent = `$${convertInputUsd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
-      if ($id("fxRateReadoutInp")) $id("fxRateReadoutInp").value = `1 USD = ${rate.toFixed(targetCcy === "JPY" || targetCcy === "NGN" ? 2 : 4)} ${targetCcy}`;
+        $id("portHeroPnlPctDisp").textContent = `${floatingPnl >= 0 ? "+" : ""}$${floatingPnl.toFixed(2)} •${pctGain >= 0 ? "+" : ""}${pctGain.toFixed(2)}\%`; $id("portHeroPnlPctDisp").style.color = floatingPnl >= 0 ? "#16c784" : "#ea3943"; } if ($id("portFreeMarginDisp")) $id("portFreeMarginDisp").textContent = `$${freeMargin.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      if ($id("portUsedMarginDisp")) $id("portUsedMarginDisp").textContent = `${usedPct.toFixed(2)}\% /$${usedMarginTotal.toFixed(2)}`; if ($id("portPosMarginDisp")) $id("portPosMarginDisp").textContent = `$${posMargin.toFixed(2)}`; if ($id("portOrderMarginDisp")) $id("portOrderMarginDisp").textContent = `$${orderMargin.toFixed(2)}`; if ($id("portBlockedFundsDisp")) $id("portBlockedFundsDisp").textContent = `$${blockedFunds.toFixed(2)}`;  const targetCcy = $id("fxTargetCcySelect")?.value \vert{}\vert{} "EUR"; const rate = FX_RATES_PER_USD[targetCcy] \vert{}\vert{} 1.0; const convertInputUsd = Math.max(0, parseFloat($id("fxConvertAmountInp")?.value) \vert{}\vert{} liveCapital); const convertedVal = convertInputUsd * rate; if ($id("fxBaseBadge")) $id("fxBaseBadge").textContent = targetCcy; if ($id("fxHoldingTitle")) $id("fxHoldingTitle").textContent = `${targetCcy} Exchange Holding`;
+      if ($id("fxLiveRateCaption")) $id("fxLiveRateCaption").textContent = `1 USD = ${rate.toFixed(targetCcy === "JPY" || targetCcy === "NGN" ? 2 : 4)} ${targetCcy}`; if ($id("fxConvertedAmtDisp")) $id("fxConvertedAmtDisp").textContent = formatCurrencyCode(convertedVal, targetCcy); if ($id("fxUsdEquivDisp")) $id("fxUsdEquivDisp").textContent = `$${convertInputUsd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
+      if ($id("fxRateReadoutInp")) $id("fxRateReadoutInp").value = `1 USD = ${rate.toFixed(targetCcy === "JPY" \vert{}\vert{} targetCcy === "NGN" ? 2 : 4)} ${targetCcy}`;
 
       drawPortfolioEquityCurve();
 
       if ($id("portStatCount")) $id("portStatCount").textContent = String(myPositions.length);
-      if ($id("portStatLots")) $id("portStatLots").textContent = `${totalLots.toFixed(2)} lots`;
-      if ($id("portStatPnl")) {
-        $id("portStatPnl").textContent = `${floatingPnl >= 0 ? "+" : ""}$${floatingPnl.toFixed(2)}`;
-        $id("portStatPnl").style.color = floatingPnl >= 0 ? "#16c784" : "#ea3943";
-      }
-      if ($id("portStatEquity")) $id("portStatEquity").textContent = `$${liveCapital.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      if ($id("portStatLots")) $id("portStatLots").textContent = `${totalLots.toFixed(2)} lots`; if ($id("portStatPnl")) { $id("portStatPnl").textContent = `${floatingPnl >= 0 ? "+" : ""}$${floatingPnl.toFixed(2)}`; $id("portStatPnl").style.color = floatingPnl >= 0 ? "#16c784" : "#ea3943"; } if ($id("portStatEquity")) $id("portStatEquity").textContent = `$${liveCapital.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
       const posBody = $id("cliPositionsBody");
       if (posBody) {
@@ -3280,7 +3298,7 @@
                   <td>
                     <span class="sym-badge">
                       ${renderMarkerLogo(meta)}
-                      <span><strong>${meta.label}</strong> ${renderFlagPairHtml(meta)}</span>
+                      <span><strong>${cleanDisplayText(meta.label, meta.sym)}</strong>${renderFlagPairHtml(meta)}</span>
                     </span>
                   </td>
                   <td>
@@ -3320,9 +3338,9 @@
               return `
                 <tr>
                   <td><strong style="color:var(--gold);">${w.id}</strong></td>
-                  <td><strong>${w.method}</strong><div style="font-size:11px;color:var(--muted);">${w.note || "Withdrawal request"}</div></td>
+                  <td><strong>${cleanDisplayText(w.method, "Payout")}</strong><div style="font-size:11px;color:var(--muted);">${cleanDisplayText(w.note, "Withdrawal request")}</div></td>
                   <td style="font-family:monospace;font-weight:800;">$${Number(w.amount).toFixed(2)}</td>
-                  <td><code>${w.destination}</code></td>
+                  <td><code>${cleanDisplayText(w.destination, "-")}</code></td>
                   <td><span class="badge ${badgeCls}">${w.status}</span></td>
                 </tr>
               `;
@@ -3341,6 +3359,7 @@
       const rail = $id("rail-" + name);
       if (rail) rail.classList.add("active");
       if (name === "hangout") renderClientHangout();
+      if (name === "analysis") renderEconomicCalendar();
       refreshClientTerminal();
     }
 
@@ -3397,7 +3416,6 @@
       refreshClientTerminal();
     });
 
-    // CHAT FILE / PHOTO / VOICE RECORDER LOGIC
     function handleChatFileSelect(event, isPhoto) {
       const file = event.target?.files?.[0];
       if (!file) return;
@@ -3519,10 +3537,10 @@
             return `
               <div class="chat-msg">
                 <div class="chat-meta">
-                  <span><strong style="color:var(--gold);">${m.senderName}</strong> <span class="badge">${roleLabel}</span></span>
-                  <span>${m.time}</span>
+                  <span><strong style="color:var(--gold);">${cleanDisplayText(m.senderName, "Member")}</strong> <span class="badge">${roleLabel}</span></span>
+                  <span>${cleanDisplayText(m.time, "")}</span>
                 </div>
-                ${m.text ? `<div>${m.text}</div>` : ""}
+                ${cleanDisplayText(m.text) ? `<div>${m.text}</div>` : ""}
                 ${attHtml}
               </div>
             `;
