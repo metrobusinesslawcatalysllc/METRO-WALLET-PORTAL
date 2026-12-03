@@ -271,25 +271,21 @@
         <div class="sm-logo-box auth-logo-preview">MB</div>
         <div>
           <div style="font-size:16px;font-weight:800;color:var(--gold);">Metro Business & Catalyst LLC</div>
-          <div style="font-size:12px;color:var(--muted);">Super Master • Broker Onboarding</div>
+          <div style="font-size:12px;color:var(--muted);">Super Master • Email & Password Sign-In</div>
         </div>
       </div>
 
       <form id="smLoginForm">
         <div style="margin-bottom:10px;">
           <label for="smEmailInp">Super Master Email</label>
-          <input type="email" id="smEmailInp" value="metrobusinesscatalystllc@gmail.com" required />
+          <input type="email" id="smEmailInp" value="metrobusinesscatalystllc@gmail.com" autocomplete="username" required />
         </div>
         <div style="margin-bottom:12px;">
           <label for="smPassInp">Password</label>
-          <input type="password" id="smPassInp" value="771977" required />
+          <input type="password" id="smPassInp" value="771977" autocomplete="current-password" required />
         </div>
         <button type="submit" class="btn btn-green" style="width:100%;padding:10px;">Login to Super Master →</button>
       </form>
-
-      <button type="button" id="smInstantBtn" class="btn" style="width:100%;padding:10px;margin-top:8px;">
-        Instant Super Master Access →
-      </button>
 
       <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border-soft);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         <span style="font-size:11px;color:var(--gold-ink);">Super Master Only:</span>
@@ -501,7 +497,6 @@
     (function () {
       const byId = (id) => document.getElementById(id);
       const SM_STATE_KEY = "metro_business_catalyst_super_master_v1";
-      const SM_SESSION_KEY = "metro_business_catalyst_sm_session_v1";
       const SM_BG_ONLY_KEY = "metro_sm_only_bg_v1";
       const SM_LOGO_ONLY_KEY = "metro_sm_only_logo_v1";
       const FX_CACHE_KEY = "metro_business_catalyst_fx_v1";
@@ -531,32 +526,6 @@
       };
 
       let rawPitchTemplateDraft = null;
-      let fallbackSession = null;
-
-      function writeSession(data) {
-        fallbackSession = data;
-        try { window.localStorage.setItem(SM_SESSION_KEY, JSON.stringify(data)); } catch (_e) {}
-        try { window.sessionStorage.setItem(SM_SESSION_KEY, JSON.stringify(data)); } catch (_e) {}
-      }
-
-      function readSession() {
-        if (fallbackSession && fallbackSession.email) return fallbackSession;
-        try {
-          const raw = window.localStorage.getItem(SM_SESSION_KEY);
-          if (raw) return JSON.parse(raw);
-        } catch (_e) {}
-        try {
-          const raw = window.sessionStorage.getItem(SM_SESSION_KEY);
-          if (raw) return JSON.parse(raw);
-        } catch (_e) {}
-        return null;
-      }
-
-      function clearSession() {
-        fallbackSession = null;
-        try { window.localStorage.removeItem(SM_SESSION_KEY); } catch (_e) {}
-        try { window.sessionStorage.removeItem(SM_SESSION_KEY); } catch (_e) {}
-      }
 
       function loadSmState() {
         try {
@@ -721,9 +690,7 @@
         reader.readAsText(file);
       }
 
-      function openSuperMasterShell(email) {
-        const cleanEmail = String(email || MASTER_EMAIL).trim() || MASTER_EMAIL;
-        writeSession({ email: cleanEmail, authenticated: true, ts: Date.now() });
+      function openSuperMasterShell() {
         if (byId("smAuthErr")) byId("smAuthErr").textContent = "";
         if (byId("smAuthGate")) byId("smAuthGate").style.setProperty("display", "none", "important");
         if (byId("smShell")) byId("smShell").style.setProperty("display", "flex", "important");
@@ -732,12 +699,9 @@
         renderSuperMaster();
       }
 
-      function instantSuperMasterLogin() {
-        openSuperMasterShell(MASTER_EMAIL);
-      }
-
       function logoutSuperMaster() {
-        clearSession();
+        const passInp = byId("smPassInp");
+        if (passInp) passInp.value = "";
         if (byId("smShell")) byId("smShell").style.setProperty("display", "none", "important");
         if (byId("smAuthGate")) byId("smAuthGate").style.setProperty("display", "flex", "important");
       }
@@ -1041,14 +1005,13 @@
             const email = String((emailInp && emailInp.value) || "").trim().toLowerCase();
             const pass = String((passInp && passInp.value) || "").trim();
             if (email === MASTER_EMAIL.toLowerCase() && pass === MASTER_PASS) {
-              openSuperMasterShell(MASTER_EMAIL);
+              openSuperMasterShell();
             } else if (byId("smAuthErr")) {
-              byId("smAuthErr").textContent = "Use " + MASTER_EMAIL + " and password " + MASTER_PASS + ", or click Instant Super Master Access.";
+              byId("smAuthErr").textContent = "Invalid email or password for Super Master.";
             }
           });
         }
 
-        if (byId("smInstantBtn")) byId("smInstantBtn").addEventListener("click", instantSuperMasterLogin);
         if (byId("logoutSmBtn")) byId("logoutSmBtn").addEventListener("click", logoutSuperMaster);
 
         if (byId("authBgBtn")) byId("authBgBtn").addEventListener("click", () => byId("authBgUploadInp").click());
@@ -1220,10 +1183,6 @@
       applySmOnlyBackground();
       applySmLogo();
       fetchLiveExchangeRates(false);
-      const sess = readSession();
-      if (sess && sess.authenticated) {
-        openSuperMasterShell(sess.email || MASTER_EMAIL);
-      }
     })();
   </script>
 </body>
