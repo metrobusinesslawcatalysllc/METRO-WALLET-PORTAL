@@ -685,7 +685,7 @@
       backdrop-filter: blur(18px);
     }
 
-    /* SCREENSHOT-INSPIRED DARK WALLET MARKET & DETAIL STYLES */
+    /* DARK WALLET MARKET & DETAIL STYLES */
     .mm-market-shell {
       background: #050608;
       color: #f8fafc;
@@ -699,6 +699,8 @@
       align-items: center;
       justify-content: space-between;
       margin: 14px 0 10px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
     .mm-section-head:first-child { margin-top: 0; }
     .mm-section-title {
@@ -722,6 +724,16 @@
       flex-shrink: 0;
     }
     .mm-buy-pill:hover { background: #262930; color: #ffffff; }
+
+    .mm-search-inp {
+      background: #121418 !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      border-radius: 10px !important;
+      padding: 8px 12px !important;
+      font-size: 12.5px !important;
+      margin-bottom: 10px;
+    }
 
     .mm-perps-grid {
       display: grid;
@@ -814,7 +826,7 @@
     }
     .mm-kv-row span:first-child { color: #9ca3af; }
     .mm-kv-row span:last-child { color: #ffffff; font-weight: 700; font-family: monospace; }
-    .mm-sticky-buy-bar {
+    .mm-pos-footer-bar {
       margin-top: 14px;
       padding-top: 12px;
       border-top: 1px solid rgba(255, 255, 255, 0.10);
@@ -823,21 +835,8 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .mm-lime-buy-btn {
-      flex: 1;
-      max-width: 280px;
-      background: #a3e635;
-      color: #050608;
-      border: none;
-      border-radius: 999px;
-      padding: 13px 18px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .mm-lime-buy-btn:hover { filter: brightness(1.06); }
 
-    /* BADGES, FLAGS & ORIGINAL COIN EMBLEMS */
+    /* BADGES, FLAGS & EXACT COIN EMBLEMS */
     .sym-badge { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
     .flag-svg-icon {
       width: 22px;
@@ -860,8 +859,8 @@
 
     .marker-logo-badge {
       position: relative;
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
@@ -871,14 +870,17 @@
       font-weight: 900;
       font-size: 12px;
       letter-spacing: -0.02em;
-      border: 1.5px solid rgba(255, 255, 255, 0.28);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
       overflow: visible;
     }
     .marker-logo-badge .logo-glyph {
       position: relative;
       z-index: 2;
       line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
     }
     .marker-logo-badge .logo-sub-badge {
@@ -886,9 +888,9 @@
       bottom: -3px;
       right: -3px;
       z-index: 3;
-      width: 15px;
-      height: 15px;
-      border-radius: 999px;
+      width: 17px;
+      height: 17px;
+      border-radius: 5px;
       background: #1d4ed8;
       color: #ffffff;
       border: 1.5px solid #050608;
@@ -897,25 +899,55 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
     }
-    .marker-logo-badge.is-crypto { font-size: 16px; }
+    .marker-logo-badge.is-crypto { font-size: 17px; }
     .marker-logo-badge.is-btc {
-      background: radial-gradient(circle at 30% 30%, #fde047, #f7931a 62%, #b45309);
-      box-shadow: 0 0 14px rgba(247, 147, 26, 0.45);
+      background: radial-gradient(circle at 30% 25%, #ffb347, #f7931a 65%, #c25900);
+      box-shadow: 0 0 14px rgba(247, 147, 26, 0.38);
+    }
+    .marker-logo-badge.is-btc .logo-sub-badge {
+      background: #f7931a;
+      border-radius: 6px;
+      color: #ffffff;
     }
     .marker-logo-badge.is-eth {
-      background: linear-gradient(135deg, #627eea, #4f46e5);
-      box-shadow: 0 0 14px rgba(98, 126, 234, 0.45);
+      background: linear-gradient(145deg, #8b9cf8, #627eea 60%, #4b64d6);
+      box-shadow: 0 0 14px rgba(98, 126, 234, 0.38);
+    }
+    .marker-logo-badge.is-eth .logo-sub-badge {
+      background: #627eea;
+      border-radius: 6px;
+      color: #ffffff;
     }
     .marker-logo-badge.is-sol {
-      background: linear-gradient(135deg, #9945ff, #14f195);
-      box-shadow: 0 0 14px rgba(20, 241, 149, 0.35);
+      background: #0c0e12;
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 0 14px rgba(153, 69, 255, 0.25);
+    }
+    .marker-logo-badge.is-sol .logo-sub-badge {
+      background: #0f1116;
+      border-radius: 6px;
+      border-color: rgba(255, 255, 255, 0.18);
     }
     .marker-logo-badge.is-bnb {
-      background: linear-gradient(135deg, #f3ba2f, #d97706);
-      box-shadow: 0 0 14px rgba(243, 186, 47, 0.42);
+      background: radial-gradient(circle at 30% 25%, #ffd34d, #f3ba2f 65%, #c88a04);
+      box-shadow: 0 0 14px rgba(243, 186, 47, 0.35);
     }
-    .marker-logo-badge.is-pepe { background: radial-gradient(circle at 35% 30%, #4ade80, #16a34a 70%, #14532d); font-size: 15px; }
+    .marker-logo-badge.is-bnb .logo-sub-badge {
+      background: #f3ba2f;
+      border-radius: 6px;
+      color: #ffffff;
+    }
+    .marker-logo-badge.is-pepe {
+      background: radial-gradient(circle at 35% 28%, #6ee76e, #3cb043 68%, #237829);
+      font-size: 16px;
+    }
+    .marker-logo-badge.is-pepe .logo-sub-badge {
+      background: #627eea;
+      border-radius: 6px;
+      color: #ffffff;
+    }
     .marker-logo-badge.is-stock-apple { background: linear-gradient(145deg, #334155, #0f172a); font-size: 15px; }
     .marker-logo-badge.is-stock-msft {
       background: #0f172a;
@@ -1870,7 +1902,7 @@
           </div>
         </div>
 
-        <!-- DRAWER 6: MARKET ANALYSIS (TOKENS REMOVED, BUG BUTTON REMOVED, YOUR POSITION KEPT) -->
+        <!-- DRAWER 6: MARKET ANALYSIS -->
         <div class="center-drawer" id="drawer-analysis">
           <div class="mm-market-shell">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
@@ -1881,6 +1913,15 @@
               <button type="button" class="mm-buy-pill" onclick="closeCenterDrawer()">Back to Chart ×</button>
             </div>
 
+            <input type="search" id="mmSearchInp" class="mm-search-inp" placeholder="Search symbol, name, or pair (e.g. BTC, ETH, SOL, BNB, EUR/USD)..." oninput="renderMarketScreenshotUI(loadDB(), currentClient)" />
+
+            <div class="filter-pill-row" id="mmGroupFilterRow">
+              <button type="button" class="filter-pill active" data-mgroup="ALL" onclick="setMarketGroupFilter('ALL')">All</button>
+              <button type="button" class="filter-pill" data-mgroup="Crypto" onclick="setMarketGroupFilter('Crypto')">Crypto</button>
+              <button type="button" class="filter-pill" data-mgroup="Forex" onclick="setMarketGroupFilter('Forex')">Forex</button>
+              <button type="button" class="filter-pill" data-mgroup="Stocks & ETFs" onclick="setMarketGroupFilter('Stocks & ETFs')">Stocks & ETFs</button>
+            </div>
+
             <div class="mm-section-head">
               <div class="mm-section-title">Perps ›</div>
               <span style="font-size:12px;color:#9ca3af;font-family:monospace;">Automated Sparklines</span>
@@ -1889,7 +1930,7 @@
 
             <div class="mm-section-head">
               <div class="mm-section-title">Watchlist ›</div>
-              <span style="font-size:12px;color:#9ca3af;font-family:monospace;" id="mmWatchlistCapNote">50 Markets</span>
+              <span style="font-size:12px;color:#9ca3af;font-family:monospace;" id="mmWatchlistCapNote">Verified Markets</span>
             </div>
             <div id="mmWatchlistRows"></div>
 
@@ -1908,7 +1949,7 @@
                 </div>
                 <div style="display:flex;gap:6px;">
                   <button type="button" class="mm-star-btn starred" id="mmDetailStarBtn" onclick="toggleSelectedTokenStar()">★</button>
-                  <button type="button" class="mm-buy-pill" onclick="selectAssetTab(inspectedTokenSym)">Open Chart</button>
+                  <button type="button" class="mm-buy-pill" onclick="selectAssetTab(inspectedTokenSym)">Trade on Chart</button>
                 </div>
               </div>
 
@@ -1933,11 +1974,11 @@
               <div class="mm-action-tiles">
                 <button type="button" class="mm-action-tile" onclick="quickDetailOrder('BUY')">
                   <span>↗</span>
-                  <span>Long</span>
+                  <span>Higher</span>
                 </button>
                 <button type="button" class="mm-action-tile" onclick="quickDetailOrder('SELL')">
                   <span>↘</span>
-                  <span>Short</span>
+                  <span>Lower</span>
                 </button>
                 <button type="button" class="mm-action-tile" onclick="openCenterDrawer('deposit')">
                   <span>▣</span>
@@ -1945,7 +1986,7 @@
                 </button>
                 <button type="button" class="mm-action-tile" onclick="selectAssetTab(inspectedTokenSym)">
                   <span>•••</span>
-                  <span>More</span>
+                  <span>Chart</span>
                 </button>
               </div>
 
@@ -1967,18 +2008,18 @@
                 </div>
               </div>
 
-              <div class="mm-sticky-buy-bar">
+              <div class="mm-pos-footer-bar">
                 <div>
                   <div style="font-size:13px;color:#9ca3af;">Your position</div>
-                  <div id="mmYourPosVal" style="font-size:16px;font-weight:800;color:#ffffff;font-family:monospace;">$0.00</div>
+                  <div id="mmYourPosVal" style="font-size:17px;font-weight:800;color:#ffffff;font-family:monospace;">$0.00</div>
                 </div>
-                <button type="button" class="mm-lime-buy-btn" onclick="quickDetailOrder('BUY')">🏛 Buy</button>
+                <span class="badge badge-ok" id="mmDetailPosCountBadge">0 Open</span>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- DRAWER 7: SETTINGS (THEME SWITCHER & SIGN OUT MOVED HERE) -->
+        <!-- DRAWER 7: SETTINGS -->
         <div class="center-drawer" id="drawer-settings">
           <div class="card-box">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
@@ -2110,6 +2151,16 @@
     const SVG_FLAG_CA = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'><rect width='24' height='16' fill='%23ffffff'/><rect width='6' height='16' x='0' fill='%23dc2626'/><rect width='6' height='16' x='18' fill='%23dc2626'/><circle cx='12' cy='8' r='3' fill='%23dc2626'/></svg>";
     const SVG_FLAG_NZ = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'><rect width='24' height='16' fill='%2300247d'/><rect width='12' height='8' fill='%231e3a8a'/><path d='M0 0L12 8M12 0L0 8' stroke='%23ffffff' stroke-width='2'/><circle cx='18' cy='8' r='1.4' fill='%23dc2626' stroke='%23ffffff' stroke-width='0.6'/></svg>";
 
+    const SVG_ETH_MARK = "<svg viewBox='0 0 24 24' width='21' height='21' fill='none' aria-hidden='true'><polygon points='12,2.2 6.2,12 12,15.5 17.8,12' fill='#ffffff'/><polygon points='12,16.9 6.2,13.4 12,21.8 17.8,13.4' fill='#e0e7ff'/></svg>";
+    const SVG_SOL_MARK = "<svg viewBox='0 0 24 24' width='22' height='22' fill='none' aria-hidden='true'><defs><linearGradient id='solGradMain' x1='0' y1='0' x2='24' y2='24' gradientUnits='userSpaceOnUse'><stop offset='0%' stop-color='#9945ff'/><stop offset='52%' stop-color='#19fb9b'/><stop offset='100%' stop-color='#00ffa3'/></linearGradient></defs><path d='M5.5 6.2h12.2l-1.7 2.2H3.8l1.7-2.2zm2.5 4.7h12.2l-1.7 2.2H6.3l1.7-2.2zm-2.5 4.7h12.2l-1.7 2.2H3.8l1.7-2.2z' fill='url(#solGradMain)'/></svg>";
+    const SVG_BNB_MARK = "<svg viewBox='0 0 24 24' width='21' height='21' fill='none' aria-hidden='true'><path d='M12 3.2L15.4 6.6L9.8 12.2L6.4 8.8L12 3.2ZM17.2 8.4L20.6 11.8L12 20.4L8.6 17L17.2 8.4ZM12 9.6L14.4 12L12 14.4L9.6 12L12 9.6ZM4.6 10.6L6.8 12.8L4.6 15L2.4 12.8L4.6 10.6ZM19.4 10.6L21.6 12.8L19.4 15L17.2 12.8L19.4 10.6Z' fill='#ffffff'/></svg>";
+    const SVG_PEPE_MARK = "<svg viewBox='0 0 24 24' width='24' height='24' fill='none' aria-hidden='true'><circle cx='8.8' cy='9.2' r='2.5' fill='#ffffff'/><circle cx='15.2' cy='9.2' r='2.5' fill='#ffffff'/><circle cx='9.3' cy='9.4' r='1.05' fill='#111827'/><circle cx='14.7' cy='9.4' r='1.05' fill='#111827'/><path d='M6.5 14.5c2.2 2.2 8.8 2.2 11 0' stroke='#991b1b' stroke-width='2.1' stroke-linecap='round'/></svg>";
+
+    const SVG_SUB_BTC = "<svg viewBox='0 0 16 16' width='11' height='11' fill='none' aria-hidden='true'><text x='8' y='11.8' text-anchor='middle' fill='#ffffff' font-size='10.5' font-weight='900' font-family='sans-serif'>₿</text></svg>";
+    const SVG_SUB_ETH = "<svg viewBox='0 0 16 16' width='11' height='11' fill='none' aria-hidden='true'><polygon points='8,2.2 4.6,8 8,10.1 11.4,8' fill='#ffffff'/><polygon points='8,11 4.6,8.9 8,13.8 11.4,8.9' fill='#e0e7ff'/></svg>";
+    const SVG_SUB_SOL = "<svg viewBox='0 0 16 16' width='12' height='12' fill='none' aria-hidden='true'><defs><linearGradient id='solSubG' x1='0' y1='0' x2='16' y2='16' gradientUnits='userSpaceOnUse'><stop offset='0%' stop-color='#9945ff'/><stop offset='100%' stop-color='#14f195'/></linearGradient></defs><path d='M3.5 4.2h8.5l-1.1 1.5H2.4l1.1-1.5zm1.7 3.2h8.5l-1.1 1.5H4.1l1.1-1.5zm-1.7 3.2h8.5l-1.1 1.5H2.4l1.1-1.5z' fill='url(#solSubG)'/></svg>";
+    const SVG_SUB_BNB = "<svg viewBox='0 0 16 16' width='11' height='11' fill='none' aria-hidden='true'><path d='M8 2.2L10.3 4.5L6.5 8.3L4.2 6L8 2.2ZM11.5 5.7L13.8 8L8 13.8L5.7 11.5L11.5 5.7ZM8 6.5L9.5 8L8 9.5L6.5 8L8 6.5Z' fill='#ffffff'/></svg>";
+
     const CORE_ASSETS = [
       { sym: "EURUSD", label: "EUR/USD", sublabel: "Euro / US dollar", group: "Forex", flagA: SVG_FLAG_EU, flagB: SVG_FLAG_US, tag: "FX", grad: "linear-gradient(135deg,#1d4ed8,#0284c7)", price: 1.08611, dec: 5, vol: 0.0004, scale: 100000, payout: 86, tv: "FX:EURUSD", bidQty: "1 M", askQty: "1 M" },
       { sym: "XAUUSD", label: "Silver / Gold", sublabel: "Precious Spot Pair", group: "Forex", flagA: SVG_FLAG_AU, flagB: SVG_FLAG_US, tag: "GLD", grad: "linear-gradient(135deg,#d97706,#fbbf24)", price: 25.59003, dec: 5, vol: 0.015, scale: 1000, payout: 88, tv: "OANDA:XAGUSD", bidQty: "500 K", askQty: "500 K" },
@@ -2118,11 +2169,11 @@
     ];
 
     const EXTRA_MARKERS = [
-      ["MUSD", "MetaMask USD", "mUSD • $40.43M cap", "Crypto", "$", "mUSD", 1.0000, 2, "2.5 M", "1.8 M", null, null],
       ["ETHUSD", "Ethereum", "$201B cap • $18B vol", "Crypto", "Ξ", "ETH", 1646.27, 2, "45.0", "30.5", null, null],
       ["SOLUSD", "Solana", "$42B cap • $2B vol", "Crypto", "◎", "SOL", 70.45, 2, "320", "410", null, null],
       ["BNBUSD", "Binance Coin", "$74B cap • $590M vol", "Crypto", "◆", "BNB", 558.30, 2, "65.4", "42.0", null, null],
       ["PEPEUSD", "Pepe", "$1B cap • $280M vol", "Crypto", "🐸", "PEPE", 0.00003359, 8, "50 M", "35 M", null, null],
+      ["MUSD", "MetaMask USD", "mUSD • $40.43M cap", "Crypto", "$", "mUSD", 1.0000, 2, "2.5 M", "1.8 M", null, null],
       ["USDJPY", "USD/JPY", "US dollar / Japanese yen", "Forex", "¥", "JPY", 151.376, 3, "500 K", "500 K", SVG_FLAG_US, SVG_FLAG_JP],
       ["USDCHF", "USD/CHF", "US dollar / Swiss franc", "Forex", "₣", "CHF", 0.8812, 5, "500 K", "500 K", SVG_FLAG_US, SVG_FLAG_CH],
       ["AUDUSD", "AUD/USD", "Australian dollar / US dollar", "Forex", "A$", "AUD", 0.6540, 5, "1 M", "500 K", SVG_FLAG_AU, SVG_FLAG_US],
@@ -2167,12 +2218,12 @@
     ];
 
     const CUSTOM_LOGO_STYLES = {
-      BTCUSD: { grad: "", glyph: "₿", sub: "₿", isCrypto: true, isBtc: true },
-      ETHUSD: { grad: "", glyph: "Ξ", sub: "Ξ", isCrypto: true, isEth: true },
-      SOLUSD: { grad: "", glyph: "◎", sub: "◎", isCrypto: true, isSol: true },
-      BNBUSD: { grad: "", glyph: "◆", sub: "◆", isCrypto: true, isBnb: true },
-      MUSD: { grad: "linear-gradient(135deg,#0284c7,#f97316)", glyph: "$", sub: "Ξ", isCrypto: true },
-      PEPEUSD: { grad: "", glyph: "🐸", sub: "Ξ", isPepe: true },
+      BTCUSD: { grad: "", glyph: "₿", subHtml: SVG_SUB_BTC, isCrypto: true, isBtc: true },
+      ETHUSD: { grad: "", glyph: SVG_ETH_MARK, subHtml: SVG_SUB_ETH, isCrypto: true, isEth: true },
+      SOLUSD: { grad: "", glyph: SVG_SOL_MARK, subHtml: SVG_SUB_SOL, isCrypto: true, isSol: true },
+      BNBUSD: { grad: "", glyph: SVG_BNB_MARK, subHtml: SVG_SUB_BNB, isCrypto: true, isBnb: true },
+      PEPEUSD: { grad: "", glyph: SVG_PEPE_MARK, subHtml: SVG_SUB_ETH, isCrypto: true, isPepe: true },
+      MUSD: { grad: "linear-gradient(135deg,#0284c7,#f97316)", glyph: "$", subHtml: SVG_SUB_ETH, isCrypto: true },
       XRPUSD: { grad: "linear-gradient(135deg,#0f172a,#0284c7)", glyph: "✕", sub: "✕", isCrypto: true },
       ADAUSD: { grad: "linear-gradient(135deg,#0284c7,#38bdf8)", glyph: "◈", sub: "◈", isCrypto: true },
       DOGEUSD: { grad: "linear-gradient(135deg,#d97706,#fbbf24)", glyph: "Ð", sub: "Ð", isCrypto: true },
@@ -2245,7 +2296,7 @@
       }
       const grad = custom?.grad || meta.grad;
       const glyph = custom?.glyph || meta.badge;
-      const subGlyph = custom?.sub || (meta.group === "Crypto" ? "Ξ" : "FX");
+      const subContent = custom?.subHtml || (custom?.sub || (meta.group === "Crypto" ? "Ξ" : "FX"));
       const extraCls = [
         custom?.isCrypto || meta.group === "Crypto" ? "is-crypto" : "",
         custom?.isBtc ? "is-btc" : "",
@@ -2259,7 +2310,7 @@
       return `
         <span class="marker-logo-badge ${extraCls}" style="${grad ? `background:${grad};` : ""}" title="${meta.label} (${meta.sym})">
           <span class="logo-glyph">${glyph}</span>
-          <span class="logo-sub-badge">${subGlyph}</span>
+          <span class="logo-sub-badge">${subContent}</span>
         </span>
       `;
     }
@@ -2286,6 +2337,7 @@
     let activeSymbol = "EURUSD";
     let inspectedTokenSym = "BTCUSD";
     let activeDetailRange = "1D";
+    let activeMarketGroup = "ALL";
     let starredSyms = new Set(["BTCUSD", "ETHUSD", "SOLUSD", "BNBUSD", "PEPEUSD"]);
     let activeTimeframe = "15";
     let activeGlamourTheme = "dark";
@@ -2672,6 +2724,14 @@
       drawPortfolioEquityCurve();
     }
 
+    function setMarketGroupFilter(grp) {
+      activeMarketGroup = grp;
+      document.querySelectorAll("#mmGroupFilterRow .filter-pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-mgroup") === grp);
+      });
+      renderMarketScreenshotUI(loadDB(), currentClient);
+    }
+
     function formatCurrencyCode(amount, ccy) {
       const num = Number(amount || 0);
       const prefix = { USD: "$", EUR: "€", GBP: "£", NGN: "₦", JPY: "¥" }[ccy] || "";
@@ -2944,42 +3004,61 @@
         }).join("");
       }
 
-      const wlSyms = ["BTCUSD", "ETHUSD", "SOLUSD", "BNBUSD", "PEPEUSD", ...ALL_50_MARKERS.slice(0, 10).map((x) => x.sym)];
-      const uniqueWl = [...new Set(wlSyms)];
+      const query = ($id("mmSearchInp")?.value || "").trim().toLowerCase();
+      const baseWlSyms = ["BTCUSD", "ETHUSD", "SOLUSD", "BNBUSD", "PEPEUSD", ...ALL_50_MARKERS.slice(0, 12).map((x) => x.sym)];
+      const filteredMarkets = [...new Set(baseWlSyms)]
+        .map((sym) => getAsset(sym))
+        .filter((m) => m && m.label && m.sym)
+        .filter((m) => activeMarketGroup === "ALL" || m.group === activeMarketGroup)
+        .filter((m) => {
+          if (!query) return true;
+          return (
+            m.sym.toLowerCase().includes(query) ||
+            m.label.toLowerCase().includes(query) ||
+            (m.sublabel || "").toLowerCase().includes(query) ||
+            (m.tag || "").toLowerCase().includes(query)
+          );
+        });
+
+      if ($id("mmWatchlistCapNote")) {
+        $id("mmWatchlistCapNote").textContent = `${filteredMarkets.length} Markets`;
+      }
+
       const wlBox = $id("mmWatchlistRows");
       if (wlBox) {
-        wlBox.innerHTML = uniqueWl.map((sym) => {
-          const m = getAsset(sym);
-          const curPx = livePrices[m.sym] ?? m.price;
-          const openPx = openPrices[m.sym] || curPx;
-          const pct = openPx > 0 ? +(((curPx - openPx) / openPx) * 100).toFixed(2) : -1.02;
-          const isStar = starredSyms.has(sym);
-          const formattedPx = m.dec >= 6
-            ? `$${curPx.toFixed(m.dec)}`
-            : `$${curPx.toLocaleString("en-US", { minimumFractionDigits: Math.min(2, m.dec), maximumFractionDigits: Math.max(2, m.dec) })}`;
+        wlBox.innerHTML = filteredMarkets.length
+          ? filteredMarkets.map((m) => {
+              const curPx = livePrices[m.sym] ?? m.price;
+              const openPx = openPrices[m.sym] || curPx;
+              const pct = openPx > 0 ? +(((curPx - openPx) / openPx) * 100).toFixed(2) : -1.02;
+              const isStar = starredSyms.has(m.sym);
+              const formattedPx = m.dec >= 6
+                ? `$${curPx.toFixed(m.dec)}`
+                : `$${curPx.toLocaleString("en-US", { minimumFractionDigits: Math.min(2, m.dec), maximumFractionDigits: Math.max(2, m.dec) })}`;
 
-          return `
-            <div class="mm-wl-row" onclick="inspectMarketToken('${m.sym}')">
-              <div class="mm-token-left">
-                ${renderMarkerLogo(m)}
-                <div>
-                  <div class="mm-token-name" style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                    <span>${m.label}</span>
-                    ${renderFlagPairHtml(m)}
+              return `
+                <div class="mm-wl-row" onclick="inspectMarketToken('${m.sym}')">
+                  <div class="mm-token-left">
+                    ${renderMarkerLogo(m)}
+                    <div>
+                      <div class="mm-token-name" style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <span>${m.label}</span>
+                        ${renderFlagPairHtml(m)}
+                      </div>
+                      <div class="mm-token-sub">${m.sublabel}</div>
+                    </div>
                   </div>
-                  <div class="mm-token-sub">${m.sublabel}</div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div style="text-align:right;font-family:monospace;">
+                      <div style="font-size:15px;font-weight:700;color:#ffffff;">${formattedPx}</div>
+                      <div style="font-size:13px;font-weight:700;color:${pct >= 0 ? "#16c784" : "#ea3943"};">${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%</div>
+                    </div>
+                    <button type="button" class="mm-star-btn ${isStar ? "starred" : ""}" onclick="toggleWatchStar('${m.sym}', event)">★</button>
+                  </div>
                 </div>
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;">
-                <div style="text-align:right;font-family:monospace;">
-                  <div style="font-size:15px;font-weight:700;color:#ffffff;">${formattedPx}</div>
-                  <div style="font-size:13px;font-weight:700;color:${pct >= 0 ? "#16c784" : "#ea3943"};">${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%</div>
-                </div>
-                <button type="button" class="mm-star-btn ${isStar ? "starred" : ""}" onclick="toggleWatchStar('${m.sym}', event)">★</button>
-              </div>
-            </div>
-          `;
-        }).join("");
+              `;
+            }).join("")
+          : `<div style="padding:14px;color:#9ca3af;font-size:13px;">No matching markets found.</div>`;
       }
 
       const det = getAsset(inspectedTokenSym);
@@ -3012,6 +3091,7 @@
       const myPosForDet = (db.positions || []).filter((p) => p.clientId === cliRecord?.id && p.sym === det.sym);
       const detPosVal = myPosForDet.reduce((sum, p) => sum + Math.max(0, Number(p.lots || 0) * 1000 + calcPosPnl(p, cliRecord)), 0);
       if ($id("mmYourPosVal")) $id("mmYourPosVal").textContent = `$${detPosVal.toFixed(2)}`;
+      if ($id("mmDetailPosCountBadge")) $id("mmDetailPosCountBadge").textContent = `${myPosForDet.length} Open`;
 
       drawDetailSparkline(det.sym, isUp);
     }
