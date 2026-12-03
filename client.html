@@ -24,7 +24,6 @@
       --green: #16c784;
       --green-dark: #0f9d66;
       --red: #ea3943;
-      --red-dark: #c52831;
       --orange: #f97316;
       --lime: #a3e635;
       --bg-overlay:
@@ -127,7 +126,7 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* BROKER OWNER BACKGROUND IMAGE LAYER */
+    /* BROKER OWNER BACKGROUND LAYER */
     #ownerBgLayer {
       position: fixed;
       inset: 0;
@@ -137,7 +136,7 @@
       background-position: center;
       background-repeat: no-repeat;
       opacity: 0;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.35s ease;
     }
     #ownerBgLayer.has-image { opacity: 0.34; }
     #ownerBgLayer::after {
@@ -154,6 +153,11 @@
       pointer-events: none;
       opacity: 0.42;
       filter: saturate(1.15) contrast(1.08);
+      animation: subtleBgBreath 9s ease-in-out infinite;
+    }
+    @keyframes subtleBgBreath {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
     }
     body.theme-white-plain #mainBgChartLayer { opacity: 0.16; filter: saturate(0.85) contrast(1.02); }
     body.theme-water-glamour #mainBgChartLayer { opacity: 0.36; filter: hue-rotate(12deg) saturate(1.25); }
@@ -217,10 +221,10 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    #authGateScreen {
+    #authGateScreen, #idleLockScreen {
       position: fixed;
       inset: 0;
-      z-index: 200;
+      z-index: 220;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -229,14 +233,15 @@
         radial-gradient(circle at 18% 20%, rgba(225, 29, 72, 0.28), transparent 45%),
         radial-gradient(circle at 82% 25%, rgba(245, 158, 11, 0.26), transparent 45%),
         radial-gradient(circle at 50% 85%, rgba(37, 99, 235, 0.28), transparent 50%),
-        linear-gradient(150deg, rgba(5, 8, 17, 0.88) 0%, rgba(9, 19, 38, 0.90) 55%, rgba(20, 8, 24, 0.92) 100%);
-      backdrop-filter: blur(16px);
+        linear-gradient(150deg, rgba(5, 8, 17, 0.90) 0%, rgba(9, 19, 38, 0.92) 55%, rgba(20, 8, 24, 0.94) 100%);
+      backdrop-filter: blur(18px);
     }
+    #idleLockScreen { display: none; z-index: 260; }
 
     .auth-card {
       width: 100%;
       max-width: 455px;
-      background: linear-gradient(165deg, rgba(15, 23, 42, 0.94), rgba(10, 15, 28, 0.97));
+      background: linear-gradient(165deg, rgba(15, 23, 42, 0.95), rgba(10, 15, 28, 0.98));
       color: #f8fafc;
       border: 1px solid rgba(251, 191, 36, 0.48);
       border-radius: 18px;
@@ -245,7 +250,11 @@
         0 24px 64px rgba(0, 0, 0, 0.75),
         0 0 32px rgba(225, 29, 72, 0.18),
         inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      backdrop-filter: blur(18px);
+      animation: cardPopIn 0.24s ease;
+    }
+    @keyframes cardPopIn {
+      from { opacity: 0; transform: scale(0.97) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     label {
@@ -284,12 +293,14 @@
       font-weight: 700;
       cursor: pointer;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      transition: transform 0.12s ease, filter 0.15s ease;
     }
     body.theme-water-glamour .btn {
       border-color: rgba(103, 232, 249, 0.45);
       background: linear-gradient(135deg, #0284c7, #06b6d4 58%, #0d9488);
     }
     .btn:hover { filter: brightness(1.09); }
+    .btn:active { transform: scale(0.98); }
     .btn-green { background: linear-gradient(180deg, var(--green), var(--green-dark)); border-color: rgba(110, 231, 183, 0.42); }
     .btn-red { background: linear-gradient(180deg, var(--crimson), #9f1239); border-color: rgba(253, 164, 175, 0.42); }
     .btn-ghost {
@@ -312,6 +323,7 @@
       padding: 5px 10px;
       border-radius: 7px;
       cursor: pointer;
+      transition: background 0.15s ease;
     }
     body.theme-water-glamour .qf-btn {
       background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(14, 165, 233, 0.16));
@@ -400,7 +412,7 @@
       white-space: nowrap;
       transition: all 0.15s ease;
     }
-    .asset-tab:hover { border-color: var(--gold); color: var(--text-strong); }
+    .asset-tab:hover { border-color: var(--gold); color: var(--text-strong); transform: translateY(-1px); }
     .asset-tab.active {
       background: linear-gradient(135deg, rgba(37, 99, 235, 0.25), rgba(225, 29, 72, 0.16), rgba(245, 158, 11, 0.24));
       border-color: var(--gold);
@@ -419,8 +431,8 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 4px;
-      padding: 3px;
-      border-radius: 9px;
+      padding: 4px;
+      border-radius: 10px;
       background: var(--surface-inset);
       border: 1px solid var(--border);
     }
@@ -429,9 +441,9 @@
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 800;
-      padding: 5px 8px;
+      padding: 6px 10px;
       border-radius: 7px;
       cursor: pointer;
       white-space: nowrap;
@@ -657,8 +669,11 @@
       padding: 18px 20px;
       overflow-y: auto;
     }
-    .center-drawer.open { display: block; animation: fadeIn 0.16s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .center-drawer.open { display: block; animation: drawerSlideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes drawerSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .card-box {
       background: var(--card-bg);
@@ -695,20 +710,6 @@
       align-items: center;
       gap: 6px;
     }
-    .mm-token-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 6px;
-      border-radius: 12px;
-      cursor: pointer;
-      transition: background 0.14s ease;
-    }
-    .mm-token-row:hover { background: rgba(255, 255, 255, 0.05); }
-    .mm-token-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .mm-token-name { font-size: 15px; font-weight: 700; color: #ffffff; line-height: 1.25; }
-    .mm-token-sub { font-size: 13px; font-family: monospace; color: #9ca3af; margin-top: 2px; }
     .mm-buy-pill {
       background: #1a1c21;
       color: #e5e7eb;
@@ -736,7 +737,7 @@
       cursor: pointer;
       transition: border-color 0.15s ease, transform 0.15s ease;
     }
-    .mm-perp-card:hover { border-color: rgba(255, 255, 255, 0.22); transform: translateY(-1px); }
+    .mm-perp-card:hover { border-color: rgba(255, 255, 255, 0.22); transform: translateY(-2px); }
     .mm-perp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .mm-lev-pill {
       display: inline-block;
@@ -758,8 +759,12 @@
       padding: 10px 6px;
       border-radius: 12px;
       cursor: pointer;
+      transition: background 0.14s ease;
     }
     .mm-wl-row:hover { background: rgba(255, 255, 255, 0.05); }
+    .mm-token-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .mm-token-name { font-size: 15px; font-weight: 700; color: #ffffff; line-height: 1.25; }
+    .mm-token-sub { font-size: 13px; font-family: monospace; color: #9ca3af; margin-top: 2px; }
     .mm-star-btn {
       background: transparent;
       border: none;
@@ -815,10 +820,12 @@
       border-top: 1px solid rgba(255, 255, 255, 0.10);
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
+      gap: 12px;
     }
     .mm-lime-buy-btn {
       flex: 1;
+      max-width: 280px;
       background: #a3e635;
       color: #050608;
       border: none;
@@ -829,18 +836,96 @@
       cursor: pointer;
     }
     .mm-lime-buy-btn:hover { filter: brightness(1.06); }
-    .mm-bolt-btn {
-      width: 46px;
-      height: 46px;
-      border-radius: 999px;
-      border: none;
-      background: #1a1c21;
-      color: #a3e635;
-      font-size: 18px;
-      font-weight: 900;
-      cursor: pointer;
-      flex-shrink: 0;
+
+    /* BADGES, FLAGS & ORIGINAL COIN EMBLEMS */
+    .sym-badge { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+    .flag-svg-icon {
+      width: 22px;
+      height: 15px;
+      border-radius: 3px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: inline-block;
+      vertical-align: middle;
     }
+    .flag-pair-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .marker-logo-badge {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: -0.02em;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      overflow: visible;
+    }
+    .marker-logo-badge .logo-glyph {
+      position: relative;
+      z-index: 2;
+      line-height: 1;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+    .marker-logo-badge .logo-sub-badge {
+      position: absolute;
+      bottom: -3px;
+      right: -3px;
+      z-index: 3;
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      background: #1d4ed8;
+      color: #ffffff;
+      border: 1.5px solid #050608;
+      font-size: 8px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .marker-logo-badge.is-crypto { font-size: 16px; }
+    .marker-logo-badge.is-btc {
+      background: radial-gradient(circle at 30% 30%, #fde047, #f7931a 62%, #b45309);
+      box-shadow: 0 0 14px rgba(247, 147, 26, 0.45);
+    }
+    .marker-logo-badge.is-eth {
+      background: linear-gradient(135deg, #627eea, #4f46e5);
+      box-shadow: 0 0 14px rgba(98, 126, 234, 0.45);
+    }
+    .marker-logo-badge.is-sol {
+      background: linear-gradient(135deg, #9945ff, #14f195);
+      box-shadow: 0 0 14px rgba(20, 241, 149, 0.35);
+    }
+    .marker-logo-badge.is-bnb {
+      background: linear-gradient(135deg, #f3ba2f, #d97706);
+      box-shadow: 0 0 14px rgba(243, 186, 47, 0.42);
+    }
+    .marker-logo-badge.is-pepe { background: radial-gradient(circle at 35% 30%, #4ade80, #16a34a 70%, #14532d); font-size: 15px; }
+    .marker-logo-badge.is-stock-apple { background: linear-gradient(145deg, #334155, #0f172a); font-size: 15px; }
+    .marker-logo-badge.is-stock-msft {
+      background: #0f172a;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      padding: 8px;
+      gap: 2px;
+    }
+    .marker-logo-badge.is-stock-msft span { border-radius: 1.5px; display: block; }
 
     .margin-ledger-card {
       padding: 14px 16px;
@@ -1011,61 +1096,6 @@
     }
     tbody tr:hover { background: rgba(251, 191, 36, 0.08); }
 
-    .sym-badge { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
-
-    .marker-logo-badge {
-      position: relative;
-      width: 38px;
-      height: 38px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      color: #ffffff;
-      font-weight: 900;
-      font-size: 12px;
-      letter-spacing: -0.02em;
-      border: 1.5px solid rgba(255, 255, 255, 0.28);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      overflow: visible;
-    }
-    .marker-logo-badge .logo-glyph {
-      position: relative;
-      z-index: 2;
-      line-height: 1;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-    }
-    .marker-logo-badge .logo-sub-badge {
-      position: absolute;
-      bottom: -3px;
-      right: -3px;
-      z-index: 3;
-      width: 15px;
-      height: 15px;
-      border-radius: 999px;
-      background: #1d4ed8;
-      color: #ffffff;
-      border: 1.5px solid #050608;
-      font-size: 8px;
-      font-weight: 900;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .marker-logo-badge.is-crypto { font-size: 16px; }
-    .marker-logo-badge.is-pepe { background: radial-gradient(circle at 35% 30%, #4ade80, #16a34a 70%, #14532d); font-size: 15px; }
-    .marker-logo-badge.is-stock-apple { background: linear-gradient(145deg, #334155, #0f172a); font-size: 15px; }
-    .marker-logo-badge.is-stock-msft {
-      background: #0f172a;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1fr;
-      padding: 8px;
-      gap: 2px;
-    }
-    .marker-logo-badge.is-stock-msft span { border-radius: 1.5px; display: block; }
-
     .qc-right {
       background: var(--right-bg);
       border-left: 1px solid var(--border);
@@ -1201,6 +1231,11 @@
       border: 1px solid var(--border-soft);
       background: var(--surface-inset);
       font-size: 12.5px;
+      animation: msgFadeIn 0.2s ease;
+    }
+    @keyframes msgFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .chat-meta {
       display: flex;
@@ -1299,10 +1334,11 @@
     </div>
     <div id="splashTimeGreeting" style="font-size:13px;font-weight:700;color:#38bdf8;text-transform:uppercase;letter-spacing:0.05em;">Welcome</div>
     <div id="splashBrandTitle" style="font-size:25px;font-weight:900;color:#fbbf24;margin-top:4px;">MFX Options</div>
-    <div style="font-size:12px;color:#cbd5e1;margin-top:5px;">Initializing Glamour Candlestick Desk & Secure OTP Gate...</div>
+    <div style="font-size:12px;color:#cbd5e1;margin-top:5px;">Initializing Automated Candlestick Desk & Secure OTP Gate...</div>
     <div class="splash-spinner"></div>
   </div>
 
+  <!-- INITIAL CLIENT LOGIN + OTP GATE -->
   <div id="authGateScreen">
     <div class="auth-card">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
@@ -1310,7 +1346,7 @@
         <div id="gateLogoFb" class="qc-brand-fb" style="width:44px;height:44px;font-size:20px;border-radius:11px;">M</div>
         <div>
           <div style="font-size:18px;font-weight:800;color:#fbbf24;" id="gateBrandTitle">MFX Options</div>
-          <div style="font-size:12px;color:#94a3b8;">Client Portal • Email, Password & OTP Verification</div>
+          <div style="font-size:12px;color:#94a3b8;">Verified Client Portal • Email, Password & OTP</div>
         </div>
       </div>
 
@@ -1365,6 +1401,40 @@
     </div>
   </div>
 
+  <!-- 5-MINUTE INACTIVITY SESSION LOCK OVERLAY -->
+  <div id="idleLockScreen">
+    <div class="auth-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+        <div>
+          <span class="badge badge-warn">Session Locked • 5 Min Idle</span>
+          <div style="font-size:18px;font-weight:800;color:#fbbf24;margin-top:6px;">Re-Enter Credentials to Unlock</div>
+          <div style="font-size:12px;color:#94a3b8;margin-top:2px;">Your session locked after 5 minutes away from the page.</div>
+        </div>
+      </div>
+
+      <form id="idleUnlockForm">
+        <div style="margin-bottom:11px;">
+          <label for="unlockEmailInp">Account Email</label>
+          <input type="email" id="unlockEmailInp" required autocomplete="username" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label for="unlockPassInp">Account Password</label>
+          <input type="password" id="unlockPassInp" placeholder="Re-enter password" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-green" style="width:100%;padding:11px;">
+          Unlock Terminal →
+        </button>
+      </form>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.18);">
+        <span style="font-size:11px;color:#94a3b8;">Protected by 300s auto-lock</span>
+        <button type="button" class="qf-btn" onclick="logoutClient()">Switch Account</button>
+      </div>
+      <div id="unlockErrorMsg" style="margin-top:8px;font-size:12px;font-weight:700;color:#f87171;min-height:16px;"></div>
+    </div>
+  </div>
+
+  <!-- MAIN CLIENT TERMINAL -->
   <div id="appRoot">
     <header class="qc-topbar">
       <div class="qc-top-left">
@@ -1378,32 +1448,36 @@
         </div>
 
         <button type="button" class="asset-tab active" data-sym="EURUSD" onclick="selectAssetTab('EURUSD')">
+          <span class="flag-pair-cluster" aria-hidden="true">
+            <img class="flag-svg-icon" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'><rect width='24' height='16' fill='%23003399'/><circle cx='12' cy='8' r='4.5' fill='none' stroke='%23ffcc00' stroke-width='1.2' stroke-dasharray='1 1.36'/></svg>" alt="EU" />
+            <img class="flag-svg-icon" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'><rect width='24' height='16' fill='%23ffffff'/><rect width='24' height='2.2' y='0' fill='%23b91c1c'/><rect width='24' height='2.2' y='4.4' fill='%23b91c1c'/><rect width='24' height='2.2' y='8.8' fill='%23b91c1c'/><rect width='24' height='2.2' y='13.2' fill='%23b91c1c'/><rect width='10' height='9' fill='%231d4ed8'/></svg>" alt="US" />
+          </span>
           <div><span>EUR/USD</span><small>FX • 86%</small></div>
         </button>
+
         <button type="button" class="asset-tab" data-sym="XAUUSD" onclick="selectAssetTab('XAUUSD')">
-          <div><span>Silver / Gold</span><small>Commodity • 88%</small></div>
+          <span class="flag-pair-cluster" aria-hidden="true">
+            <img class="flag-svg-icon" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'><rect width='24' height='16' fill='%23f59e0b'/><circle cx='12' cy='8' r='4.5' fill='%23fef08a'/></svg>" alt="AU" />
+            <img class="flag-svg-icon" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'><rect width='24' height='16' fill='%23ffffff'/><rect width='24' height='2.2' y='0' fill='%23b91c1c'/><rect width='24' height='2.2' y='4.4' fill='%23b91c1c'/><rect width='24' height='2.2' y='8.8' fill='%23b91c1c'/><rect width='24' height='2.2' y='13.2' fill='%23b91c1c'/><rect width='10' height='9' fill='%231d4ed8'/></svg>" alt="US" />
+          </span>
+          <div><span>Silver / Gold</span><small>Spot • 88%</small></div>
         </button>
+
         <button type="button" class="asset-tab" data-sym="BTCUSD" onclick="selectAssetTab('BTCUSD')">
           <div><span>₿ BTC/USD</span><small>Crypto • 91%</small></div>
         </button>
+
         <button type="button" class="asset-tab" data-sym="GBPUSD" onclick="selectAssetTab('GBPUSD')">
+          <span class="flag-pair-cluster" aria-hidden="true">
+            <img class="flag-svg-icon" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'><rect width='24' height='16' fill='%231e3a8a'/><path d='M0 0L24 16M24 0L0 16' stroke='%23ffffff' stroke-width='3'/><path d='M0 0L24 16M24 0L0 16' stroke='%23dc2626' stroke-width='1.5'/><path d='M12 0V16M0 8H24' stroke='%23ffffff' stroke-width='5'/><path d='M12 0V16M0 8H24' stroke='%23dc2626' stroke-width='2.6'/></svg>" alt="GB" />
+            <img class="flag-svg-icon" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'><rect width='24' height='16' fill='%23ffffff'/><rect width='24' height='2.2' y='0' fill='%23b91c1c'/><rect width='24' height='2.2' y='4.4' fill='%23b91c1c'/><rect width='24' height='2.2' y='8.8' fill='%23b91c1c'/><rect width='24' height='2.2' y='13.2' fill='%23b91c1c'/><rect width='10' height='9' fill='%231d4ed8'/></svg>" alt="US" />
+          </span>
           <div><span>GBP/USD</span><small>FX • 85%</small></div>
         </button>
       </div>
 
       <div class="qc-top-right">
-        <div class="theme-switch-group" role="group" aria-label="Terminal Theme Selector">
-          <button type="button" class="theme-btn active" id="themeDarkGlamourBtn" onclick="applyGlamourTheme('dark')">
-            Dark Glamour Theme
-          </button>
-          <button type="button" class="theme-btn" id="themeWhitePlainBtn" onclick="applyGlamourTheme('white-plain')">
-            White Plain Glamour Theme
-          </button>
-          <button type="button" class="theme-btn" id="themeWaterGlamourBtn" onclick="applyGlamourTheme('water-glamour')">
-            Water Glamour Theme
-          </button>
-        </div>
-
+        <span class="badge badge-ok" title="Automated Real-Time Feed & Vault Protection">Verified Feed</span>
         <span class="mgr-tag-chip" id="topMgrTagChip">Manager: mgr_a</span>
 
         <div class="bal-stack">
@@ -1412,7 +1486,6 @@
         </div>
 
         <button type="button" class="btn-deposit-top" onclick="openCenterDrawer('deposit')">Deposit</button>
-        <button type="button" class="btn btn-ghost" style="padding:7px 10px;font-size:11px;" onclick="logoutClient()">Sign Out</button>
       </div>
     </header>
 
@@ -1443,6 +1516,10 @@
           <span class="rail-icon">📰</span>
           <span>Market Analysis</span>
         </button>
+        <button type="button" class="rail-btn" id="rail-settings" onclick="openCenterDrawer('settings')">
+          <span class="rail-icon">⚙</span>
+          <span>Settings</span>
+        </button>
       </aside>
 
       <main class="qc-center">
@@ -1463,7 +1540,7 @@
           </div>
 
           <div style="display:flex;align-items:center;gap:8px;">
-            <span id="midLiveQuoteDisp" style="font-family:monospace;font-weight:800;font-size:14.5px;color:var(--gold);padding:5px 10px;background:var(--surface-inset);border:1px solid var(--border);border-radius:7px;">1.08500</span>
+            <span id="midLiveQuoteDisp" style="font-family:monospace;font-weight:800;font-size:14.5px;color:var(--gold);padding:5px 10px;background:var(--surface-inset);border:1px solid var(--border);border-radius:7px;">1.08611</span>
             <button type="button" class="btn btn-ghost" style="padding:7px 12px;font-size:11.5px;" onclick="openCenterDrawer('portfolio')">
               Open Positions (<span id="midOpenCount">0</span>)
             </button>
@@ -1472,7 +1549,7 @@
 
         <div class="chart-toolbar">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="live-pulse-pill"><span class="pulse-dot"></span>LIVE FEED</span>
+            <span class="live-pulse-pill"><span class="pulse-dot"></span>AUTOMATED LIVE STREAM</span>
             <span id="chartActivePairLabel" style="font-size:12px;font-weight:800;color:var(--gold-ink);">EUR/USD • 15m</span>
           </div>
           <div class="tf-group" id="timeframeGroup">
@@ -1607,7 +1684,7 @@
               <thead>
                 <tr>
                   <th>Ticket</th>
-                  <th>Asset & Logo</th>
+                  <th>Asset & Emblem</th>
                   <th>Direction</th>
                   <th>Lots / Size</th>
                   <th>Entry Price</th>
@@ -1754,7 +1831,7 @@
           </div>
         </div>
 
-        <!-- DRAWER 5: PRIVATE 3-WAY HANGOUT (WITH FILE/PHOTO UPLOAD & VOICE RECORDER) -->
+        <!-- DRAWER 5: PRIVATE 3-WAY HANGOUT -->
         <div class="center-drawer" id="drawer-hangout">
           <div class="card-box">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -1793,30 +1870,20 @@
           </div>
         </div>
 
-        <!-- DRAWER 6: MARKET ANALYSIS (MATCHING PROVIDED SCREENSHOTS + BROKER OWNER BACKGROUND) -->
+        <!-- DRAWER 6: MARKET ANALYSIS (TOKENS REMOVED, BUG BUTTON REMOVED, YOUR POSITION KEPT) -->
         <div class="center-drawer" id="drawer-analysis">
           <div class="mm-market-shell">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
               <div>
                 <span style="font-size:12px;font-weight:800;color:#a3e635;text-transform:uppercase;letter-spacing:0.06em;">Live Market Feed</span>
-                <span id="ownerBgBadge" class="badge" style="margin-left:8px;">Owner BG: Default</span>
+                <span class="badge badge-ok" style="margin-left:8px;">Verified Feed</span>
               </div>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <input type="file" id="ownerBgFileInp" accept="image/*" style="display:none;" onchange="handleOwnerBgUpload(event)" />
-                <button type="button" class="mm-buy-pill" onclick="$id('ownerBgFileInp')?.click()">Set Owner BG Image</button>
-                <button type="button" class="mm-buy-pill" onclick="closeCenterDrawer()">Back to Chart ×</button>
-              </div>
+              <button type="button" class="mm-buy-pill" onclick="closeCenterDrawer()">Back to Chart ×</button>
             </div>
-
-            <div class="mm-section-head">
-              <div class="mm-section-title">Tokens ›</div>
-              <span style="font-size:12px;color:#9ca3af;font-family:monospace;">Tap Buy or Row</span>
-            </div>
-            <div id="mmTokensList"></div>
 
             <div class="mm-section-head">
               <div class="mm-section-title">Perps ›</div>
-              <span style="font-size:12px;color:#9ca3af;font-family:monospace;">Leverage Sparklines</span>
+              <span style="font-size:12px;color:#9ca3af;font-family:monospace;">Automated Sparklines</span>
             </div>
             <div class="mm-perps-grid" id="mmPerpsGrid"></div>
 
@@ -1826,7 +1893,7 @@
             </div>
             <div id="mmWatchlistRows"></div>
 
-            <!-- TOKEN / MARKET DETAIL INSPECTOR (MATCHING DETAIL SCREENSHOTS) -->
+            <!-- MARKET DETAIL INSPECTOR -->
             <div class="mm-detail-panel" id="mmTokenDetailPanel">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
                 <div style="display:flex;align-items:center;gap:10px;">
@@ -1906,7 +1973,54 @@
                   <div id="mmYourPosVal" style="font-size:16px;font-weight:800;color:#ffffff;font-family:monospace;">$0.00</div>
                 </div>
                 <button type="button" class="mm-lime-buy-btn" onclick="quickDetailOrder('BUY')">🏛 Buy</button>
-                <button type="button" class="mm-bolt-btn" title="Instant Long" onclick="quickDetailOrder('BUY')">⚡</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DRAWER 7: SETTINGS (THEME SWITCHER & SIGN OUT MOVED HERE) -->
+        <div class="center-drawer" id="drawer-settings">
+          <div class="card-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+              <div>
+                <h2 style="margin:0;color:var(--gold);font-size:18px;">Terminal Settings & Session Security</h2>
+                <p style="margin:3px 0 0;font-size:12px;color:var(--muted);">Customize your glamour theme, manage 5-minute auto-lock, and sign out.</p>
+              </div>
+              <button type="button" class="btn btn-ghost" onclick="closeCenterDrawer()">Back to Chart ×</button>
+            </div>
+
+            <div class="margin-ledger-card">
+              <div style="font-size:12px;font-weight:800;color:var(--gold);text-transform:uppercase;margin-bottom:8px;">
+                Visual Theme
+              </div>
+              <div class="theme-switch-group" role="group" aria-label="Terminal Theme Selector">
+                <button type="button" class="theme-btn active" id="themeDarkGlamourBtn" onclick="applyGlamourTheme('dark')">
+                  Dark Glamour Theme
+                </button>
+                <button type="button" class="theme-btn" id="themeWhitePlainBtn" onclick="applyGlamourTheme('white-plain')">
+                  White Plain Glamour Theme
+                </button>
+                <button type="button" class="theme-btn" id="themeWaterGlamourBtn" onclick="applyGlamourTheme('water-glamour')">
+                  Water Glamour Theme
+                </button>
+              </div>
+            </div>
+
+            <div class="margin-ledger-card">
+              <div style="font-size:12px;font-weight:800;color:var(--accent);text-transform:uppercase;margin-bottom:8px;">
+                Security & Auto-Lock
+              </div>
+              <div class="margin-row">
+                <span>Idle Lock Timer</span>
+                <strong>5 Minutes (300s)</strong>
+              </div>
+              <div class="margin-row">
+                <span>Idle Countdown</span>
+                <strong id="idleCountdownDisp">05:00</strong>
+              </div>
+              <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-ghost" onclick="lockSessionNow()">Lock Now</button>
+                <button type="button" class="btn btn-red" onclick="logoutClient()">Sign Out</button>
               </div>
             </div>
           </div>
@@ -1985,68 +2099,79 @@
       "metro_owner_background_v1"
     ];
 
+    const IDLE_LIMIT_MS = 5 * 60 * 1000;
+
+    const SVG_FLAG_EU = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'><rect width='24' height='16' fill='%23003399'/><circle cx='12' cy='8' r='4.5' fill='none' stroke='%23ffcc00' stroke-width='1.2' stroke-dasharray='1 1.36'/></svg>";
+    const SVG_FLAG_US = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'><rect width='24' height='16' fill='%23ffffff'/><rect width='24' height='2.2' y='0' fill='%23b91c1c'/><rect width='24' height='2.2' y='4.4' fill='%23b91c1c'/><rect width='24' height='2.2' y='8.8' fill='%23b91c1c'/><rect width='24' height='2.2' y='13.2' fill='%23b91c1c'/><rect width='10' height='9' fill='%231d4ed8'/></svg>";
+    const SVG_FLAG_GB = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'><rect width='24' height='16' fill='%231e3a8a'/><path d='M0 0L24 16M24 0L0 16' stroke='%23ffffff' stroke-width='3'/><path d='M0 0L24 16M24 0L0 16' stroke='%23dc2626' stroke-width='1.5'/><path d='M12 0V16M0 8H24' stroke='%23ffffff' stroke-width='5'/><path d='M12 0V16M0 8H24' stroke='%23dc2626' stroke-width='2.6'/></svg>";
+    const SVG_FLAG_AU = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'><rect width='24' height='16' fill='%2300008b'/><rect width='12' height='8' fill='%231e3a8a'/><path d='M0 0L12 8M12 0L0 8' stroke='%23ffffff' stroke-width='2'/><path d='M6 0V8M0 4H12' stroke='%23dc2626' stroke-width='1.6'/><circle cx='18' cy='5' r='1.3' fill='%23ffffff'/><circle cx='18' cy='12' r='1.3' fill='%23ffffff'/></svg>";
+    const SVG_FLAG_JP = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'><rect width='24' height='16' fill='%23ffffff'/><circle cx='12' cy='8' r='4.2' fill='%23dc2626'/></svg>";
+    const SVG_FLAG_CH = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'><rect width='24' height='16' fill='%23dc2626'/><rect x='10.5' y='3.5' width='3' height='9' fill='%23ffffff'/><rect x='7.5' y='6.5' width='9' height='3' fill='%23ffffff'/></svg>";
+    const SVG_FLAG_CA = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'><rect width='24' height='16' fill='%23ffffff'/><rect width='6' height='16' x='0' fill='%23dc2626'/><rect width='6' height='16' x='18' fill='%23dc2626'/><circle cx='12' cy='8' r='3' fill='%23dc2626'/></svg>";
+    const SVG_FLAG_NZ = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'><rect width='24' height='16' fill='%2300247d'/><rect width='12' height='8' fill='%231e3a8a'/><path d='M0 0L12 8M12 0L0 8' stroke='%23ffffff' stroke-width='2'/><circle cx='18' cy='8' r='1.4' fill='%23dc2626' stroke='%23ffffff' stroke-width='0.6'/></svg>";
+
     const CORE_ASSETS = [
-      { sym: "EURUSD", label: "EUR/USD", sublabel: "Euro / US dollar", group: "Forex", badge: "EU", tag: "FX", grad: "linear-gradient(135deg,#1d4ed8,#0284c7)", price: 1.08611, dec: 5, vol: 0.0004, scale: 100000, payout: 86, tv: "FX:EURUSD", bidQty: "1 M", askQty: "1 M" },
-      { sym: "XAUUSD", label: "Silver / Gold", sublabel: "Precious Spot Pair", group: "Forex", badge: "AU", tag: "GLD", grad: "linear-gradient(135deg,#d97706,#fbbf24)", price: 25.59003, dec: 5, vol: 0.015, scale: 1000, payout: 88, tv: "OANDA:XAGUSD", bidQty: "500 K", askQty: "500 K" },
+      { sym: "EURUSD", label: "EUR/USD", sublabel: "Euro / US dollar", group: "Forex", flagA: SVG_FLAG_EU, flagB: SVG_FLAG_US, tag: "FX", grad: "linear-gradient(135deg,#1d4ed8,#0284c7)", price: 1.08611, dec: 5, vol: 0.0004, scale: 100000, payout: 86, tv: "FX:EURUSD", bidQty: "1 M", askQty: "1 M" },
+      { sym: "XAUUSD", label: "Silver / Gold", sublabel: "Precious Spot Pair", group: "Forex", flagA: SVG_FLAG_AU, flagB: SVG_FLAG_US, tag: "GLD", grad: "linear-gradient(135deg,#d97706,#fbbf24)", price: 25.59003, dec: 5, vol: 0.015, scale: 1000, payout: 88, tv: "OANDA:XAGUSD", bidQty: "500 K", askQty: "500 K" },
       { sym: "BTCUSD", label: "Bitcoin", sublabel: "$1.19T cap • $24.90B vol", group: "Crypto", badge: "₿", tag: "BTC", grad: "radial-gradient(circle at 30% 30%,#fde047,#f7931a 62%,#b45309)", price: 58970.13, dec: 2, vol: 140, scale: 1, payout: 91, tv: "BINANCE:BTCUSDT", bidQty: "10.2", askQty: "5.8" },
-      { sym: "GBPUSD", label: "GBP/USD", sublabel: "British pound / US dollar", group: "Forex", badge: "GB", tag: "FX", grad: "linear-gradient(135deg,#1e40af,#e11d48)", price: 1.27348, dec: 5, vol: 0.0005, scale: 100000, payout: 85, tv: "FX:GBPUSD", bidQty: "500 K", askQty: "500 K" }
+      { sym: "GBPUSD", label: "GBP/USD", sublabel: "British pound / US dollar", group: "Forex", flagA: SVG_FLAG_GB, flagB: SVG_FLAG_US, tag: "FX", grad: "linear-gradient(135deg,#1e40af,#e11d48)", price: 1.27348, dec: 5, vol: 0.0005, scale: 100000, payout: 85, tv: "FX:GBPUSD", bidQty: "500 K", askQty: "500 K" }
     ];
 
     const EXTRA_MARKERS = [
-      ["MUSD", "MetaMask USD", "mUSD • $40.43M cap", "Crypto", "$", "mUSD", 1.0000, 2, "2.5 M", "1.8 M"],
-      ["ETHUSD", "Ethereum", "$201B cap • $18B vol", "Crypto", "Ξ", "ETH", 1646.27, 2, "45.0", "30.5"],
-      ["SOLUSD", "Solana", "$42B cap • $2B vol", "Crypto", "◎", "SOL", 70.45, 2, "320", "410"],
-      ["BNBUSD", "Binance Coin", "$74B cap • $590M vol", "Crypto", "◆", "BNB", 558.30, 2, "65.4", "42.0"],
-      ["PEPEUSD", "Pepe", "$1B cap • $280M vol", "Crypto", "🐸", "PEPE", 0.00003359, 8, "50 M", "35 M"],
-      ["USDJPY", "USD/JPY", "US dollar / Japanese yen", "Forex", "¥", "JPY", 151.376, 3, "500 K", "500 K"],
-      ["USDCHF", "USD/CHF", "US dollar / Swiss franc", "Forex", "₣", "CHF", 0.8812, 5, "500 K", "500 K"],
-      ["AUDUSD", "AUD/USD", "Australian dollar / US dollar", "Forex", "A$", "AUD", 0.6540, 5, "1 M", "500 K"],
-      ["USDCAD", "USD/CAD", "US dollar / Canadian dollar", "Forex", "C$", "CAD", 1.3920, 5, "500 K", "1 M"],
-      ["NZDUSD", "NZD/USD", "NZ dollar / US dollar", "Forex", "NZ$", "NZD", 0.5910, 5, "250 K", "250 K"],
-      ["EURGBP", "EUR/GBP", "Euro / British pound", "Forex", "€£", "EG", 0.8530, 5, "500 K", "500 K"],
-      ["EURJPY", "EUR/JPY", "Euro / Japanese yen", "Forex", "€¥", "EJ", 163.20, 3, "500 K", "500 K"],
-      ["GBPJPY", "GBP/JPY", "British pound / Japanese yen", "Forex", "£¥", "GJ", 191.15, 3, "250 K", "500 K"],
-      ["AAPL", "AAPL.NA", "Apple, Inc.", "Stocks & ETFs", "", "AAPL", 353.30, 2, "40", "240"],
-      ["AMZN", "AMZN.NA", "Amazon.com, Inc.", "Stocks & ETFs", "a", "AMZN", 264.04, 2, "80", "240"],
-      ["GOOG", "GOOG.NA", "Alphabet, Inc.", "Stocks & ETFs", "G", "GOOG", 294.80, 2, "80", "520"],
-      ["HPQ", "HPQ.NYSE", "HP, Inc.", "Stocks & ETFs", "hp", "HPQ", 30.31, 2, "1.9 K", "100"],
-      ["JPM", "JPM.NYSE", "JPMorgan Chase & Co.", "Stocks & ETFs", "⬡", "JPM", 326.19, 2, "40", "120"],
-      ["MSFT", "MSFT.NA", "Microsoft Corp.", "Stocks & ETFs", "⊞", "MSFT", 476.94, 2, "40", "320"],
-      ["NVDA", "NVDA.NA", "NVIDIA Corp.", "Stocks & ETFs", "▲", "NVDA", 141.80, 2, "120", "300"],
-      ["TSLA", "TSLA.NA", "Tesla, Inc.", "Stocks & ETFs", "⚡", "TSLA", 348.75, 2, "90", "180"],
-      ["XRPUSD", "Ripple Spot", "$84B cap • $4.2B vol", "Crypto", "✕", "XRP", 1.4820, 4, "25 K", "18 K"],
-      ["ADAUSD", "Cardano Spot", "$29B cap • $980M vol", "Crypto", "◈", "ADA", 0.8420, 4, "15 K", "20 K"],
-      ["DOGEUSD", "Dogecoin Spot", "$56B cap • $2.1B vol", "Crypto", "Ð", "DOGE", 0.3840, 4, "50 K", "35 K"],
-      ["AVAXUSD", "Avalanche Spot", "$18B cap • $610M vol", "Crypto", "▲", "AVAX", 44.10, 2, "210", "160"],
-      ["LINKUSD", "Chainlink Spot", "$11B cap • $430M vol", "Crypto", "⬡", "LINK", 18.65, 2, "640", "510"],
-      ["DOTUSD", "Polkadot Spot", "$12B cap • $340M vol", "Crypto", "●", "DOT", 7.92, 2, "1.2 K", "900"],
-      ["MATICUSD", "Polygon Spot", "$6B cap • $220M vol", "Crypto", "⬟", "POL", 0.612, 3, "12 K", "9.5 K"],
-      ["LTCUSD", "Litecoin Spot", "$7B cap • $510M vol", "Crypto", "Ł", "LTC", 96.40, 2, "140", "110"],
-      ["XAGUSD", "Silver Spot", "Precious Metal Spot", "Forex", "Ag", "SLV", 31.24, 3, "500 K", "500 K"],
-      ["WTIUSD", "Crude Oil WTI", "US Crude Benchmark", "Forex", "🛢", "WTI", 69.80, 2, "10 K", "10 K"],
-      ["BRENTUSD", "Brent Crude", "Global Crude Benchmark", "Forex", "⛽", "BRN", 73.45, 2, "10 K", "10 K"],
-      ["NATGAS", "Natural Gas", "Henry Hub Spot", "Forex", "🔥", "GAS", 3.18, 3, "25 K", "25 K"],
-      ["SPX500", "SPX500", "US 500 Index", "Stocks & ETFs", "500", "SPX", 5980.50, 2, "15", "20"],
-      ["NAS100", "NAS100", "US Tech 100", "Stocks & ETFs", "100", "NDX", 20940.25, 2, "10", "15"],
-      ["DJI30", "DJI30", "Wall St 30", "Stocks & ETFs", "30", "DJI", 44620.00, 2, "12", "18"],
-      ["GER40", "GER40", "Germany 40", "Stocks & ETFs", "40", "DAX", 19410.75, 2, "20", "25"],
-      ["UK100", "UK100", "UK 100 Index", "Stocks & ETFs", "UK", "FTSE", 8265.40, 2, "30", "30"],
-      ["JPN225", "JPN225", "Japan 225", "Stocks & ETFs", "225", "N225", 38590.00, 1, "15", "15"],
-      ["HK50", "HK50", "Hong Kong 50", "Stocks & ETFs", "HK", "HSI", 19640.00, 1, "20", "20"],
-      ["META", "META.NA", "Meta Platforms, Inc.", "Stocks & ETFs", "∞", "META", 582.40, 2, "35", "90"],
-      ["EURCHF", "EUR/CHF", "Euro / Swiss franc", "Forex", "€₣", "ECH", 0.9560, 5, "500 K", "500 K"],
-      ["AUDJPY", "AUD/JPY", "Australian dollar / Yen", "Forex", "A¥", "AJ", 98.35, 3, "500 K", "500 K"],
-      ["CADJPY", "CAD/JPY", "Canadian dollar / Yen", "Forex", "C¥", "CJ", 108.10, 3, "500 K", "500 K"],
-      ["CHFJPY", "CHF/JPY", "Swiss franc / Yen", "Forex", "₣¥", "CHJ", 170.65, 3, "250 K", "250 K"],
-      ["EURAUD", "EUR/AUD", "Euro / Australian dollar", "Forex", "€A", "EA", 1.6590, 5, "500 K", "500 K"]
+      ["MUSD", "MetaMask USD", "mUSD • $40.43M cap", "Crypto", "$", "mUSD", 1.0000, 2, "2.5 M", "1.8 M", null, null],
+      ["ETHUSD", "Ethereum", "$201B cap • $18B vol", "Crypto", "Ξ", "ETH", 1646.27, 2, "45.0", "30.5", null, null],
+      ["SOLUSD", "Solana", "$42B cap • $2B vol", "Crypto", "◎", "SOL", 70.45, 2, "320", "410", null, null],
+      ["BNBUSD", "Binance Coin", "$74B cap • $590M vol", "Crypto", "◆", "BNB", 558.30, 2, "65.4", "42.0", null, null],
+      ["PEPEUSD", "Pepe", "$1B cap • $280M vol", "Crypto", "🐸", "PEPE", 0.00003359, 8, "50 M", "35 M", null, null],
+      ["USDJPY", "USD/JPY", "US dollar / Japanese yen", "Forex", "¥", "JPY", 151.376, 3, "500 K", "500 K", SVG_FLAG_US, SVG_FLAG_JP],
+      ["USDCHF", "USD/CHF", "US dollar / Swiss franc", "Forex", "₣", "CHF", 0.8812, 5, "500 K", "500 K", SVG_FLAG_US, SVG_FLAG_CH],
+      ["AUDUSD", "AUD/USD", "Australian dollar / US dollar", "Forex", "A$", "AUD", 0.6540, 5, "1 M", "500 K", SVG_FLAG_AU, SVG_FLAG_US],
+      ["USDCAD", "USD/CAD", "US dollar / Canadian dollar", "Forex", "C$", "CAD", 1.3920, 5, "500 K", "1 M", SVG_FLAG_US, SVG_FLAG_CA],
+      ["NZDUSD", "NZD/USD", "NZ dollar / US dollar", "Forex", "NZ$", "NZD", 0.5910, 5, "250 K", "250 K", SVG_FLAG_NZ, SVG_FLAG_US],
+      ["EURGBP", "EUR/GBP", "Euro / British pound", "Forex", "€£", "EG", 0.8530, 5, "500 K", "500 K", SVG_FLAG_EU, SVG_FLAG_GB],
+      ["EURJPY", "EUR/JPY", "Euro / Japanese yen", "Forex", "€¥", "EJ", 163.20, 3, "500 K", "500 K", SVG_FLAG_EU, SVG_FLAG_JP],
+      ["GBPJPY", "GBP/JPY", "British pound / Japanese yen", "Forex", "£¥", "GJ", 191.15, 3, "250 K", "500 K", SVG_FLAG_GB, SVG_FLAG_JP],
+      ["AAPL", "AAPL.NA", "Apple, Inc.", "Stocks & ETFs", "", "AAPL", 353.30, 2, "40", "240", SVG_FLAG_US, null],
+      ["AMZN", "AMZN.NA", "Amazon.com, Inc.", "Stocks & ETFs", "a", "AMZN", 264.04, 2, "80", "240", SVG_FLAG_US, null],
+      ["GOOG", "GOOG.NA", "Alphabet, Inc.", "Stocks & ETFs", "G", "GOOG", 294.80, 2, "80", "520", SVG_FLAG_US, null],
+      ["HPQ", "HPQ.NYSE", "HP, Inc.", "Stocks & ETFs", "hp", "HPQ", 30.31, 2, "1.9 K", "100", SVG_FLAG_US, null],
+      ["JPM", "JPM.NYSE", "JPMorgan Chase & Co.", "Stocks & ETFs", "⬡", "JPM", 326.19, 2, "40", "120", SVG_FLAG_US, null],
+      ["MSFT", "MSFT.NA", "Microsoft Corp.", "Stocks & ETFs", "⊞", "MSFT", 476.94, 2, "40", "320", SVG_FLAG_US, null],
+      ["NVDA", "NVDA.NA", "NVIDIA Corp.", "Stocks & ETFs", "▲", "NVDA", 141.80, 2, "120", "300", SVG_FLAG_US, null],
+      ["TSLA", "TSLA.NA", "Tesla, Inc.", "Stocks & ETFs", "⚡", "TSLA", 348.75, 2, "90", "180", SVG_FLAG_US, null],
+      ["XRPUSD", "Ripple Spot", "$84B cap • $4.2B vol", "Crypto", "✕", "XRP", 1.4820, 4, "25 K", "18 K", null, null],
+      ["ADAUSD", "Cardano Spot", "$29B cap • $980M vol", "Crypto", "◈", "ADA", 0.8420, 4, "15 K", "20 K", null, null],
+      ["DOGEUSD", "Dogecoin Spot", "$56B cap • $2.1B vol", "Crypto", "Ð", "DOGE", 0.3840, 4, "50 K", "35 K", null, null],
+      ["AVAXUSD", "Avalanche Spot", "$18B cap • $610M vol", "Crypto", "▲", "AVAX", 44.10, 2, "210", "160", null, null],
+      ["LINKUSD", "Chainlink Spot", "$11B cap • $430M vol", "Crypto", "⬡", "LINK", 18.65, 2, "640", "510", null, null],
+      ["DOTUSD", "Polkadot Spot", "$12B cap • $340M vol", "Crypto", "●", "DOT", 7.92, 2, "1.2 K", "900", null, null],
+      ["MATICUSD", "Polygon Spot", "$6B cap • $220M vol", "Crypto", "⬟", "POL", 0.612, 3, "12 K", "9.5 K", null, null],
+      ["LTCUSD", "Litecoin Spot", "$7B cap • $510M vol", "Crypto", "Ł", "LTC", 96.40, 2, "140", "110", null, null],
+      ["XAGUSD", "Silver Spot", "Precious Metal Spot", "Forex", "Ag", "SLV", 31.24, 3, "500 K", "500 K", SVG_FLAG_US, null],
+      ["WTIUSD", "Crude Oil WTI", "US Crude Benchmark", "Forex", "🛢", "WTI", 69.80, 2, "10 K", "10 K", SVG_FLAG_US, null],
+      ["BRENTUSD", "Brent Crude", "Global Crude Benchmark", "Forex", "⛽", "BRN", 73.45, 2, "10 K", "10 K", SVG_FLAG_GB, null],
+      ["NATGAS", "Natural Gas", "Henry Hub Spot", "Forex", "🔥", "GAS", 3.18, 3, "25 K", "25 K", SVG_FLAG_US, null],
+      ["SPX500", "SPX500", "US 500 Index", "Stocks & ETFs", "500", "SPX", 5980.50, 2, "15", "20", SVG_FLAG_US, null],
+      ["NAS100", "NAS100", "US Tech 100", "Stocks & ETFs", "100", "NDX", 20940.25, 2, "10", "15", SVG_FLAG_US, null],
+      ["DJI30", "DJI30", "Wall St 30", "Stocks & ETFs", "30", "DJI", 44620.00, 2, "12", "18", SVG_FLAG_US, null],
+      ["GER40", "GER40", "Germany 40", "Stocks & ETFs", "40", "DAX", 19410.75, 2, "20", "25", SVG_FLAG_EU, null],
+      ["UK100", "UK100", "UK 100 Index", "Stocks & ETFs", "UK", "FTSE", 8265.40, 2, "30", "30", SVG_FLAG_GB, null],
+      ["JPN225", "JPN225", "Japan 225", "Stocks & ETFs", "225", "N225", 38590.00, 1, "15", "15", SVG_FLAG_JP, null],
+      ["HK50", "HK50", "Hong Kong 50", "Stocks & ETFs", "HK", "HSI", 19640.00, 1, "20", "20", SVG_FLAG_GB, null],
+      ["META", "META.NA", "Meta Platforms, Inc.", "Stocks & ETFs", "∞", "META", 582.40, 2, "35", "90", SVG_FLAG_US, null],
+      ["EURCHF", "EUR/CHF", "Euro / Swiss franc", "Forex", "€₣", "ECH", 0.9560, 5, "500 K", "500 K", SVG_FLAG_EU, SVG_FLAG_CH],
+      ["AUDJPY", "AUD/JPY", "Australian dollar / Yen", "Forex", "A¥", "AJ", 98.35, 3, "500 K", "500 K", SVG_FLAG_AU, SVG_FLAG_JP],
+      ["CADJPY", "CAD/JPY", "Canadian dollar / Yen", "Forex", "C¥", "CJ", 108.10, 3, "500 K", "500 K", SVG_FLAG_CA, SVG_FLAG_JP],
+      ["CHFJPY", "CHF/JPY", "Swiss franc / Yen", "Forex", "₣¥", "CHJ", 170.65, 3, "250 K", "250 K", SVG_FLAG_CH, SVG_FLAG_JP],
+      ["EURAUD", "EUR/AUD", "Euro / Australian dollar", "Forex", "€A", "EA", 1.6590, 5, "500 K", "500 K", SVG_FLAG_EU, SVG_FLAG_AU]
     ];
 
     const CUSTOM_LOGO_STYLES = {
+      BTCUSD: { grad: "", glyph: "₿", sub: "₿", isCrypto: true, isBtc: true },
+      ETHUSD: { grad: "", glyph: "Ξ", sub: "Ξ", isCrypto: true, isEth: true },
+      SOLUSD: { grad: "", glyph: "◎", sub: "◎", isCrypto: true, isSol: true },
+      BNBUSD: { grad: "", glyph: "◆", sub: "◆", isCrypto: true, isBnb: true },
       MUSD: { grad: "linear-gradient(135deg,#0284c7,#f97316)", glyph: "$", sub: "Ξ", isCrypto: true },
-      BTCUSD: { grad: "radial-gradient(circle at 30% 30%,#fde047,#f7931a 62%,#b45309)", glyph: "₿", sub: "₿", isCrypto: true },
-      ETHUSD: { grad: "linear-gradient(135deg,#6366f1,#8b5cf6)", glyph: "Ξ", sub: "Ξ", isCrypto: true },
-      SOLUSD: { grad: "linear-gradient(135deg,#0f172a,#1e293b)", glyph: "≡", sub: "◎", isCrypto: true },
-      BNBUSD: { grad: "linear-gradient(135deg,#f59e0b,#eab308)", glyph: "❖", sub: "◆", isCrypto: true },
       PEPEUSD: { grad: "", glyph: "🐸", sub: "Ξ", isPepe: true },
       XRPUSD: { grad: "linear-gradient(135deg,#0f172a,#0284c7)", glyph: "✕", sub: "✕", isCrypto: true },
       ADAUSD: { grad: "linear-gradient(135deg,#0284c7,#38bdf8)", glyph: "◈", sub: "◈", isCrypto: true },
@@ -2092,9 +2217,18 @@
         payout: 82 + (idx % 12),
         tv: "FX:EURUSD",
         bidQty: m[8],
-        askQty: m[9]
+        askQty: m[9],
+        flagA: m[10],
+        flagB: m[11]
       }))
     ].slice(0, 50);
+
+    function renderFlagPairHtml(meta) {
+      if (!meta.flagA && !meta.flagB) return "";
+      const imgA = meta.flagA ? `<img class="flag-svg-icon" src="${meta.flagA}" alt="" />` : "";
+      const imgB = meta.flagB ? `<img class="flag-svg-icon" src="${meta.flagB}" alt="" />` : "";
+      return `<span class="flag-pair-cluster">${imgA}${imgB}</span>`;
+    }
 
     function renderMarkerLogo(meta) {
       const custom = CUSTOM_LOGO_STYLES[meta.sym];
@@ -2114,12 +2248,16 @@
       const subGlyph = custom?.sub || (meta.group === "Crypto" ? "Ξ" : "FX");
       const extraCls = [
         custom?.isCrypto || meta.group === "Crypto" ? "is-crypto" : "",
+        custom?.isBtc ? "is-btc" : "",
+        custom?.isEth ? "is-eth" : "",
+        custom?.isSol ? "is-sol" : "",
+        custom?.isBnb ? "is-bnb" : "",
         custom?.isPepe ? "is-pepe" : "",
         custom?.isApple ? "is-stock-apple" : ""
       ].filter(Boolean).join(" ");
 
       return `
-        <span class="marker-logo-badge ${extraCls}" style="background:${grad};" title="${meta.label} (${meta.sym})">
+        <span class="marker-logo-badge ${extraCls}" style="${grad ? `background:${grad};` : ""}" title="${meta.label} (${meta.sym})">
           <span class="logo-glyph">${glyph}</span>
           <span class="logo-sub-badge">${subGlyph}</span>
         </span>
@@ -2157,6 +2295,8 @@
     let pendingAuthClient = null;
     let generatedOtpCode = null;
     let tickTimer = null;
+    let lastActivityAt = Date.now();
+    let isSessionLocked = false;
     let equitySeries = [2980, 2995, 3010, 3005, 3028, 3045];
 
     // CHAT UPLOAD & VOICE RECORDER STATE
@@ -2165,6 +2305,44 @@
     let recordedAudioChunks = [];
     let voiceRecordSeconds = 0;
     let voiceRecordInterval = null;
+
+    function recordUserActivity() {
+      if (!currentClient || isSessionLocked) return;
+      lastActivityAt = Date.now();
+    }
+
+    function lockSessionNow() {
+      if (!currentClient) return;
+      isSessionLocked = true;
+      if ($id("idleLockScreen")) $id("idleLockScreen").style.display = "flex";
+      if ($id("unlockEmailInp")) $id("unlockEmailInp").value = currentClient.email || "";
+      if ($id("unlockPassInp")) {
+        $id("unlockPassInp").value = "";
+        $id("unlockPassInp").focus();
+      }
+      if ($id("unlockErrorMsg")) $id("unlockErrorMsg").textContent = "";
+    }
+
+    $id("idleUnlockForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = ($id("unlockEmailInp")?.value || "").trim().toLowerCase();
+      const pass = $id("unlockPassInp")?.value || "";
+      const db = loadDB();
+      const cli = db.clients.find((c) => c.email.toLowerCase() === email && c.password === pass);
+      if (!cli) {
+        if ($id("unlockErrorMsg")) $id("unlockErrorMsg").textContent = "Email or password does not match this account.";
+        return;
+      }
+      isSessionLocked = false;
+      lastActivityAt = Date.now();
+      if ($id("unlockErrorMsg")) $id("unlockErrorMsg").textContent = "";
+      if ($id("idleLockScreen")) $id("idleLockScreen").style.display = "none";
+      refreshClientTerminal();
+    });
+
+    ["pointerdown", "keydown", "mousemove", "scroll", "touchstart"].forEach((evName) => {
+      window.addEventListener(evName, recordUserActivity, { passive: true });
+    });
 
     function resolveOwnerBackground(db) {
       if (db?.owner?.backgroundUrl && String(db.owner.backgroundUrl).trim()) return String(db.owner.backgroundUrl).trim();
@@ -2185,39 +2363,14 @@
     function applyOwnerBackground(db) {
       const bgUrl = resolveOwnerBackground(db);
       const layer = $id("ownerBgLayer");
-      const badge = $id("ownerBgBadge");
       if (!layer) return;
       if (bgUrl) {
         layer.style.backgroundImage = `url("${bgUrl}")`;
         layer.classList.add("has-image");
-        if (badge) {
-          badge.textContent = "Owner BG: Active";
-          badge.className = "badge badge-ok";
-        }
       } else {
         layer.style.backgroundImage = "";
         layer.classList.remove("has-image");
-        if (badge) {
-          badge.textContent = "Owner BG: Default";
-          badge.className = "badge";
-        }
       }
-    }
-
-    function handleOwnerBgUpload(event) {
-      const file = event.target?.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = String(reader.result || "");
-        try { localStorage.setItem(OWNER_BG_KEYS[0], dataUrl); } catch (_e) {}
-        const db = loadDB();
-        db.owner = db.owner || {};
-        db.owner.backgroundUrl = dataUrl;
-        saveDB(db);
-        applyOwnerBackground(db);
-      };
-      reader.readAsDataURL(file);
     }
 
     function applyGlamourTheme(mode, reloadChart = true) {
@@ -2474,8 +2627,11 @@
 
     function activateClientTerminal(sessionObj) {
       currentClient = sessionObj;
+      isSessionLocked = false;
+      lastActivityAt = Date.now();
       try { localStorage.setItem(CLI_SESSION_KEY, JSON.stringify(sessionObj)); } catch (_e) {}
       if ($id("authGateScreen")) $id("authGateScreen").style.display = "none";
+      if ($id("idleLockScreen")) $id("idleLockScreen").style.display = "none";
       if ($id("appRoot")) $id("appRoot").style.display = "flex";
       bootClientTerminal();
     }
@@ -2484,8 +2640,10 @@
       currentClient = null;
       pendingAuthClient = null;
       generatedOtpCode = null;
+      isSessionLocked = false;
       try { localStorage.removeItem(CLI_SESSION_KEY); } catch (_e) {}
       if ($id("otpStepBox")) $id("otpStepBox").style.display = "none";
+      if ($id("idleLockScreen")) $id("idleLockScreen").style.display = "none";
       if ($id("appRoot")) $id("appRoot").style.display = "none";
       if ($id("authGateScreen")) $id("authGateScreen").style.display = "flex";
     }
@@ -2640,8 +2798,21 @@
             const nextH = Math.max(20, Math.min(100, Math.round(50 + markerVelocity[m.sym] * 14)));
             markerSparks[m.sym] = [...(markerSparks[m.sym] || [60, 70, 55, 50, 40, 30]).slice(1), nextH];
           });
-          if (currentClient) refreshClientTerminal();
-        }, 1100);
+
+          if (currentClient && !isSessionLocked) {
+            const elapsed = Date.now() - lastActivityAt;
+            const remainingSec = Math.max(0, Math.ceil((IDLE_LIMIT_MS - elapsed) / 1000));
+            const mins = String(Math.floor(remainingSec / 60)).padStart(2, "0");
+            const secs = String(remainingSec % 60).padStart(2, "0");
+            if ($id("idleCountdownDisp")) $id("idleCountdownDisp").textContent = `${mins}:${secs}`;
+
+            if (elapsed >= IDLE_LIMIT_MS) {
+              lockSessionNow();
+              return;
+            }
+            refreshClientTerminal();
+          }
+        }, 1000);
       }
     }
 
@@ -2703,11 +2874,12 @@
       ctx.clearRect(0, 0, w, h);
 
       const baseSeed = markerSparks[sym] || [60, 72, 58, 66, 48, 34];
+      const phaseShift = (Date.now() / 600) % baseSeed.length;
       const pts = [];
       for (let i = 0; i < 36; i++) {
-        const sIdx = i % baseSeed.length;
-        const drift = isPositive ? i * 0.4 : -i * 0.9;
-        const jitter = Math.sin(i * 0.85 + sym.length) * 11;
+        const sIdx = Math.floor(i + phaseShift) % baseSeed.length;
+        const drift = isPositive ? i * 0.35 : -i * 0.75;
+        const jitter = Math.sin(i * 0.85 + phaseShift) * 10;
         pts.push(baseSeed[sIdx] + drift + jitter);
       }
       const minV = Math.min(...pts) - 4;
@@ -2739,33 +2911,6 @@
     }
 
     function renderMarketScreenshotUI(db, cliRecord) {
-      const tokenSyms = ["MUSD", "ETHUSD", "BTCUSD", "SOLUSD", "BNBUSD"];
-      const tokensBox = $id("mmTokensList");
-      if (tokensBox) {
-        tokensBox.innerHTML = tokenSyms.map((sym) => {
-          const m = getAsset(sym);
-          const curPx = livePrices[m.sym] ?? m.price;
-          const openPx = openPrices[m.sym] || curPx;
-          const chgPct = openPx > 0 ? +(((curPx - openPx) / openPx) * 100).toFixed(2) : 0;
-          const isPos = chgPct >= 0;
-          return `
-            <div class="mm-token-row" onclick="inspectMarketToken('${m.sym}')">
-              <div class="mm-token-left">
-                ${renderMarkerLogo(m)}
-                <div>
-                  <div class="mm-token-name">${m.label}</div>
-                  <div class="mm-token-sub">
-                    $${curPx.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} •
-                    <span style="color:${isPos ? "#16c784" : "#ea3943"};font-weight:700;">${isPos ? "+" : ""}${chgPct.toFixed(2)}%</span>
-                  </div>
-                </div>
-              </div>
-              <button type="button" class="mm-buy-pill" onclick="event.stopPropagation();inspectMarketToken('${m.sym}');quickDetailOrder('BUY')">Buy</button>
-            </div>
-          `;
-        }).join("");
-      }
-
       const perpConfigs = [
         { sym: "BTCUSD", code: "BTC", lev: "40x", color: "#ea3943" },
         { sym: "ETHUSD", code: "ETH", lev: "25x", color: "#ea3943" },
@@ -2818,7 +2963,10 @@
               <div class="mm-token-left">
                 ${renderMarkerLogo(m)}
                 <div>
-                  <div class="mm-token-name">${m.label}</div>
+                  <div class="mm-token-name" style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span>${m.label}</span>
+                    ${renderFlagPairHtml(m)}
+                  </div>
                   <div class="mm-token-sub">${m.sublabel}</div>
                 </div>
               </div>
@@ -3052,7 +3200,7 @@
                   <td>
                     <span class="sym-badge">
                       ${renderMarkerLogo(meta)}
-                      <span><strong>${meta.label}</strong> <small style="color:var(--muted);">(${p.sym})</small></span>
+                      <span><strong>${meta.label}</strong> ${renderFlagPairHtml(meta)}</span>
                     </span>
                   </td>
                   <td>
