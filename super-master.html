@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Metro Business & Catalyst LLC — Super Master</title>
+  <title>Metro Business & Catalysts LLC — Super Master</title>
   <style>
     :root {
       --bg: #050912;
@@ -235,6 +235,17 @@
       color: var(--gold);
       border-color: rgba(251, 191, 36, 0.36);
     }
+    .badge-rail {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      margin-top: 4px;
+    }
 
     .chk-row {
       display: flex;
@@ -270,7 +281,7 @@
       <div class="brand-row" style="margin-bottom:14px;">
         <div class="sm-logo-box auth-logo-preview">MB</div>
         <div>
-          <div style="font-size:16px;font-weight:800;color:var(--gold);">Metro Business & Catalyst LLC</div>
+          <div style="font-size:16px;font-weight:800;color:var(--gold);">Metro Business & Catalysts LLC</div>
           <div style="font-size:12px;color:var(--muted);">Super Master • Sign In</div>
         </div>
       </div>
@@ -296,7 +307,7 @@
       <div class="brand-row">
         <div class="sm-logo-box shell-logo-preview">MB</div>
         <div>
-          <div style="font-size:15px;font-weight:800;color:var(--gold);">Metro Business & Catalyst LLC • Super Master</div>
+          <div style="font-size:15px;font-weight:800;color:var(--gold);">Metro Business & Catalysts LLC • Super Master</div>
           <div style="font-size:11px;color:var(--accent);">metrobusinesscatalystllc@gmail.com • Broker Onboarding</div>
         </div>
       </div>
@@ -317,28 +328,28 @@
       </div>
 
       <section class="card">
-        <h2>Step 1 — Save Affiliate Links (NOWPayments & Changelly)</h2>
-        <p class="sub">Save your affiliate links once. New brokers register through these links so payment & swap setup stays under your affiliate account.</p>
+        <h2>Step 1 — Live Affiliate Links (NOWPayments & Changelly)</h2>
+        <p class="sub">Every newly onboarded broker automatically inherits these affiliate links for merchant signup and client deposits.</p>
         <div class="grid-2">
           <div>
-            <label>NOWPayments Affiliate Link</label>
+            <label>NOWPayments Partner Link</label>
             <div style="display:flex;gap:8px;">
-              <input type="url" id="npAffLinkInp" placeholder="https://nowpayments.io/?ref=YOUR_CODE" />
+              <input type="url" id="npAffLinkInp" value="https://account.nowpayments.io/create-account?link_id=4022971624" placeholder="https://account.nowpayments.io/create-account?link_id=4022971624" />
               <button type="button" id="copyNpBtn" class="btn btn-ghost">Copy</button>
             </div>
             <div id="npAffStatus" style="font-size:11px;color:var(--green);margin-top:4px;min-height:14px;"></div>
           </div>
           <div>
-            <label>Changelly Affiliate Link</label>
+            <label>Changelly Client Deposit Link ($150 USD → BTC)</label>
             <div style="display:flex;gap:8px;">
-              <input type="url" id="chgAffLinkInp" placeholder="https://changelly.com/?ref_id=YOUR_ID" />
+              <input type="url" id="chgAffLinkInp" value="https://changelly.com/buy?from=usd&to=btc&amount=150&ref_id=WiInkZbl2lfYDpcH" placeholder="https://changelly.com/buy?from=usd&to=btc&amount=150&ref_id=WiInkZbl2lfYDpcH" />
               <button type="button" id="copyChgBtn" class="btn btn-ghost">Copy</button>
             </div>
             <div id="chgAffStatus" style="font-size:11px;color:var(--green);margin-top:4px;min-height:14px;"></div>
           </div>
         </div>
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <button type="button" id="saveAffBtn" class="btn btn-green">Save Affiliate Links</button>
+          <button type="button" id="saveAffBtn" class="btn btn-green">Save & Sync Affiliate Links</button>
           <button type="button" id="copyBothAffBtn" class="btn">Copy Both Affiliate Links</button>
           <span id="affSaveBanner" style="font-size:12px;color:var(--green);font-weight:700;"></span>
         </div>
@@ -346,15 +357,15 @@
 
       <section class="card">
         <h2>Step 2 — Onboard New Broker & Send Invite</h2>
-        <p class="sub">Enter broker details and commission terms. WhatsApp is <strong>optional</strong>—leave it blank if you only want to copy or email the invite.</p>
+        <p class="sub">New brokers automatically get your saved NOWPayments & Changelly affiliate links attached. WhatsApp is <strong>optional</strong>.</p>
 
         <form id="onboardBrokerForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
           <div>
-            <label>Broker / Company Name</label>
+            <label>Broker / Brand Name</label>
             <input type="text" id="newBrokerNameInp" placeholder="e.g. Apex Prime FX" required />
           </div>
           <div>
-            <label>Broker Email (For Onboarding & Alerts)</label>
+            <label>Primary Contact Email</label>
             <input type="email" id="newBrokerEmailInp" placeholder="founder@apexfx.com" required />
           </div>
           <div>
@@ -362,32 +373,37 @@
             <input type="tel" id="newBrokerWaInp" placeholder="Optional — e.g. 2348000000000" />
           </div>
           <div>
-            <label>Commission / Deal Terms (Optional)</label>
-            <input type="text" id="newBrokerDealInp" placeholder="e.g. 25% RevShare / CPA" />
-          </div>
-          <div>
-            <label>Settlement / Payout Wallet (Optional)</label>
-            <input type="text" id="newBrokerWalletInp" placeholder="USDT TRC20 / Wise" />
-          </div>
-          <div>
-            <label>Status</label>
-            <select id="newBrokerStatusSel">
-              <option value="Active" selected>Active</option>
-              <option value="Pending Setup">Pending Setup</option>
+            <label>Rails Assigned</label>
+            <select id="newBrokerRailsSel">
+              <option value="Both (NOWPayments + Changelly)" selected>Both (NOWPayments + Changelly)</option>
+              <option value="NOWPayments">NOWPayments Only</option>
+              <option value="Changelly">Changelly Deposit Only</option>
             </select>
           </div>
+          <div>
+            <label>Onboarding Status</label>
+            <select id="newBrokerStatusSel">
+              <option value="Invited" selected>Invited</option>
+              <option value="Registered">Registered</option>
+              <option value="Active">Active</option>
+            </select>
+          </div>
+          <div>
+            <label>Notes / Tier (Optional)</label>
+            <input type="text" id="newBrokerNotesInp" placeholder="e.g. Standard affiliate rails / Tier 1" />
+          </div>
           <div style="display:flex;align-items:flex-end;">
-            <button type="submit" class="btn btn-green" style="width:100%;">Onboard & Queue Email</button>
+            <button type="submit" class="btn btn-green" style="width:100%;">Onboard & Auto-Attach Links</button>
           </div>
         </form>
         <div id="brokerOnboardStatus" style="margin-top:8px;font-size:12px;color:var(--green);font-weight:700;min-height:16px;"></div>
 
         <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-soft);">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-            <label style="margin:0;">Customizable Onboarding Message (Placeholders: <code>{broker_name}</code>, <code>{nowpayments_link}</code>, <code>{changelly_link}</code>)</label>
+            <label style="margin:0;">Onboarding Invite Template (Placeholders: <code>{broker_name}</code>, <code>{nowpayments_link}</code>, <code>{changelly_link}</code>)</label>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" id="savePitchTplBtn" class="btn btn-ghost">Save Pitch Template</button>
-              <button type="button" id="resetPitchTplBtn" class="btn btn-ghost">Reset Default Pitch</button>
+              <button type="button" id="savePitchTplBtn" class="btn btn-ghost">Save Invite Template</button>
+              <button type="button" id="resetPitchTplBtn" class="btn btn-ghost">Reset Default Invite</button>
               <button type="button" id="copyPitchBtn" class="btn btn-ghost">Copy Invite</button>
               <button type="button" id="sendPitchEmailBtn" class="btn">Send Email →</button>
               <button type="button" id="sendPitchWaBtn" class="btn btn-green">WhatsApp (Optional) →</button>
@@ -436,15 +452,16 @@
       </div>
 
       <section class="card">
-        <h2>Onboarded Brokers, Checklist & Notes</h2>
-        <p class="sub">Search, filter, track NOWPayments & Changelly setup, and record deal terms or onboarding notes per broker.</p>
+        <h2>Super Master Broker Directory</h2>
+        <p class="sub">Search, filter, advance status (<code>Invited</code> → <code>Registered</code> → <code>Active</code>), verify payment rail links, and update Notes / Tier.</p>
 
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-          <input type="search" id="brokerSearchInp" placeholder="Search broker name, email, deal, or notes..." style="max-width:340px;" />
-          <select id="brokerStatusFilterSel" style="max-width:180px;">
+          <input type="search" id="brokerSearchInp" placeholder="Search broker / brand name, contact, rails, or notes / tier..." style="max-width:360px;" />
+          <select id="brokerStatusFilterSel" style="max-width:190px;">
             <option value="ALL" selected>All Statuses</option>
+            <option value="Invited">Invited</option>
+            <option value="Registered">Registered</option>
             <option value="Active">Active</option>
-            <option value="Pending Setup">Pending Setup</option>
           </select>
         </div>
 
@@ -452,11 +469,11 @@
           <table>
             <thead>
               <tr>
-                <th>Broker & Contact</th>
-                <th>WhatsApp (Optional)</th>
-                <th>Onboarding Checklist</th>
-                <th>Deal & Onboarding Notes</th>
-                <th>Status & Actions</th>
+                <th>Broker / Brand Name</th>
+                <th>Primary Contact</th>
+                <th>Onboarding Status</th>
+                <th>Rails Activated & Links</th>
+                <th>Notes / Tier & Actions</th>
               </tr>
             </thead>
             <tbody id="brokersDirectoryBody"></tbody>
@@ -521,15 +538,18 @@
       const MASTER_EMAIL = "metrobusinesscatalystllc@gmail.com";
       const DEFAULT_PASS = "771977";
 
+      const DEFAULT_NOWPAYMENTS_LINK = "https://account.nowpayments.io/create-account?link_id=4022971624";
+      const DEFAULT_CHANGELLY_LINK = "https://changelly.com/buy?from=usd&to=btc&amount=150&ref_id=WiInkZbl2lfYDpcH";
+
       const DEFAULT_PITCH_TEMPLATE = [
         "Hello {broker_name},",
         "",
-        "Welcome to Metro Business & Catalyst LLC broker onboarding.",
-        "Register your payment & swap accounts under our affiliate links so your desk is linked properly:",
-        "1. NOWPayments: {nowpayments_link}",
-        "2. Changelly: {changelly_link}",
+        "Welcome to Metro Business & Catalysts LLC broker onboarding.",
+        "Use our official affiliate links so your merchant & client deposit rails are linked automatically:",
+        "1. NOWPayments Partner Link: {nowpayments_link}",
+        "2. Changelly Client Deposit Link ($150 USD -> BTC): {changelly_link}",
         "",
-        "Once registered, reply with your confirmation so we can finalize your onboarding."
+        "Once registered or wired, reply with confirmation so we can mark your status Active."
       ].join("\n");
 
       let liveFxRates = {
@@ -562,22 +582,31 @@
         } catch (_e) {}
       }
 
+      function normalizeAffiliateConfig(aff) {
+        const src = aff && typeof aff === "object" ? aff : {};
+        return {
+          nowPaymentsLink: String(src.nowPaymentsLink || DEFAULT_NOWPAYMENTS_LINK).trim() || DEFAULT_NOWPAYMENTS_LINK,
+          changellyLink: String(src.changellyLink || DEFAULT_CHANGELLY_LINK).trim() || DEFAULT_CHANGELLY_LINK
+        };
+      }
+
       function loadSmState() {
         try {
           const raw = window.localStorage.getItem(SM_STATE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (!parsed.pitchTemplate) parsed.pitchTemplate = DEFAULT_PITCH_TEMPLATE;
+            parsed.affiliate = normalizeAffiliateConfig(parsed.affiliate);
             return parsed;
           }
         } catch (_e) {}
         const initial = {
-          companyName: "Metro Business & Catalyst LLC",
+          companyName: "Metro Business & Catalysts LLC",
           logoText: "MB",
           pitchTemplate: DEFAULT_PITCH_TEMPLATE,
           affiliate: {
-            nowPaymentsLink: "https://nowpayments.io",
-            changellyLink: "https://changelly.com/buy/usdt"
+            nowPaymentsLink: DEFAULT_NOWPAYMENTS_LINK,
+            changellyLink: DEFAULT_CHANGELLY_LINK
           },
           brokers: [],
           emailNotifications: []
@@ -588,6 +617,15 @@
 
       function saveSmState(st) {
         try { window.localStorage.setItem(SM_STATE_KEY, JSON.stringify(st)); } catch (_e) {}
+      }
+
+      function getActiveAffiliateLinks() {
+        const st = loadSmState();
+        const npInp = byId("npAffLinkInp");
+        const chgInp = byId("chgAffLinkInp");
+        const npLink = ((npInp && npInp.value) || st.affiliate.nowPaymentsLink || DEFAULT_NOWPAYMENTS_LINK).trim() || DEFAULT_NOWPAYMENTS_LINK;
+        const chgLink = ((chgInp && chgInp.value) || st.affiliate.changellyLink || DEFAULT_CHANGELLY_LINK).trim() || DEFAULT_CHANGELLY_LINK;
+        return { nowPaymentsLink: npLink, changellyLink: chgLink };
       }
 
       function applySmOnlyBackground() {
@@ -636,7 +674,7 @@
           if (imgUrl) {
             const img = document.createElement("img");
             img.src = imgUrl;
-            img.alt = "Metro Business & Catalyst LLC Logo";
+            img.alt = "Metro Business & Catalysts LLC Logo";
             box.appendChild(img);
           } else {
             box.textContent = badge;
@@ -701,13 +739,10 @@
             const nextState = parsed.state && typeof parsed.state === "object" ? parsed.state : parsed;
             if (!nextState || typeof nextState !== "object") return;
             saveSmState({
-              companyName: nextState.companyName || "Metro Business & Catalyst LLC",
+              companyName: nextState.companyName || "Metro Business & Catalysts LLC",
               logoText: nextState.logoText || "MB",
               pitchTemplate: nextState.pitchTemplate || DEFAULT_PITCH_TEMPLATE,
-              affiliate: nextState.affiliate || {
-                nowPaymentsLink: "https://nowpayments.io",
-                changellyLink: "https://changelly.com/buy/usdt"
-              },
+              affiliate: normalizeAffiliateConfig(nextState.affiliate),
               brokers: Array.isArray(nextState.brokers) ? nextState.brokers : [],
               emailNotifications: Array.isArray(nextState.emailNotifications) ? nextState.emailNotifications : []
             });
@@ -786,46 +821,62 @@
 
       function loadAffiliateInputs() {
         const st = loadSmState();
+        const aff = normalizeAffiliateConfig(st.affiliate);
         const npInp = byId("npAffLinkInp");
         const chgInp = byId("chgAffLinkInp");
         if (npInp && document.activeElement !== npInp) {
-          npInp.value = (st.affiliate && st.affiliate.nowPaymentsLink) || "https://nowpayments.io";
+          npInp.value = aff.nowPaymentsLink;
         }
         if (chgInp && document.activeElement !== chgInp) {
-          chgInp.value = (st.affiliate && st.affiliate.changellyLink) || "https://changelly.com/buy/usdt";
+          chgInp.value = aff.changellyLink;
         }
       }
 
       function saveAffiliateLinks() {
-        const npLink = ((byId("npAffLinkInp") && byId("npAffLinkInp").value) || "").trim() || "https://nowpayments.io";
-        const chgLink = ((byId("chgAffLinkInp") && byId("chgAffLinkInp").value) || "").trim() || "https://changelly.com/buy/usdt";
+        const links = getActiveAffiliateLinks();
         const st = loadSmState();
-        st.affiliate = { nowPaymentsLink: npLink, changellyLink: chgLink };
+        st.affiliate = {
+          nowPaymentsLink: links.nowPaymentsLink,
+          changellyLink: links.changellyLink
+        };
+        // Keep auto-assigned affiliate links synced across onboarded brokers unless manually customized
+        (st.brokers || []).forEach((b) => {
+          if (!b.customLinks) {
+            b.affiliateLinks = {
+              nowPaymentsLink: links.nowPaymentsLink,
+              changellyLink: links.changellyLink
+            };
+          }
+        });
         saveSmState(st);
-        if (byId("npAffStatus")) byId("npAffStatus").textContent = "Saved.";
-        if (byId("chgAffStatus")) byId("chgAffStatus").textContent = "Saved.";
-        if (byId("affSaveBanner")) byId("affSaveBanner").textContent = "Affiliate links saved for broker onboarding.";
+        if (byId("npAffStatus")) byId("npAffStatus").textContent = "Saved & auto-synced.";
+        if (byId("chgAffStatus")) byId("chgAffStatus").textContent = "Saved & auto-synced.";
+        if (byId("affSaveBanner")) byId("affSaveBanner").textContent = "Affiliate links saved & automatically applied to broker onboarding.";
         renderBrokerOnboardingTemplate();
+        renderBrokersTable();
+      }
+
+      function copyTextToClipboard(text) {
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
       }
 
       function copyAffLink(inputId, statusId) {
         const inp = byId(inputId);
         const val = ((inp && inp.value) || "").trim();
         if (!val) return;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(val).catch(() => {});
-        }
+        copyTextToClipboard(val);
         if (byId(statusId)) byId(statusId).textContent = "Copied!";
       }
 
       function copyBrokerOnboardingBundle() {
         saveAffiliateLinks();
-        const st = loadSmState();
-        const bundle = "NOWPayments Affiliate Link: " + st.affiliate.nowPaymentsLink + "\nChangelly Affiliate Link: " + st.affiliate.changellyLink;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(bundle).catch(() => {});
-        }
-        if (byId("affSaveBanner")) byId("affSaveBanner").textContent = "Copied both affiliate links!";
+        const links = getActiveAffiliateLinks();
+        const bundle = "NOWPayments Partner Link: " + links.nowPaymentsLink + "\nChangelly Client Deposit Link: " + links.changellyLink;
+        copyTextToClipboard(bundle);
+        if (byId("affSaveBanner")) byId("affSaveBanner").textContent = "Copied both live affiliate links!";
       }
 
       function handlePitchEditorInput() {
@@ -842,7 +893,7 @@
         saveSmState(st);
         rawPitchTemplateDraft = null;
         renderBrokerOnboardingTemplate();
-        if (byId("onboardTemplateStatus")) byId("onboardTemplateStatus").textContent = "Saved custom onboarding pitch template.";
+        if (byId("onboardTemplateStatus")) byId("onboardTemplateStatus").textContent = "Saved custom onboarding invite template.";
       }
 
       function resetPitchTemplate() {
@@ -851,30 +902,27 @@
         saveSmState(st);
         rawPitchTemplateDraft = null;
         renderBrokerOnboardingTemplate();
-        if (byId("onboardTemplateStatus")) byId("onboardTemplateStatus").textContent = "Reset onboarding pitch to default.";
+        if (byId("onboardTemplateStatus")) byId("onboardTemplateStatus").textContent = "Reset onboarding invite to default.";
       }
 
-      function buildBrokerOnboardingMessage(brokerNameOverride) {
+      function buildBrokerOnboardingMessage(brokerNameOverride, brokerLinksOverride) {
         const st = loadSmState();
         const nameInp = byId("newBrokerNameInp");
         const brokerName = (brokerNameOverride || (nameInp && nameInp.value) || "").trim() || "Partner";
-        const npInp = byId("npAffLinkInp");
-        const chgInp = byId("chgAffLinkInp");
-        const npLink = ((npInp && npInp.value) || (st.affiliate && st.affiliate.nowPaymentsLink) || "https://nowpayments.io").trim();
-        const chgLink = ((chgInp && chgInp.value) || (st.affiliate && st.affiliate.changellyLink) || "https://changelly.com/buy/usdt").trim();
+        const links = brokerLinksOverride ? normalizeAffiliateConfig(brokerLinksOverride) : getActiveAffiliateLinks();
         const tpl = rawPitchTemplateDraft !== null ? rawPitchTemplateDraft : (st.pitchTemplate || DEFAULT_PITCH_TEMPLATE);
 
         return tpl
           .split("{broker_name}").join(brokerName)
-          .split("{nowpayments_link}").join(npLink)
-          .split("{changelly_link}").join(chgLink);
+          .split("{nowpayments_link}").join(links.nowPaymentsLink)
+          .split("{changelly_link}").join(links.changellyLink);
       }
 
-      function renderBrokerOnboardingTemplate(nameOverride) {
+      function renderBrokerOnboardingTemplate(nameOverride, linksOverride) {
         const box = byId("brokerOnboardingPreview");
         if (!box) return;
         if (document.activeElement === box && rawPitchTemplateDraft !== null) return;
-        box.value = buildBrokerOnboardingMessage(nameOverride);
+        box.value = buildBrokerOnboardingMessage(nameOverride, linksOverride);
       }
 
       function recordEmailNotification(recipientEmail, brokerName, subject, bodyText) {
@@ -893,16 +941,16 @@
         renderEmailNotifications();
       }
 
-      function openEmailNotificationForPitch(customEmail, customName) {
+      function openEmailNotificationForPitch(customEmail, customName, customLinks) {
         saveAffiliateLinks();
         const nameInp = byId("newBrokerNameInp");
         const emailInp = byId("newBrokerEmailInp");
         const brokerName = (customName || (nameInp && nameInp.value) || "").trim() || "Partner";
         const recipientEmail = (customEmail || (emailInp && emailInp.value) || "").trim() || MASTER_EMAIL;
-        const body = buildBrokerOnboardingMessage(brokerName);
+        const body = buildBrokerOnboardingMessage(brokerName, customLinks);
         if (byId("brokerOnboardingPreview")) byId("brokerOnboardingPreview").value = body;
 
-        const subject = "Metro Business & Catalyst LLC — Broker Onboarding (" + brokerName + ")";
+        const subject = "Metro Business & Catalysts LLC — Broker Onboarding (" + brokerName + ")";
         recordEmailNotification(recipientEmail, brokerName, subject, body);
 
         const mailto = "mailto:" + encodeURIComponent(recipientEmail)
@@ -919,15 +967,13 @@
         saveAffiliateLinks();
         const msg = buildBrokerOnboardingMessage();
         if (byId("brokerOnboardingPreview")) byId("brokerOnboardingPreview").value = msg;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(msg).catch(() => {});
-        }
-        if (byId("onboardTemplateStatus")) byId("onboardTemplateStatus").textContent = "Onboarding message copied to clipboard.";
+        copyTextToClipboard(msg);
+        if (byId("onboardTemplateStatus")) byId("onboardTemplateStatus").textContent = "Onboarding invite copied to clipboard.";
       }
 
-      function openBrokerPitchInWhatsApp(customPhone, customName) {
+      function openBrokerPitchInWhatsApp(customPhone, customName, customLinks) {
         saveAffiliateLinks();
-        const msg = buildBrokerOnboardingMessage(customName);
+        const msg = buildBrokerOnboardingMessage(customName, customLinks);
         if (byId("brokerOnboardingPreview")) byId("brokerOnboardingPreview").value = msg;
         const waInp = byId("newBrokerWaInp");
         const rawPhone = String(customPhone || (waInp && waInp.value) || "").replace(/\D/g, "");
@@ -1000,28 +1046,37 @@
           : '<div style="color:var(--muted);font-size:12px;">No email notifications logged yet. Onboard a broker or click Send Email.</div>';
       }
 
+      function nextBrokerStatus(current) {
+        if (current === "Invited") return "Registered";
+        if (current === "Registered") return "Active";
+        return "Invited";
+      }
+
       function renderBrokersTable() {
         const body = byId("brokersDirectoryBody");
         if (!body) return;
         const st = loadSmState();
+        const globalLinks = getActiveAffiliateLinks();
         const searchInp = byId("brokerSearchInp");
         const statusSel = byId("brokerStatusFilterSel");
         const q = (((searchInp && searchInp.value) || "").trim()).toLowerCase();
         const statusFilter = (statusSel && statusSel.value) || "ALL";
 
         const brokers = (st.brokers || []).filter((b) => {
-          const matchesStatus = statusFilter === "ALL" || b.status === statusFilter;
-          const hay = [b.name, b.email, b.dealTerms || "", b.notes || "", b.wallet || ""].join(" ").toLowerCase();
+          const matchesStatus = statusFilter === "ALL" || (b.status || "Invited") === statusFilter;
+          const hay = [b.name, b.email, b.whatsapp || "", b.railsActivated || "", b.notes || ""].join(" ").toLowerCase();
           const matchesQuery = !q || hay.indexOf(q) !== -1;
           return matchesStatus && matchesQuery;
         });
 
         body.innerHTML = brokers.length
           ? brokers.map((b) => {
-              const badgeCls = b.status === "Active" ? "badge" : "badge badge-pending";
+              const status = b.status || "Invited";
+              const badgeCls = status === "Active" ? "badge" : "badge badge-pending";
               const npChecked = b.checklist && b.checklist.nowPaymentsDone ? "checked" : "";
               const chgChecked = b.checklist && b.checklist.changellyDone ? "checked" : "";
-              const safeDeal = escAttr(b.dealTerms);
+              const brkLinks = normalizeAffiliateConfig(b.affiliateLinks || globalLinks);
+              const railsLabel = b.railsActivated || "Both (NOWPayments + Changelly)";
               const safeNotes = escAttr(b.notes);
               const safeName = escAttr(b.name);
               const safeEmail = escAttr(b.email);
@@ -1029,25 +1084,31 @@
               return (
                 "<tr>"
                 + "<td><strong>" + b.name + "</strong>"
-                + '<div style="font-size:11.5px;color:var(--accent);">' + b.email + "</div>"
-                + '<div style="font-size:11px;color:var(--muted);">' + (b.wallet ? "Wallet: <code>" + b.wallet + "</code>" : "Added: " + (b.createdAt || "")) + "</div></td>"
-                + '<td style="font-family:monospace;">' + (b.whatsapp || "Optional (None)") + "</td>"
-                + "<td>"
+                + '<div style="font-size:11px;color:var(--muted);margin-top:2px;">Added: ' + (b.createdAt || "") + "</div></td>"
+                + '<td><div style="font-size:12px;color:var(--accent);">' + b.email + "</div>"
+                + '<div style="font-size:11px;color:var(--muted);font-family:monospace;margin-top:2px;">WA: ' + (b.whatsapp || "Optional (None)") + "</div></td>"
+                + '<td><span class="' + badgeCls + '">' + status + "</span>"
+                + '<div style="font-size:10.5px;color:var(--muted);margin-top:4px;">Flow: Invited → Registered → Active</div></td>'
+                + '<td><div style="font-size:11.5px;font-weight:700;color:var(--gold-ink);">' + railsLabel + "</div>"
+                + '<div style="margin-top:5px;">'
                 + '<label class="chk-row"><input type="checkbox" data-chk-np="' + b.id + '" ' + npChecked + " /> NOWPayments Link Active</label>"
                 + '<label class="chk-row"><input type="checkbox" data-chk-chg="' + b.id + '" ' + chgChecked + " /> Changelly Link Active</label>"
-                + "</td>"
-                + '<td style="min-width:200px;">'
-                + '<input type="text" data-deal-inp="' + b.id + '" value=' + QUOTE + safeDeal + QUOTE + ' placeholder="Deal / commission terms..." style="padding:5px 8px;font-size:11.5px;margin-bottom:5px;" />'
-                + '<input type="text" data-note-inp="' + b.id + '" value=' + QUOTE + safeNotes + QUOTE + ' placeholder="Onboarding notes..." style="padding:5px 8px;font-size:11.5px;" />'
-                + '<button type="button" class="btn btn-ghost" data-save-row="' + b.id + '" style="margin-top:5px;padding:4px 8px;font-size:11px;">Save Deal & Note</button>'
-                + "</td>"
-                + '<td><div style="margin-bottom:6px;"><span class="' + badgeCls + '">' + b.status + "</span></div>"
-                + '<div style="display:flex;gap:5px;flex-wrap:wrap;">'
-                + '<button type="button" class="btn" data-email-broker="' + b.id + '" data-em-to=' + QUOTE + safeEmail + QUOTE + ' data-em-name=' + QUOTE + safeName + QUOTE + ' style="padding:5px 9px;font-size:11px;">Email</button>'
-                + '<button type="button" class="btn btn-green" data-wa-broker="' + b.id + '" data-wa-phone=' + QUOTE + safeWa + QUOTE + ' data-wa-name=' + QUOTE + safeName + QUOTE + ' style="padding:5px 9px;font-size:11px;">WhatsApp</button>'
-                + '<button type="button" class="btn btn-ghost" data-toggle-status="' + b.id + '" style="padding:5px 9px;font-size:11px;">Status</button>'
-                + '<button type="button" class="btn btn-red" data-remove-broker="' + b.id + '" style="padding:5px 9px;font-size:11px;">Remove</button>'
+                + "</div>"
+                + '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">'
+                + '<button type="button" class="btn btn-ghost" data-copy-brk-links="' + b.id + '" style="padding:3px 7px;font-size:10.5px;">Copy Attached Links</button>'
                 + "</div></td>"
+                + '<td style="min-width:225px;">'
+                + '<input type="text" data-note-inp="' + b.id + '" value=' + QUOTE + safeNotes + QUOTE + ' placeholder="Notes / Tier (e.g. Standard rails / VIP room)..." style="padding:6px 8px;font-size:11.5px;margin-bottom:6px;" />'
+                + '<div style="display:flex;gap:5px;flex-wrap:wrap;">'
+                + '<button type="button" class="btn btn-ghost" data-save-row="' + b.id + '" style="padding:5px 8px;font-size:11px;">Save Note</button>'
+                + '<button type="button" class="btn" data-email-broker="' + b.id + '" data-em-to=' + QUOTE + safeEmail + QUOTE + ' data-em-name=' + QUOTE + safeName + QUOTE + ' style="padding:5px 8px;font-size:11px;">Email</button>'
+                + '<button type="button" class="btn btn-green" data-wa-broker="' + b.id + '" data-wa-phone=' + QUOTE + safeWa + QUOTE + ' data-wa-name=' + QUOTE + safeName + QUOTE + ' style="padding:5px 8px;font-size:11px;">WhatsApp</button>'
+                + '<button type="button" class="btn btn-ghost" data-toggle-status="' + b.id + '" style="padding:5px 8px;font-size:11px;">Next Status</button>'
+                + '<button type="button" class="btn btn-red" data-remove-broker="' + b.id + '" style="padding:5px 8px;font-size:11px;">Remove</button>'
+                + "</div>"
+                + '<div style="display:none;" data-brk-np-val="' + b.id + '">' + escAttr(brkLinks.nowPaymentsLink) + "</div>"
+                + '<div style="display:none;" data-brk-chg-val="' + b.id + '">' + escAttr(brkLinks.changellyLink) + "</div>"
+                + "</td>"
                 + "</tr>"
               );
             }).join("")
@@ -1130,12 +1191,14 @@
         if (onboardForm) {
           onboardForm.addEventListener("submit", (e) => {
             e.preventDefault();
+            saveAffiliateLinks();
+            const links = getActiveAffiliateLinks();
             const name = ((byId("newBrokerNameInp") && byId("newBrokerNameInp").value) || "").trim();
             const email = ((byId("newBrokerEmailInp") && byId("newBrokerEmailInp").value) || "").trim();
             const whatsapp = ((byId("newBrokerWaInp") && byId("newBrokerWaInp").value) || "").trim();
-            const dealTerms = ((byId("newBrokerDealInp") && byId("newBrokerDealInp").value) || "").trim();
-            const wallet = ((byId("newBrokerWalletInp") && byId("newBrokerWalletInp").value) || "").trim();
-            const status = (byId("newBrokerStatusSel") && byId("newBrokerStatusSel").value) || "Active";
+            const railsActivated = (byId("newBrokerRailsSel") && byId("newBrokerRailsSel").value) || "Both (NOWPayments + Changelly)";
+            const status = (byId("newBrokerStatusSel") && byId("newBrokerStatusSel").value) || "Invited";
+            const notes = ((byId("newBrokerNotesInp") && byId("newBrokerNotesInp").value) || "").trim();
             if (!name || !email) return;
 
             const st = loadSmState();
@@ -1145,22 +1208,26 @@
               name: name,
               email: email,
               whatsapp: whatsapp,
-              dealTerms: dealTerms,
-              wallet: wallet,
+              railsActivated: railsActivated,
+              affiliateLinks: {
+                nowPaymentsLink: links.nowPaymentsLink,
+                changellyLink: links.changellyLink
+              },
+              customLinks: false,
               status: status,
               checklist: { nowPaymentsDone: false, changellyDone: false },
-              notes: "",
+              notes: notes,
               createdAt: new Date().toLocaleDateString()
             });
             saveSmState(st);
 
-            const pitch = buildBrokerOnboardingMessage(name);
-            recordEmailNotification(email, name, "Metro Business & Catalyst LLC — New Broker Onboarding: " + name, pitch);
+            const pitch = buildBrokerOnboardingMessage(name, links);
+            recordEmailNotification(email, name, "Metro Business & Catalysts LLC — Broker Onboarding: " + name, pitch);
 
             if (byId("brokerOnboardStatus")) {
-              byId("brokerOnboardStatus").textContent = "Onboarded " + name + " and logged email notification to " + email + ".";
+              byId("brokerOnboardStatus").textContent = "Onboarded " + name + " with auto-attached affiliate links and logged email to " + email + ".";
             }
-            renderBrokerOnboardingTemplate(name);
+            renderBrokerOnboardingTemplate(name, links);
             renderBrokersTable();
             renderKpis();
           });
@@ -1196,6 +1263,19 @@
             const btn = e.target.closest("button");
             if (!btn) return;
 
+            const copyLinksId = btn.getAttribute("data-copy-brk-links");
+            if (copyLinksId) {
+              const st = loadSmState();
+              const brk = (st.brokers || []).find((b) => b.id === copyLinksId);
+              const links = normalizeAffiliateConfig((brk && brk.affiliateLinks) || getActiveAffiliateLinks());
+              const text = "NOWPayments: " + links.nowPaymentsLink + "\nChangelly: " + links.changellyLink;
+              copyTextToClipboard(text);
+              if (byId("brokerOnboardStatus")) {
+                byId("brokerOnboardStatus").textContent = "Copied attached affiliate links for " + ((brk && brk.name) || "broker") + ".";
+              }
+              return;
+            }
+
             const saveRowId = btn.getAttribute("data-save-row");
             if (saveRowId) {
               const st = loadSmState();
@@ -1203,31 +1283,41 @@
               if (!brk) return;
               const npEl = tbody.querySelector('[data-chk-np="' + saveRowId + '"]');
               const chgEl = tbody.querySelector('[data-chk-chg="' + saveRowId + '"]');
-              const dealEl = tbody.querySelector('[data-deal-inp="' + saveRowId + '"]');
               const noteEl = tbody.querySelector('[data-note-inp="' + saveRowId + '"]');
               brk.checklist = {
                 nowPaymentsDone: Boolean(npEl && npEl.checked),
                 changellyDone: Boolean(chgEl && chgEl.checked)
               };
-              brk.dealTerms = ((dealEl && dealEl.value) || "").trim();
               brk.notes = ((noteEl && noteEl.value) || "").trim();
               saveSmState(st);
               renderKpis();
               if (byId("brokerOnboardStatus")) {
-                byId("brokerOnboardStatus").textContent = "Saved checklist, deal terms & notes for " + brk.name + ".";
+                byId("brokerOnboardStatus").textContent = "Saved checklist & notes/tier for " + brk.name + ".";
               }
               return;
             }
 
             const emailId = btn.getAttribute("data-email-broker");
             if (emailId) {
-              openEmailNotificationForPitch(btn.getAttribute("data-em-to") || "", btn.getAttribute("data-em-name") || "");
+              const st = loadSmState();
+              const brk = (st.brokers || []).find((b) => b.id === emailId);
+              openEmailNotificationForPitch(
+                btn.getAttribute("data-em-to") || "",
+                btn.getAttribute("data-em-name") || "",
+                brk && brk.affiliateLinks
+              );
               return;
             }
 
             const waId = btn.getAttribute("data-wa-broker");
             if (waId) {
-              openBrokerPitchInWhatsApp(btn.getAttribute("data-wa-phone") || "", btn.getAttribute("data-wa-name") || "");
+              const st = loadSmState();
+              const brk = (st.brokers || []).find((b) => b.id === waId);
+              openBrokerPitchInWhatsApp(
+                btn.getAttribute("data-wa-phone") || "",
+                btn.getAttribute("data-wa-name") || "",
+                brk && brk.affiliateLinks
+              );
               return;
             }
 
@@ -1236,7 +1326,7 @@
               const st = loadSmState();
               const brk = (st.brokers || []).find((b) => b.id === toggleId);
               if (!brk) return;
-              brk.status = brk.status === "Active" ? "Pending Setup" : "Active";
+              brk.status = nextBrokerStatus(brk.status || "Invited");
               saveSmState(st);
               renderBrokersTable();
               renderKpis();
