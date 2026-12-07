@@ -3093,7 +3093,7 @@ async function pushDBToSupabase(db) {
 
   const clientRows = (db.clients || []).map((c) => ({
     id: String(c.id),
-    owner_id: c.owner_id || null,
+    owner_id: c.owner_id || "owner_1",
     manager_id: c.manager_id || "mgr_a",
     sub_admin_id: c.sub_admin_id || null,
     name: c.name || "Trader",
@@ -3151,7 +3151,7 @@ async function pullDBFromSupabase() {
   const remoteClients = Array.isArray(cRows)
       ? cRows.map((r) => ({
           id: r.id,
-          owner_id: r.owner_id || null,
+          owner_id: r.owner_id || "owner_1",
           manager_id: r.manager_id || "mgr_a",
           sub_admin_id: r.sub_admin_id || null,
           name: r.name || "Trader",
