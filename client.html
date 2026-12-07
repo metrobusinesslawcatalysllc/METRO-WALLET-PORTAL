@@ -3,18 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Metro Options — Trader &amp; Investor Portal</title>
+  <title>Metro Options — Trader & Investor Portal</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2310f5cc'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23091322' font-family='sans-serif' font-weight='900' font-size='18'>M</text></svg>" />
   <style>
     :root {
       --bg: #070b14;
-      --panel: rgba(15, 23, 42, 0.92);
-      --panel-alt: rgba(9, 14, 26, 0.95);
-      --border: rgba(16, 245, 204, 0.35);
+      --panel: rgba(15, 23, 42, 0.94);
+      --panel-alt: rgba(9, 14, 26, 0.96);
+      --border: rgba(16, 245, 204, 0.34);
       --border-soft: rgba(148, 163, 184, 0.24);
       --text: #f8fafc;
       --muted: #cbd5e1;
       --accent: #10f5cc;
       --gold: #fbbf24;
+      --purple: #7a288a;
       --green: #10b981;
       --red: #ef4444;
       --font-scale: 1;
@@ -22,52 +24,82 @@
 
     body.theme-dim {
       --bg: #141923;
-      --panel: rgba(26, 33, 46, 0.94);
-      --panel-alt: rgba(18, 23, 33, 0.96);
+      --panel: rgba(30, 37, 51, 0.94);
+      --panel-alt: rgba(20, 25, 35, 0.96);
+      --border: rgba(56, 189, 248, 0.35);
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
     }
 
     body.theme-light {
       --bg: #eef2f6;
-      --panel: rgba(255, 255, 255, 0.96);
-      --panel-alt: rgba(241, 245, 249, 0.98);
-      --border: rgba(15, 23, 42, 0.18);
-      --border-soft: rgba(15, 23, 42, 0.12);
+      --panel: rgba(255, 255, 255, 0.98);
+      --panel-alt: #f8fafc;
+      --border: rgba(15, 118, 110, 0.32);
+      --border-soft: #cbd5e1;
       --text: #0f172a;
-      --muted: #475569;
+      --muted: #334155;
       --accent: #0d9488;
-      --gold: #b45309;
     }
 
     body.theme-indigo {
-      --bg: #171340;
-      --panel: rgba(30, 25, 78, 0.92);
-      --panel-alt: rgba(20, 16, 56, 0.95);
-      --border: rgba(167, 139, 250, 0.4);
+      --bg: #0b0924;
+      --panel: rgba(23, 19, 64, 0.94);
+      --panel-alt: rgba(15, 12, 46, 0.96);
+      --border: rgba(168, 85, 247, 0.42);
+      --border-soft: rgba(192, 132, 252, 0.24);
+      --text: #f5f3ff;
+      --muted: #ddd6fe;
+      --accent: #c084fc;
     }
 
     body.theme-emerald {
-      --bg: #08241d;
-      --panel: rgba(12, 46, 37, 0.92);
-      --panel-alt: rgba(7, 31, 25, 0.96);
-      --border: rgba(52, 211, 153, 0.4);
+      --bg: #041511;
+      --panel: rgba(8, 36, 29, 0.94);
+      --panel-alt: rgba(5, 24, 19, 0.96);
+      --border: rgba(16, 185, 129, 0.42);
+      --border-soft: rgba(52, 211, 153, 0.24);
+      --text: #ecfdf5;
+      --muted: #a7f3d0;
+      --accent: #34d399;
     }
 
     * {
       box-sizing: border-box;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
     }
 
     body {
       margin: 0;
       min-height: 100vh;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 14% 16%, rgba(122, 40, 138, 0.24), transparent 44%),
+        radial-gradient(circle at 86% 18%, rgba(16, 245, 204, 0.18), transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(37, 99, 235, 0.22), transparent 52%);
       color: var(--text);
-      font-size: calc(16px * var(--font-scale));
       font-weight: 600;
     }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    /* Animated Broker Edge Keyframes */
+    @keyframes edgePulseGlow {
+      0%, 100% {
+        box-shadow: 0 12px 30px rgba(2, 6, 23, 0.42), 0 0 0 1px rgba(16, 245, 204, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+      50% {
+        box-shadow: 0 14px 36px rgba(2, 6, 23, 0.5), 0 0 16px rgba(16, 245, 204, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      }
+    }
+
+    @keyframes borderSweep {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
     }
 
     @keyframes runningBarMove {
@@ -75,16 +107,11 @@
       100% { transform: translateX(260%); }
     }
 
-    @keyframes splashAutoHide {
-      0%, 72% { opacity: 1; visibility: visible; }
-      100% { opacity: 0; visibility: hidden; display: none; }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
+    /* Running Loader Overlay for Login, Signup, and Broker Portal Link */
     #runningLoaderOverlay {
       position: fixed;
       inset: 0;
@@ -96,36 +123,39 @@
       padding: 24px;
       text-align: center;
       background: rgba(7, 11, 20, 0.9);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
       color: #f8fafc;
     }
 
     .loader-card {
       width: 100%;
       max-width: 390px;
-      padding: 24px 20px;
-      border-radius: 18px;
-      background: #141c2f;
+      padding: 26px 22px;
+      border-radius: 20px;
+      background: linear-gradient(160deg, rgba(22, 20, 71, 0.95), rgba(15, 23, 42, 0.98));
       border: 1.5px solid rgba(16, 245, 204, 0.55);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65), 0 0 24px rgba(16, 245, 204, 0.22);
     }
 
     .loader-ring {
-      width: 44px;
-      height: 44px;
-      margin: 0 auto 12px;
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 14px;
       border-radius: 50%;
-      border: 3.5px solid rgba(16, 245, 204, 0.2);
+      border: 3.5px solid rgba(16, 245, 204, 0.18);
       border-top-color: #10f5cc;
+      border-right-color: #a855f7;
       animation: spin 0.75s linear infinite;
     }
 
     .running-track {
       width: 100%;
-      height: 6px;
-      margin-top: 14px;
+      height: 7px;
+      margin-top: 16px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.1);
       overflow: hidden;
+      position: relative;
     }
 
     .running-bar {
@@ -136,21 +166,25 @@
       animation: runningBarMove 1.1s ease-in-out infinite;
     }
 
+    /* Pop Alert Toast */
     #popAlertToast {
       position: fixed;
       right: 18px;
       bottom: 18px;
       z-index: 350;
       display: none;
-      max-width: 340px;
-      padding: 12px 14px;
+      max-width: 350px;
+      padding: 13px 15px;
       border-radius: 14px;
-      background: #111827;
-      border: 1.5px solid rgba(16, 245, 204, 0.55);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+      background: rgba(15, 23, 42, 0.98);
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6), 0 0 18px rgba(16, 245, 204, 0.25);
+      color: #f8fafc;
       font-size: 0.82rem;
+      font-weight: 700;
     }
 
+    /* CSS-Guaranteed Self-Dismissing Splash */
     #welcomeSplash {
       position: fixed;
       inset: 0;
@@ -162,21 +196,27 @@
       padding: 24px;
       text-align: center;
       pointer-events: none;
-      background: linear-gradient(160deg, #1b174d 0%, #3a2366 50%, #0f6e78 100%);
-      color: #ffffff;
+      background: linear-gradient(160deg, #1b174d 0%, #3a2366 48%, #0f6e78 100%);
+      color: #f8fafc;
       animation: splashAutoHide 0.85s ease forwards;
     }
 
+    @keyframes splashAutoHide {
+      0%, 70% { opacity: 1; visibility: visible; }
+      100% { opacity: 0; visibility: hidden; display: none; }
+    }
+
     .splash-spinner {
-      width: 32px;
-      height: 32px;
-      margin-top: 16px;
+      width: 36px;
+      height: 36px;
+      margin: 18px auto 10px;
       border-radius: 50%;
-      border: 3px solid rgba(255, 255, 255, 0.25);
-      border-top-color: #10f5cc;
+      border: 3px solid rgba(255, 255, 255, 0.22);
+      border-top-color: var(--accent);
       animation: spin 0.8s linear infinite;
     }
 
+    /* ================= AUTH GATE & ONBOARDING SCREENS ================= */
     #authGateScreen {
       position: fixed;
       inset: 0;
@@ -189,121 +229,127 @@
     }
 
     #authGateScreen.gate-light {
-      background: linear-gradient(175deg, #e2e8f0 0%, #cbd5e1 45%, #f8fafc 100%);
+      background: linear-gradient(175deg, #1e1b63 0%, #482c7a 34%, #148191 62%, #eef2f6 62.2%, #e2e8f0 100%);
       color: #0f172a;
     }
 
     .gate-top-bar {
-      position: relative;
       display: flex;
+      align-items: center;
       justify-content: flex-end;
-      gap: 8px;
-      padding: 14px 18px 0;
+      gap: 12px;
+      padding: 18px 20px 10px;
+      position: relative;
     }
 
     .circle-icon-btn {
-      width: 38px;
-      height: 38px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
-      background: rgba(15, 23, 42, 0.65);
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.1);
       color: #ffffff;
-      font-size: 0.86rem;
+      font-size: 16px;
       font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .circle-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: #10f5cc;
+      box-shadow: 0 0 14px rgba(16, 245, 204, 0.35);
+      transform: translateY(-1px);
     }
 
     .gate-dropdown-menu {
       position: absolute;
-      top: 56px;
-      right: 18px;
-      z-index: 120;
-      display: none;
-      min-width: 190px;
-      max-height: 280px;
+      top: 66px;
+      right: 20px;
+      z-index: 150;
+      min-width: 210px;
+      max-height: 310px;
       overflow-y: auto;
-      padding: 6px;
-      border-radius: 14px;
-      background: #161e31;
+      background: #232838;
       border: 1.5px solid rgba(16, 245, 204, 0.45);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+      display: none;
     }
 
     .gate-drop-item {
       width: 100%;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 8px 10px;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       background: transparent;
       color: #f8fafc;
-      font-size: 0.82rem;
+      font-size: 0.88rem;
       font-weight: 700;
       text-align: left;
       cursor: pointer;
+      transition: background 0.15s ease;
     }
-
-    .gate-drop-item:hover,
-    .gate-drop-item.active {
-      background: rgba(16, 245, 204, 0.16);
-      color: #10f5cc;
-    }
+    .gate-drop-item:hover { background: rgba(16, 245, 204, 0.14); }
+    .gate-drop-item.active { color: #10f5cc; background: rgba(16, 245, 204, 0.1); }
 
     .gate-hero {
       text-align: center;
-      padding: 18px 20px 20px;
+      padding: 8px 20px 24px;
       color: #ffffff;
     }
 
     .gate-brand-wordmark {
-      font-size: 1.9rem;
+      font-size: 2rem;
       font-weight: 900;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.24em;
       text-transform: uppercase;
+      color: #ffffff;
       margin: 0;
     }
 
     .gate-tagline {
-      margin: 8px 0 0;
-      font-size: 1rem;
+      margin: 10px 0 0;
+      font-size: 1.05rem;
       font-weight: 700;
-      opacity: 0.95;
+      color: rgba(255, 255, 255, 0.94);
     }
 
     .gate-card-wrap {
       width: 100%;
       max-width: 470px;
-      margin: 0 auto 40px;
-      padding: 0 16px;
-    }
-
-    #signupOnboardingPage {
-      display: none;
-      width: 100%;
-      max-width: 540px;
-      margin: 0 auto 44px;
+      margin: 0 auto 42px;
       padding: 0 16px;
     }
 
     .gate-dark-card {
       background: #282d3f;
-      border-radius: 20px;
-      padding: 22px 20px;
+      border-radius: 22px;
+      padding: 24px 20px;
       border: 1.5px solid rgba(16, 245, 204, 0.35);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45), 0 0 24px rgba(16, 245, 204, 0.12);
       color: #f8fafc;
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+      animation: edgePulseGlow 4s ease-in-out infinite;
     }
 
     .gate-field-box {
       position: relative;
-      display: flex;
-      align-items: center;
       border: 1.5px solid #4c536c;
-      border-radius: 12px;
+      border-radius: 14px;
       background: rgba(15, 23, 42, 0.45);
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .gate-field-box:focus-within {
+      border-color: #10f5cc;
+      box-shadow: 0 0 12px rgba(16, 245, 204, 0.25);
     }
 
     .gate-field-box input,
@@ -312,105 +358,135 @@
       border: none;
       background: transparent;
       color: #f8fafc;
-      font-size: 0.94rem;
+      font-size: 0.95rem;
       font-weight: 700;
-      padding: 13px 14px;
+      padding: 15px 46px 15px 16px;
       outline: none;
+      border-radius: 14px;
     }
-
     .gate-field-box select option {
       background: #1e293b;
       color: #f8fafc;
     }
+    .gate-field-box input::placeholder {
+      color: #9da4b8;
+      font-weight: 600;
+    }
 
     .eye-toggle-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
       background: none;
       border: none;
-      padding: 0 12px;
-      font-size: 1rem;
+      color: #9da4b8;
+      font-size: 17px;
       cursor: pointer;
+      padding: 4px;
     }
 
     .gate-meta-row {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      margin-bottom: 14px;
-      font-size: 0.82rem;
+      margin: 4px 0 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #e2e8f0;
     }
 
     .remember-label {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      margin: 0;
-      color: #e2e8f0;
+      gap: 10px;
       cursor: pointer;
-    }
-
-    .remember-label input {
-      width: auto;
-      padding: 0;
-    }
-
-    .forgot-link-btn {
-      background: none;
-      border: none;
-      color: #10f5cc;
-      font-size: 0.82rem;
+      user-select: none;
+      text-transform: none;
+      font-size: 0.88rem;
       font-weight: 700;
-      text-decoration: underline;
+      color: #f1f5f9;
+      margin: 0;
+    }
+
+    .remember-label input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: #7a288a;
       cursor: pointer;
+      margin: 0;
+      flex-shrink: 0;
     }
 
     .consent-box {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
-      margin: 12px 0 14px;
-      padding: 11px;
-      border-radius: 12px;
+      gap: 12px;
+      margin: 14px 0 16px;
+      padding: 12px;
+      border-radius: 14px;
       background: rgba(15, 23, 42, 0.55);
       border: 1px solid rgba(192, 132, 252, 0.35);
-      font-size: 0.82rem;
-      line-height: 1.45;
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.48;
       color: #f1f5f9;
       cursor: pointer;
     }
 
-    .consent-box input {
-      width: 20px;
-      height: 20px;
+    .consent-box input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
       margin-top: 2px;
+      accent-color: #7a288a;
       flex-shrink: 0;
-    }
-
-    .consent-link {
-      color: #10f5cc;
-      text-decoration: underline;
-    }
-
-    .cyan-login-btn {
-      width: 100%;
-      padding: 14px 16px;
-      border: none;
-      border-radius: 12px;
-      background: #10f5cc;
-      color: #091322;
-      font-size: 0.98rem;
-      font-weight: 900;
       cursor: pointer;
     }
 
+    .consent-link {
+      color: #c084fc;
+      text-decoration: underline;
+      font-weight: 800;
+    }
+
+    .forgot-link-btn {
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      text-decoration: underline;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+    .forgot-link-btn:hover { color: #10f5cc; }
+
+    .cyan-login-btn {
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #10f5cc, #2dd4bf, #10f5cc);
+      background-size: 200% 200%;
+      color: #091322;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(16, 245, 204, 0.3);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      animation: borderSweep 3.5s ease infinite;
+    }
     .cyan-login-btn:hover {
-      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px rgba(16, 245, 204, 0.45);
     }
 
     .gate-signup-footer {
-      margin-top: 18px;
+      margin-top: 20px;
       text-align: center;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
+      font-weight: 700;
       color: #cbd5e1;
     }
 
@@ -420,40 +496,63 @@
       color: #10f5cc;
       text-decoration: underline;
       font-weight: 800;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       cursor: pointer;
-      padding: 0 4px;
+      padding: 0;
     }
 
     .secondary-gate-panel {
       display: none;
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 1px solid rgba(148, 163, 184, 0.25);
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(148, 163, 184, 0.28);
+    }
+
+    /* Dedicated Sign-Up Onboarding Page (Matching Uploaded Screenshots) */
+    #signupOnboardingPage {
+      display: none;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto 44px;
+      padding: 0 16px;
     }
 
     .speech-bubble-hero {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .speech-bubble-box {
       position: relative;
       flex: 1;
-      padding: 16px 18px;
+      padding: 18px 18px;
       border-radius: 18px;
       border: 1.5px solid rgba(255, 255, 255, 0.42);
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(10px);
       color: #ffffff;
+    }
+    .speech-bubble-box::after {
+      content: "";
+      position: absolute;
+      right: -10px;
+      top: 38%;
+      width: 16px;
+      height: 16px;
+      background: rgba(15, 23, 42, 0.45);
+      border-top: 1.5px solid rgba(255, 255, 255, 0.42);
+      border-right: 1.5px solid rgba(255, 255, 255, 0.42);
+      transform: rotate(45deg);
     }
 
     .broker-trust-section {
-      margin-top: 20px;
+      margin-top: 22px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 18px;
       color: #f8fafc;
     }
 
@@ -463,19 +562,19 @@
       gap: 14px;
       padding: 14px;
       border-radius: 16px;
-      background: rgba(15, 23, 42, 0.5);
+      background: rgba(15, 23, 42, 0.42);
       border: 1px solid rgba(16, 245, 204, 0.25);
     }
 
     .trust-icon-box {
-      width: 48px;
-      height: 48px;
+      width: 52px;
+      height: 52px;
       border-radius: 14px;
       border: 1.5px solid rgba(255, 255, 255, 0.65);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
+      font-size: 24px;
       flex-shrink: 0;
       background: rgba(255, 255, 255, 0.06);
     }
@@ -489,113 +588,58 @@
       padding: 6px 10px;
       border-radius: 8px;
       cursor: pointer;
+      transition: all 0.16s ease;
     }
-
     .qf-btn:hover {
       background: rgba(16, 245, 204, 0.2);
       border-color: #10f5cc;
     }
 
-    #appRoot {
-      display: none;
-      min-height: 100vh;
-      flex-direction: column;
-    }
+    /* ================= MAIN PORTAL SHELL ================= */
+    #appRoot { display: none; min-height: 100vh; flex-direction: column; }
 
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 60;
-      min-height: 64px;
-      padding: 8px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: var(--panel-alt);
-      border-bottom: 1.5px solid var(--border);
+      position: sticky; top: 0; z-index: 60; min-height: 64px; padding: 8px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: rgba(8, 12, 22, 0.96); border-bottom: 1.5px solid var(--border);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
     }
+    body.theme-light .topbar { background: rgba(255, 255, 255, 0.98); }
 
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .brand-group { display: flex; align-items: center; gap: 10px; }
     .drawer-btn {
-      display: none;
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: var(--panel);
-      color: var(--text);
-      font-size: 17px;
-      font-weight: 800;
-      cursor: pointer;
+      display: none; width: 38px; height: 38px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: var(--panel-alt);
+      color: var(--text); font-size: 17px; font-weight: 800; cursor: pointer;
     }
-
     .brand-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      object-fit: cover;
-      border: 1.5px solid var(--border);
-      display: none;
+      width: 38px; height: 38px; border-radius: 10px; object-fit: cover;
+      border: 1.5px solid var(--border); display: none;
     }
-
     .brand-fallback {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
+      width: 38px; height: 38px; border-radius: 10px;
       background: linear-gradient(135deg, #7a288a, #10f5cc);
-      color: #091322;
-      font-weight: 900;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      color: #091322; font-weight: 900; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
     }
+    .brand-name { font-size: 1rem; font-weight: 900; color: var(--gold); line-height: 1.1; }
+    .brand-role { font-size: 0.72rem; color: var(--accent); font-weight: 800; text-transform: uppercase; }
 
-    .brand-name {
-      font-size: 1rem;
-      font-weight: 900;
-      color: var(--gold);
-      line-height: 1.1;
-    }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    .brand-role {
-      font-size: 0.72rem;
-      color: var(--accent);
-      font-weight: 800;
-      text-transform: uppercase;
+    .equity-chip, .flag-chip {
+      padding: 6px 11px; border-radius: 10px;
+      background: var(--panel-alt); border: 1.5px solid var(--border);
+      font-size: 0.78rem; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 7px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+    .equity-chip:hover, .flag-chip:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(16, 245, 204, 0.2);
     }
-
-    .equity-chip,
-    .flag-chip {
-      padding: 6px 11px;
-      border-radius: 10px;
-      background: var(--panel);
-      border: 1.5px solid var(--border);
-      font-size: 0.78rem;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .equity-chip strong {
-      color: var(--green);
-      font-family: monospace;
-    }
+    .equity-chip strong { color: var(--green); font-family: monospace; }
 
     .user-avatar-chip {
       display: inline-flex;
@@ -603,14 +647,12 @@
       gap: 8px;
       padding: 4px 10px 4px 5px;
       border-radius: 999px;
-      background: var(--panel);
+      background: var(--panel-alt);
       border: 1.5px solid var(--border);
-      color: var(--text);
       cursor: pointer;
       font-size: 0.78rem;
       font-weight: 800;
     }
-
     .user-avatar-img {
       width: 28px;
       height: 28px;
@@ -632,174 +674,96 @@
       border: 1.5px solid var(--border);
       font-size: 0.86rem;
       font-weight: 700;
+      animation: edgePulseGlow 4.5s ease-in-out infinite;
     }
 
     .app-shell {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 255px 1fr;
+      flex: 1; display: grid; grid-template-columns: 255px 1fr;
       min-height: calc(100vh - 64px);
     }
 
     .side-panel {
-      background: var(--panel-alt);
-      border-right: 1.5px solid var(--border);
-      padding: 16px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
+      background: var(--panel-alt); border-right: 1.5px solid var(--border);
+      padding: 16px 14px; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 16px;
     }
 
     .nav-section-title {
-      font-size: 0.7rem;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      text-transform: uppercase;
-      padding: 0 10px 8px;
+      font-size: 0.7rem; font-weight: 900; letter-spacing: 0.08em;
+      color: var(--muted); text-transform: uppercase; padding: 0 10px 8px;
     }
 
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
+    .nav-list { display: flex; flex-direction: column; gap: 6px; }
     .nav-item {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: 1.5px solid transparent;
-      background: transparent;
-      color: var(--text);
-      font-size: 0.85rem;
-      font-weight: 800;
-      text-align: left;
-      cursor: pointer;
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 11px 12px; border-radius: 12px;
+      border: 1.5px solid transparent; background: transparent;
+      color: var(--text); font-size: 0.85rem; font-weight: 800;
+      text-align: left; cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
-
     .nav-item:hover {
       background: rgba(16, 245, 204, 0.1);
       border-color: var(--border);
+      transform: translateX(3px);
     }
-
     .nav-item.active {
       background: linear-gradient(135deg, rgba(122, 40, 138, 0.42), rgba(16, 245, 204, 0.24));
       border-color: rgba(16, 245, 204, 0.65);
       color: var(--accent);
       font-weight: 900;
+      box-shadow: 0 4px 16px rgba(16, 245, 204, 0.18);
     }
 
     .side-status-box {
-      padding: 13px 14px;
-      border-radius: 12px;
-      background: var(--panel);
-      border: 1.5px solid var(--border);
-      font-size: 0.76rem;
-      color: var(--muted);
-      line-height: 1.55;
-      font-weight: 700;
+      padding: 13px 14px; border-radius: 12px; background: var(--panel);
+      border: 1.5px solid var(--border); font-size: 0.76rem;
+      color: var(--muted); line-height: 1.55; font-weight: 700;
       word-break: break-word;
     }
 
-    .main-panel {
-      padding: 18px 20px 38px;
-      max-width: 1480px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .tab-view {
-      display: none;
-    }
-
-    .tab-view.active {
-      display: block;
-      animation: fadeIn 0.2s ease;
-    }
+    .main-panel { padding: 18px 20px 38px; max-width: 1480px; width: 100%; margin: 0 auto; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
     .panel-card {
-      background: var(--panel);
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 16px;
+      background: var(--panel); border: 1.5px solid var(--border);
+      border-radius: 16px; padding: 18px; margin-bottom: 16px;
+      box-shadow: 0 12px 28px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .panel-card:hover {
+      border-color: rgba(16, 245, 204, 0.55);
     }
 
     .panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; padding-bottom: 12px; margin-bottom: 14px;
       border-bottom: 1px solid var(--border-soft);
     }
 
-    h1, h2, h3 {
-      margin: 0;
-      color: var(--text);
-      font-weight: 900;
-    }
-
+    h1, h2, h3 { margin: 0; color: var(--text); font-weight: 900; }
     h1 { font-size: 1.28rem; }
     h2 { font-size: 1.08rem; color: var(--gold); }
     h3 { font-size: 0.96rem; color: var(--accent); margin-bottom: 10px; }
+    .sub { margin: 4px 0 0; font-size: 0.82rem; font-weight: 700; color: var(--muted); }
 
-    .sub {
-      margin: 4px 0 0;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .kpi-card {
-      background: var(--panel-alt);
-      border: 1.5px solid var(--border-soft);
-      border-radius: 14px;
-      padding: 14px;
+      background: var(--panel-alt); border: 1.5px solid var(--border-soft);
+      border-radius: 14px; padding: 14px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
     }
+    .kpi-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .kpi-label { font-size: 0.7rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .kpi-value { font-size: 1.18rem; font-weight: 900; margin-top: 4px; font-family: monospace; color: var(--text); }
 
-    .kpi-label {
-      font-size: 0.7rem;
-      font-weight: 800;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
 
-    .kpi-value {
-      font-size: 1.18rem;
-      font-weight: 900;
-      margin-top: 4px;
-      font-family: monospace;
-      color: var(--text);
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-    }
-
-    .two-col {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 16px;
-    }
-
+    /* Full-Width / Wide Live Trading Desk Layout */
     .desk-wide-stack {
       display: flex;
       flex-direction: column;
@@ -808,74 +772,49 @@
 
     .wide-chart-frame {
       width: 100%;
-      height: 460px;
+      height: 540px;
       border-radius: 14px;
       overflow: hidden;
       border: 1.5px solid var(--border);
-      background: var(--panel-alt);
-    }
-
-    .market-calendar-frame {
-      width: 100%;
-      height: 360px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1.5px solid var(--border-soft);
-      background: var(--panel-alt);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
 
     label {
-      display: block;
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 5px;
+      display: block; font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 5px;
     }
 
     input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border-soft);
-      background: var(--panel-alt);
-      color: var(--text);
-      font-size: 0.86rem;
-      font-weight: 700;
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1.5px solid var(--border-soft); background: var(--panel-alt);
+      color: var(--text); font-size: 0.86rem; font-weight: 700;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 10px rgba(16, 245, 204, 0.22);
     }
 
     .btn {
-      margin-top: 12px;
-      padding: 10px 16px;
-      border-radius: 10px;
+      margin-top: 12px; padding: 10px 16px; border-radius: 10px;
       border: 1.5px solid rgba(16, 245, 204, 0.42);
       background: linear-gradient(135deg, #2563eb, #0d9488);
-      color: #fff;
-      font-size: 0.84rem;
-      font-weight: 800;
-      cursor: pointer;
+      color: #fff; font-size: 0.84rem; font-weight: 800; cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
     }
-
+    .btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(16, 245, 204, 0.24);
+    }
     .btn-cyan { background: #10f5cc; color: #091322; border-color: #10f5cc; }
     .btn-green { background: linear-gradient(135deg, #059669, #10b981); border-color: rgba(110, 231, 183, 0.45); }
     .btn-red { background: linear-gradient(135deg, #dc2626, #e11d48); border-color: rgba(253, 164, 175, 0.45); }
     .btn-ghost { background: var(--panel-alt); border-color: var(--border-soft); color: var(--text); }
 
-    .status-line {
-      margin-top: 10px;
-      min-height: 18px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: var(--green);
-    }
-
-    .error-line {
-      margin-top: 10px;
-      min-height: 18px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: #f87171;
-    }
+    .status-line { margin-top: 10px; min-height: 18px; font-size: 0.82rem; font-weight: 800; color: var(--green); }
+    .error-line { margin-top: 10px; min-height: 18px; font-size: 0.82rem; font-weight: 800; color: #f87171; }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; font-weight: 700; }
@@ -883,20 +822,16 @@
     th { color: var(--muted); font-size: 0.72rem; font-weight: 900; text-transform: uppercase; }
 
     .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      background: rgba(16, 245, 204, 0.15);
-      color: var(--accent);
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 800;
+      background: rgba(16, 245, 204, 0.15); color: var(--accent);
       border: 1px solid rgba(16, 245, 204, 0.35);
     }
-
     .badge-ok { background: rgba(16, 185, 129, 0.16); color: var(--green); border-color: rgba(16, 185, 129, 0.38); }
     .badge-warn { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border-color: rgba(245, 158, 11, 0.38); }
     .badge-bad { background: rgba(239, 68, 68, 0.16); color: var(--red); border-color: rgba(239, 68, 68, 0.38); }
 
+    /* 4-Step Multi-Color Target Progress Track ($5,000 | $15,000 | $30,000 | $50,000) */
     .four-step-milestones {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -905,43 +840,40 @@
       font-size: 0.72rem;
       font-weight: 800;
     }
-
     .milestone-pill {
       padding: 5px 7px;
       border-radius: 8px;
       background: var(--panel-alt);
       border: 1.5px solid var(--border-soft);
       text-align: center;
+      transition: all 0.2s ease;
     }
-
     .milestone-pill.reached {
-      box-shadow: 0 0 12px rgba(16, 245, 204, 0.28);
+      box-shadow: 0 0 12px rgba(16, 245, 204, 0.25);
     }
 
     .progress-track {
-      width: 100%;
-      height: 14px;
-      border-radius: 999px;
-      background: var(--panel-alt);
-      border: 1.5px solid var(--border);
-      overflow: hidden;
-      margin-top: 8px;
+      width: 100%; height: 14px; border-radius: 999px;
+      background: var(--panel-alt); border: 1.5px solid var(--border);
+      overflow: hidden; margin-top: 8px;
+      display: flex;
+      position: relative;
     }
-
     .progress-fill {
       height: 100%;
       background: linear-gradient(90deg, #10b981 0%, #10f5cc 35%, #8b5cf6 70%, #fbbf24 100%);
       width: 0%;
       transition: width 0.35s ease;
+      box-shadow: 0 0 14px rgba(16, 245, 204, 0.45);
     }
 
+    /* Theme Grid inside Settings */
     .theme-cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
       gap: 10px;
       margin-top: 10px;
     }
-
     .theme-choice-btn {
       padding: 10px 12px;
       border-radius: 12px;
@@ -954,18 +886,19 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      transition: all 0.16s ease;
     }
-
+    .theme-choice-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
     .theme-choice-btn.active {
       border-color: var(--accent);
       background: rgba(16, 245, 204, 0.16);
+      box-shadow: 0 0 14px rgba(16, 245, 204, 0.22);
     }
-
     .theme-swatch {
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.4);
+      border: 1px solid rgba(255,255,255,0.4);
       flex-shrink: 0;
     }
 
@@ -976,8 +909,8 @@
       border-radius: 16px;
       overflow: hidden;
       background: var(--panel-alt);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.5);
     }
-
     .browser-bar {
       display: flex;
       align-items: center;
@@ -987,10 +920,8 @@
       border-bottom: 1px solid var(--border-soft);
       flex-wrap: wrap;
     }
-
     .browser-dots { display: flex; gap: 5px; }
     .browser-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-
     .browser-url-box {
       flex: 1;
       min-width: 180px;
@@ -1005,13 +936,11 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-
     .browser-frame-wrap {
       width: 100%;
-      height: 380px;
+      height: 410px;
       background: #0b1120;
     }
-
     .browser-frame-wrap iframe {
       width: 100%;
       height: 100%;
@@ -1020,7 +949,7 @@
     }
 
     .chat-room-box {
-      height: 300px;
+      height: 320px;
       overflow-y: auto;
       padding: 12px;
       border-radius: 12px;
@@ -1030,7 +959,6 @@
       flex-direction: column;
       gap: 10px;
     }
-
     .chat-msg {
       padding: 10px 12px;
       border-radius: 12px;
@@ -1039,9 +967,7 @@
       font-size: 0.84rem;
       font-weight: 700;
     }
-
     body.theme-light .chat-msg { background: #f1f5f9; }
-
     .chat-meta {
       display: flex;
       justify-content: space-between;
@@ -1054,32 +980,32 @@
     }
 
     @media (max-width: 900px) {
-      .wide-chart-frame { height: 380px; }
+      .wide-chart-frame { height: 420px; }
       .app-shell { grid-template-columns: 1fr; }
       .drawer-btn { display: inline-flex; align-items: center; justify-content: center; }
       .side-panel {
-        position: fixed;
-        top: 64px;
-        left: -275px;
-        width: 262px;
-        height: calc(100vh - 64px);
-        z-index: 70;
-        transition: left 0.22s ease;
+        position: fixed; top: 64px; left: -275px; width: 262px;
+        height: calc(100vh - 64px); z-index: 70; transition: left 0.22s ease;
+        box-shadow: 12px 0 32px rgba(0, 0, 0, 0.55);
       }
       .side-panel.open { left: 0; }
     }
   </style>
 </head>
 <body>
+  <!-- RUNNING LOADING OVERLAY (LOGIN, SIGNUP, BROKER PORTAL LINK) -->
   <div id="runningLoaderOverlay">
     <div class="loader-card">
       <div class="loader-ring"></div>
       <div id="runningLoaderTitle" style="font-size:1.05rem;font-weight:900;color:#10f5cc;">Connecting to Metro Options...</div>
       <div id="runningLoaderSub" style="font-size:0.82rem;font-weight:700;color:#cbd5e1;margin-top:6px;">Securing encrypted trading session</div>
-      <div class="running-track"><div class="running-bar"></div></div>
+      <div class="running-track">
+        <div class="running-bar"></div>
+      </div>
     </div>
   </div>
 
+  <!-- POP ALERT TOAST -->
   <div id="popAlertToast">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
       <strong id="popAlertTitle" style="color:var(--accent);">Alert</strong>
@@ -1088,17 +1014,20 @@
     <div id="popAlertBody" style="margin-top:4px;color:#e2e8f0;"></div>
   </div>
 
+  <!-- WELCOME SPLASH -->
   <div id="welcomeSplash">
     <div id="splashBrandTitle" style="font-size:1.85rem;font-weight:900;letter-spacing:0.2em;text-transform:uppercase;color:#ffffff;">METRO OPTIONS</div>
     <div style="font-size:0.95rem;font-weight:700;color:rgba(255,255,255,0.9);margin-top:8px;">By Your Side in Every Trade</div>
     <div class="splash-spinner"></div>
   </div>
 
+  <!-- LOGIN & SIGN-UP GATE -->
   <div id="authGateScreen">
     <div class="gate-top-bar">
       <button type="button" class="circle-icon-btn" id="gateThemeToggleBtn" onclick="toggleGateThemeDropdown(event)" title="Theme Mode">☾</button>
-      <button type="button" class="circle-icon-btn" id="gateLangToggleBtn" onclick="toggleGateLangDropdown(event)" title="Select Language">文/A</button>
+      <button type="button" class="circle-icon-btn" id="gateLangToggleBtn" onclick="toggleGateLangDropdown(event)" title="Select Language (200 Languages)">文/A</button>
 
+      <!-- Auto / Light / Dark Quick Dropdown -->
       <div class="gate-dropdown-menu" id="gateThemeDropdown">
         <button type="button" class="gate-drop-item active" data-gate-theme="auto" onclick="setGateThemeMode('auto')">
           <span>◐ Auto</span><span class="gate-check">✓</span>
@@ -1111,6 +1040,7 @@
         </button>
       </div>
 
+      <!-- 200 Languages Dropdown -->
       <div class="gate-dropdown-menu" id="gateLangDropdown"></div>
     </div>
 
@@ -1119,15 +1049,16 @@
       <p class="gate-tagline" id="gateTaglineText" data-i18n="tagline">By Your Side in Every Trade</p>
     </div>
 
+    <!-- LOGIN CARD VIEW -->
     <div class="gate-card-wrap" id="loginGateWrap">
       <div class="gate-dark-card">
-        <form id="clientLoginForm" novalidate>
+        <form id="clientLoginForm">
           <div class="gate-field-box">
-            <input type="email" id="loginEmailInp" placeholder="E-mail" autocomplete="off" />
+            <input type="email" id="loginEmailInp" value="" placeholder="E-mail" required autocomplete="off" />
           </div>
 
           <div class="gate-field-box">
-            <input type="password" id="loginPassInp" placeholder="Password" autocomplete="new-password" />
+            <input type="password" id="loginPassInp" value="" placeholder="Password" required autocomplete="new-password" />
             <button type="button" class="eye-toggle-btn" id="toggleLoginPassBtn" onclick="toggleLoginPasswordVisibility()" aria-label="Show or hide password">🙈</button>
           </div>
 
@@ -1139,6 +1070,15 @@
             <button type="button" class="forgot-link-btn" onclick="openGateSubPanel('forgot')" data-i18n="forgot_pass">Forgotten password</button>
           </div>
 
+          <label class="consent-box">
+            <input type="checkbox" id="loginAgreeChk" required />
+            <span>
+              I agree with <span class="consent-link">Terms and Conditions</span> &amp; <span class="consent-link">Privacy Policy</span>.
+              Agreements are legally binding between the financial broker and me. I have read and understood the
+              <span class="consent-link">Full Risk Warning</span> and <span class="consent-link">AML Policy</span> documents.
+            </span>
+          </label>
+
           <button type="submit" class="cyan-login-btn" data-i18n="log_me_in">Log me in</button>
           <div id="loginErrorMsg" class="error-line"></div>
         </form>
@@ -1148,28 +1088,30 @@
           <button type="button" class="gate-signup-link" onclick="openSignUpOnboardingPage()" data-i18n="create_now">Create account now</button>
         </div>
 
+        <!-- Forgotten Password Email Detection -> Customer Support Routing -->
         <div class="secondary-gate-panel" id="gateForgotPanel">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <strong style="color:#10f5cc;font-size:0.9rem;">Forgotten Password — Account Verification</strong>
             <button type="button" class="qf-btn" onclick="closeGateSubPanels()">Close</button>
           </div>
-          <p style="font-size:0.8rem;color:#cbd5e1;margin:0 0 10px;">Enter your registered email to verify your account and open your tagged Customer Support thread.</p>
-          <form id="forgotPassForm" novalidate>
+          <p style="font-size:0.8rem;color:#cbd5e1;margin:0 0 10px;">Enter your registered email. The system will verify your account and open your tagged Customer Support thread directly.</p>
+          <form id="forgotPassForm">
             <div class="gate-field-box" style="margin-bottom:10px;">
-              <input type="email" id="fpEmailInp" placeholder="Enter your registered e-mail" />
+              <input type="email" id="fpEmailInp" value="" placeholder="Enter your registered e-mail" required />
             </div>
             <button type="submit" class="cyan-login-btn" style="padding:12px 14px;font-size:0.88rem;">Verify Email &amp; Open Customer Support</button>
             <div id="forgotErr" class="error-line"></div>
           </form>
 
+          <!-- Direct Tagged Customer Support Chat Box inside Forgot Password -->
           <div id="forgotSupportChatWrap" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid rgba(16,245,204,0.35);">
             <div style="padding:10px;border-radius:10px;background:rgba(16,245,204,0.1);border:1px solid rgba(16,245,204,0.35);font-size:0.78rem;margin-bottom:10px;">
               <div>Verified Account: <strong id="fpDetectedEmail" style="color:#10f5cc;">-</strong></div>
               <div>Assigned Admin Manager Tag: <strong id="fpDetectedManager" style="color:#fbbf24;">-</strong></div>
             </div>
-            <div class="chat-room-box" id="fpSupportMessagesBox" style="height:180px;margin-bottom:10px;"></div>
+            <div class="chat-room-box" id="fpSupportMessagesBox" style="height:190px;margin-bottom:10px;"></div>
             <form id="fpSupportSendForm" style="display:flex;gap:8px;">
-              <input type="text" id="fpSupportInp" placeholder="Request password reset from your tagged support..." style="flex:1;" />
+              <input type="text" id="fpSupportInp" placeholder="Request password reset from your tagged support..." style="flex:1;" required />
               <button type="submit" class="btn btn-cyan" style="margin-top:0;">Send</button>
             </form>
           </div>
@@ -1177,16 +1119,17 @@
       </div>
     </div>
 
+    <!-- DEDICATED SIGN-UP ONBOARDING PAGE (OPENED WITH RUNNING LOADER) -->
     <div id="signupOnboardingPage">
       <div class="speech-bubble-hero">
         <div class="speech-bubble-box">
           <div style="font-size:1.3rem;font-weight:900;margin-bottom:6px;">Start trading now!</div>
           <div style="font-size:0.86rem;font-weight:600;line-height:1.45;color:#e2e8f0;">
-            Open your trader or investor account and launch the live trading desk.
+            Start trading on a live account in under a minute and get ready for an exciting trading experience.
           </div>
         </div>
-        <div style="width:74px;height:88px;border-radius:18px;border:1.5px solid rgba(16,245,204,0.5);background:linear-gradient(160deg,#7a288a,#10f5cc);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;">
-          <span style="font-size:32px;line-height:1;">👩‍💼</span>
+        <div style="width:74px;height:88px;border-radius:18px;border:1.5px solid rgba(16,245,204,0.5);background:linear-gradient(160deg,#7a288a,#10f5cc);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 10px 24px rgba(0,0,0,0.4);">
+          <span style="font-size:34px;line-height:1;">👩‍💼</span>
           <span style="font-size:0.65rem;font-weight:900;color:#091322;margin-top:4px;">LIVE DESK</span>
         </div>
       </div>
@@ -1197,17 +1140,17 @@
           <button type="button" class="gate-signup-link" style="color:#c084fc;" onclick="returnToLoginGate()">Login</button>
         </div>
 
-        <form id="clientRegisterForm" novalidate>
+        <form id="clientRegisterForm">
           <div class="gate-field-box">
-            <input type="text" id="regNameInp" placeholder="Full Name" />
+            <input type="text" id="regNameInp" value="" placeholder="Full Name" required />
           </div>
 
           <div class="gate-field-box">
-            <input type="email" id="regEmailInp" placeholder="E-mail" />
+            <input type="email" id="regEmailInp" value="" placeholder="E-mail" required />
           </div>
 
           <div class="gate-field-box">
-            <input type="password" id="regPassInp" placeholder="Password (min 6 chars)" />
+            <input type="password" id="regPassInp" value="" placeholder="Password (min 6 chars)" minlength="6" required />
           </div>
 
           <div class="gate-field-box">
@@ -1218,30 +1161,36 @@
           </div>
 
           <div class="gate-field-box">
-            <input type="text" id="regManagerTagInp" value="mgr_a" placeholder="Manager Tag (e.g. mgr_a)" />
+            <input type="text" id="regManagerTagInp" value="mgr_a" placeholder="Manager Tag (e.g. mgr_a)" required />
           </div>
 
           <label class="consent-box">
-            <input type="checkbox" id="regAgreeChk" />
+            <input type="checkbox" id="regAgreeChk" required />
             <span>
-              I agree with <span class="consent-link">Terms and Conditions</span> &amp; <span class="consent-link">Privacy Policy</span>,
-              and have read the <span class="consent-link">Full Risk Warning</span> and <span class="consent-link">AML Policy</span>.
+              I agree with <span class="consent-link">Terms and Conditions</span> &amp; <span class="consent-link">Privacy Policy</span>.
+              Agreements are legally binding between the financial broker and me. I have read and understood the
+              <span class="consent-link">Full Risk Warning</span> and <span class="consent-link">AML Policy</span> documents.
             </span>
           </label>
 
+          <p style="font-size:0.75rem;font-weight:600;line-height:1.48;color:#cbd5e1;margin:0 0 10px;">
+            By continuing you agree that we may contact you about your application and we may share your personal data with an identity verification service provider to verify your account and comply with our regulatory obligations. We will use your contact details you provided to send you marketing communication about our products and services. You can opt out from receiving these communications at any time. Please see our <span class="consent-link">Privacy Policy</span> for more information.
+          </p>
+          <p style="font-size:0.74rem;color:#94a3b8;margin:0 0 14px;">This site is protected by reCAPTCHA.</p>
+
           <button type="submit" class="cyan-login-btn">Start trading</button>
           <div id="regErr" class="error-line"></div>
-          <div id="regStatus" class="status-line"></div>
         </form>
       </div>
 
+      <!-- Broker Trust & Risk Disclosure Sections -->
       <div class="broker-trust-section">
         <div class="trust-feature-row">
           <div class="trust-icon-box">🔒</div>
           <div>
             <div style="font-size:1rem;font-weight:900;color:#ffffff;margin-bottom:4px;">Fund Security</div>
             <div style="font-size:0.8rem;line-height:1.5;color:#e2e8f0;">
-              Company funds are separated from trader and investor capital.
+              Metro Options is regulated and all company funds are segregated from trader and investor capital, offering you greater protection and compensatory coverage up to 20,000 USD!
             </div>
           </div>
         </div>
@@ -1249,9 +1198,9 @@
         <div class="trust-feature-row">
           <div class="trust-icon-box">📊</div>
           <div>
-            <div style="font-size:1rem;font-weight:900;color:#ffffff;margin-bottom:4px;">Transparent Execution</div>
+            <div style="font-size:1rem;font-weight:900;color:#ffffff;margin-bottom:4px;">Spreads From 0.0 Pips and Transparent Execution</div>
             <div style="font-size:0.8rem;line-height:1.5;color:#e2e8f0;">
-              Review live quotes, open positions, and bridged profit or loss directly on the trading desk.
+              Our narrow spread conditions give you the necessary edge when executing your trading strategy. Review live execution feeds or test our environment directly on the trading desk!
             </div>
           </div>
         </div>
@@ -1259,20 +1208,25 @@
         <div class="trust-feature-row">
           <div class="trust-icon-box">✉️</div>
           <div>
-            <div style="font-size:1rem;font-weight:900;color:#ffffff;margin-bottom:4px;">Customer Support</div>
+            <div style="font-size:1rem;font-weight:900;color:#ffffff;margin-bottom:4px;">High Quality Customer Support</div>
             <div style="font-size:0.8rem;line-height:1.5;color:#e2e8f0;">
-              Reach support at <strong style="color:#10f5cc;">support@metrooptions.com</strong> or via live chat inside the portal.
+              Our customer service team is trained to be both knowledgeable and empathetic. It is part of our company's philosophy to listen to your needs and act in good faith to build long-term relationships with our traders and investors.
             </div>
           </div>
         </div>
 
+        <div style="padding:14px;border-radius:14px;background:rgba(15,23,42,0.58);border:1px solid rgba(16,245,204,0.35);font-size:0.82rem;line-height:1.5;">
+          If you need help, just contact our customer support at <strong style="color:#10f5cc;">support@metrooptions.com</strong> or via live chat inside your portal.
+        </div>
+
         <div style="font-size:0.76rem;line-height:1.55;color:#cbd5e1;padding:6px 4px;">
-          Trading foreign exchange, metals, and digital assets on margin carries risk and may not suit every trader or investor. Leverage can magnify both gains and losses.
+          Trading of foreign exchange on margin carries a high level of risk and may not be suitable for all investors. The high degree of leverage can work against you as well as for you. Before deciding to trade foreign exchange, you should carefully consider your investment objectives, level of experience, and risk appetite. The possibility that you could sustain a loss of some or all of your initial investment exists, therefore you should not invest money that you cannot afford to lose. You should be aware of all the risks associated with foreign exchange trading and seek advice from an independent financial advisor if you have any doubts.
         </div>
       </div>
     </div>
   </div>
 
+  <!-- MAIN TRADER / INVESTOR PORTAL SHELL -->
   <div id="appRoot">
     <header class="topbar">
       <div class="brand-group">
@@ -1286,16 +1240,16 @@
       </div>
 
       <div class="topbar-right">
-        <div class="flag-chip" id="topCountryBadge" title="Detected Location & Currency">
+        <div class="flag-chip" id="topCountryBadge" title="Detected Location & Local Currency">
           <img id="topCountryFlagImg" src="" alt="" style="width:20px;height:14px;border-radius:2px;display:none;object-fit:cover;" />
-          <span id="topCountryText">Global (USD)</span>
+          <span id="topCountryText">Detecting location...</span>
         </div>
 
         <div class="flag-chip" id="topDateTimeBadge" style="font-family:monospace;">--/--/---- --:--:--</div>
 
         <div class="equity-chip">Live Capital: <strong id="balDisp">$0.00</strong></div>
 
-        <button type="button" class="user-avatar-chip" onclick="switchTab('settings')" title="Profile Name, Photo & Settings">
+        <button type="button" class="user-avatar-chip" onclick="switchTab('settings')" title="Profile Photo & Settings">
           <img id="topProfileAvatarImg" class="user-avatar-img" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='16' fill='%237a288a'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-weight='800' font-size='14'>T</text></svg>" alt="Avatar" />
           <span id="topProfileNameShort">Trader</span>
         </button>
@@ -1326,19 +1280,19 @@
           <div style="margin-top:6px;">Account: <strong id="sideUserName" style="color:var(--text);">-</strong></div>
           <div>Role: <strong id="sideUserRoleLabel" style="color:var(--accent);">Trader</strong></div>
           <div>Manager Tag: <strong id="sideScopeLine" style="color:var(--gold);">-</strong></div>
-          <div>Location: <strong id="sideLocationLine" style="color:var(--text);">Global (USD)</strong></div>
         </div>
       </aside>
 
       <main class="main-panel">
         <div class="greeting-strip">
           <div>
-            <strong id="greetingHeadline" style="color:var(--accent);font-size:0.95rem;">Good morning!</strong>
+            <strong id="greetingHeadline" style="color:var(--accent);font-size:0.95rem;">Good evening!</strong>
             <span style="margin-left:6px;">Tracking your 4-tier investment target, bridged live P&amp;L, trades, and Customer Support.</span>
           </div>
           <div id="greetingClock" style="font-family:monospace;font-size:0.82rem;color:var(--gold);font-weight:800;"></div>
         </div>
 
+        <!-- BROKER DEPOSIT PORTAL WITH RUNNING LOADER -->
         <div id="depositBrowserPanel">
           <div class="browser-bar">
             <div class="browser-dots">
@@ -1348,13 +1302,13 @@
             </div>
             <button type="button" class="btn btn-ghost" style="margin-top:0;padding:4px 9px;font-size:0.75rem;" onclick="reloadDepositBrowser()">↻ Reload</button>
             <div class="browser-url-box" id="depositBrowserUrlDisp">https://nowpayments.io</div>
-            <a id="depositBrowserExtLink" href="https://nowpayments.io" target="_blank" rel="noopener noreferrer" class="btn btn-cyan" style="margin-top:0;padding:4px 10px;font-size:0.75rem;text-decoration:none;">Open Tab ↗</a>
+            <a id="depositBrowserExtLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-cyan" style="margin-top:0;padding:4px 10px;font-size:0.75rem;text-decoration:none;">Open Tab ↗</a>
             <button type="button" class="btn btn-red" style="margin-top:0;padding:4px 9px;font-size:0.75rem;" onclick="toggleDepositBrowserPortal(false)">Close Portal ×</button>
           </div>
 
           <div style="padding:10px 14px;background:rgba(15,23,42,0.88);border-bottom:1px solid var(--border-soft);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:0.8rem;">
             <div>
-              Deposit Wallet (<strong id="portalWalletAsset" style="color:var(--gold);">USDT (TRC20)</strong>):
+              Brand Deposit Wallet (<strong id="portalWalletAsset" style="color:var(--gold);">USDT (TRC20)</strong>):
               <code id="portalWalletAddr" style="color:var(--accent);margin-left:4px;">Not set by owner yet</code>
               <button type="button" class="qf-btn" style="margin-left:8px;" onclick="copyPortalWallet()">Copy Address</button>
             </div>
@@ -1365,16 +1319,17 @@
           </div>
 
           <div class="browser-frame-wrap">
-            <iframe id="depositBrowserIframe" src="about:blank" title="Deposit Payment Browser Portal"></iframe>
+            <iframe id="depositBrowserIframe" src="about:blank" title="Deposit Payment Browser Portal" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
           </div>
         </div>
 
+        <!-- TAB 1: ACCOUNT & 4-STEP TARGET -->
         <section class="tab-view active" id="view-overview">
           <div class="panel-card">
             <div class="panel-head">
               <div>
                 <h1>📊 Trader &amp; Investor Capital Target</h1>
-                <p class="sub">Real-time bridged profit and loss with 4-step milestone progress ($5,000, $15,000, $30,000, and $50,000).</p>
+                <p class="sub">Real-time bridged P&amp;L and 4-step milestone progress ($5,000 → $15,000 → $30,000 → $50,000).</p>
               </div>
               <button type="button" class="btn btn-cyan" style="margin-top:0;" onclick="switchTab('desk')">Open Trading Desk →</button>
             </div>
@@ -1400,8 +1355,8 @@
 
             <div>
               <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;font-weight:800;">
-                <span id="cli_targetTierLabel">4-Step Milestone Line (Step 1: $5,000)</span>
-                <span id="cli_targetPct" style="font-family:monospace;color:var(--accent);">0.0% of $50,000</span>
+                <span id="cli_targetTierLabel">4-Step Investment Milestone Line (Tier 1: $5,000)</span>
+                <span id="cli_targetPct" style="font-family:monospace;color:var(--accent);">0.0%</span>
               </div>
               <div class="progress-track">
                 <div class="progress-fill" id="cli_targetBar"></div>
@@ -1416,12 +1371,13 @@
           </div>
         </section>
 
+        <!-- TAB 2: WIDE FULL-SCREEN LIVE TRADING DESK -->
         <section class="tab-view" id="view-desk">
           <div class="panel-card">
             <div class="panel-head">
               <div>
                 <h2>📈 Live Trading Desk</h2>
-                <p class="sub">Interactive chart and live quote feed; open trade profit and loss updates live capital.</p>
+                <p class="sub">Full-width interactive market chart; unrealized P&amp;L bridges straight into your live capital.</p>
               </div>
               <div style="display:flex;align-items:center;gap:12px;">
                 <select id="cli_chartSym" style="width:auto;font-weight:800;" onchange="onCliChartChange()">
@@ -1436,19 +1392,10 @@
             </div>
 
             <div class="desk-wide-stack">
+              <!-- Wide Full-Span Chart -->
               <div class="wide-chart-frame" id="cli_tvBox"></div>
 
-              <div class="panel-card" style="margin-bottom:0;">
-                <div class="panel-head">
-                  <div>
-                    <h3>📅 Market Calendar</h3>
-                    <p class="sub">Economic events and scheduled releases.</p>
-                  </div>
-                  <button type="button" class="qf-btn" onclick="mountEconomicCalendar()">↻ Refresh Calendar</button>
-                </div>
-                <div class="market-calendar-frame" id="cli_econCalendarBox"></div>
-              </div>
-
+              <!-- Order Execution Strip Below Wide Chart -->
               <div class="panel-card" style="margin-bottom:0;">
                 <h3>Execute Order</h3>
                 <div class="form-grid" style="align-items:end;">
@@ -1495,41 +1442,45 @@
           </div>
         </section>
 
+        <!-- TAB 3: WITHDRAWALS -->
         <section class="tab-view" id="view-withdraws">
           <div class="panel-card">
             <h3>💸 Request Withdrawal</h3>
             <div class="form-grid">
               <div>
-                <label>Amount (USD)</label>
-                <input type="number" id="wdAmountInp" min="1" step="0.01" placeholder="100.00" />
+                <label>Amount ($)</label>
+                <input type="number" id="wdAmountInp" min="1" step="1" placeholder="100" />
               </div>
               <div>
                 <label>Method</label>
                 <select id="wdMethodInp">
-                  <option value="Bank / Wise">Bank / Wise</option>
                   <option value="USDT (TRC20)">USDT (TRC20)</option>
-                  <option value="BTC">BTC</option>
+                  <option value="USDT (ERC20)">USDT (ERC20)</option>
+                  <option value="BTC Wallet">BTC Wallet</option>
+                  <option value="Bank / Wise Transfer">Bank / Wise Transfer</option>
                 </select>
               </div>
               <div>
-                <label>Destination (Wallet / Account)</label>
-                <input type="text" id="wdDestInp" placeholder="Wallet address or payout details" />
+                <label>Destination Address / Account</label>
+                <input type="text" id="wdDestInp" placeholder="Wallet address or account details" />
               </div>
               <div>
                 <label>Note (Optional)</label>
-                <input type="text" id="wdNoteInp" placeholder="Reference note" />
+                <input type="text" id="wdNoteInp" placeholder="Optional note" />
               </div>
             </div>
             <button type="button" class="btn btn-cyan" onclick="submitClientWithdrawal()">Submit Withdrawal Request</button>
             <div id="wdStatusMsg" class="status-line"></div>
             <div id="wdErrMsg" class="error-line"></div>
+          </div>
 
-            <div style="margin-top:18px;" class="table-wrap">
-              <h3>Withdrawal History</h3>
+          <div class="panel-card">
+            <h3>My Withdrawal History</h3>
+            <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>ID</th>
+                    <th>Request ID</th>
                     <th>Amount</th>
                     <th>Method</th>
                     <th>Destination</th>
@@ -1542,51 +1493,57 @@
           </div>
         </section>
 
+        <!-- TAB 4: CURRENCY FX (FROM -> TO SELECTOR + DETECTED COUNTRY CURRENCY) -->
         <section class="tab-view" id="view-fx">
           <div class="panel-card">
             <div class="panel-head">
               <div>
-                <h2>💱 Two-Way Currency FX Converter</h2>
-                <p class="sub">Convert amounts across global currencies with quick pairs.</p>
+                <h2>💱 Currency FX ExchangeRate Converter</h2>
+                <p class="sub">Live exchange rates with instant two-way conversion across global currency codes and your detected local currency.</p>
               </div>
-              <button type="button" class="qf-btn" onclick="fetchLiveFxRates(true)">↻ Refresh Rates</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="qf-btn" onclick="setFxQuickPair('USD','EUR')">USD → EUR</button>
+                <button type="button" class="qf-btn" onclick="setFxQuickPair('EUR','GBP')">EUR → GBP</button>
+                <button type="button" class="qf-btn" id="fxDetectedPairBtn" onclick="setFxToDetectedCurrency()">USD → Local</button>
+                <button type="button" class="btn btn-ghost" style="margin-top:0;padding:6px 11px;" onclick="fetchLiveFxRates(true)">↻ Refresh Rates</button>
+              </div>
             </div>
-
-            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
-              <button type="button" class="qf-btn" onclick="setFxQuickPair('USD', 'EUR')">USD → EUR</button>
-              <button type="button" class="qf-btn" onclick="setFxQuickPair('USD', 'GBP')">USD → GBP</button>
-              <button type="button" class="qf-btn" onclick="setFxQuickPair('USD', 'NGN')">USD → NGN</button>
-              <button type="button" class="qf-btn" id="fxDetectedPairBtn" onclick="setFxToDetectedCurrency()">USD → Local</button>
-            </div>
-
             <div class="form-grid" style="align-items:end;">
               <div>
                 <label>Amount</label>
-                <input type="number" id="fxAmountInp" value="100" min="0" step="any" oninput="calculateFxConversion()" />
+                <input type="number" id="fxAmountInp" value="100" min="0" step="1" oninput="calculateFxConversion()" />
               </div>
               <div>
-                <label>From</label>
+                <label>From Currency</label>
                 <select id="fxFromCurrency" onchange="calculateFxConversion()"></select>
               </div>
               <div>
-                <label>To</label>
+                <label>Target Currency</label>
                 <select id="fxTargetCurrency" onchange="calculateFxConversion()"></select>
               </div>
               <div>
-                <button type="button" class="btn btn-ghost" style="margin-top:0;width:100%;" onclick="swapFxCurrencies()">⇄ Swap</button>
+                <label>Converted Value</label>
+                <div id="fxResultBox" style="padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--panel-alt);font-family:monospace;font-weight:900;color:var(--green);">100.00 USD</div>
               </div>
             </div>
-
-            <div style="margin-top:16px;padding:14px;border-radius:12px;background:var(--panel-alt);border:1.5px solid var(--border);">
-              <div id="fxResultBox" style="font-size:1.35rem;font-weight:900;color:var(--accent);font-family:monospace;">100.00 USD</div>
-              <div id="fxRateMeta" class="sub">1 USD = 1.0000 USD</div>
+            <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <div id="fxRateMeta" class="status-line" style="margin-top:0;color:var(--muted);">Rate: 1 USD = 1.0000</div>
+              <button type="button" class="qf-btn" onclick="swapFxCurrencies()">⇄ Swap Currencies</button>
             </div>
           </div>
         </section>
 
+        <!-- TAB 5: CHAT DIRECT WITH CUSTOMER SUPPORT -->
         <section class="tab-view" id="view-hangout">
           <div class="panel-card">
-            <h3>💬 Customer Support</h3>
+            <div class="panel-head">
+              <div>
+                <h2>💬 Chat direct with Customer Support</h2>
+                <p class="sub">Chat directly with Customer Support, your Admin Manager, and Sub-Admin with voice notes, files, sound &amp; pop alerts.</p>
+              </div>
+              <button type="button" class="btn btn-ghost" style="margin-top:0;padding:6px 11px;font-size:0.78rem;" id="soundToggleBtn" onclick="toggleSoundAlerts()">🔔 Sound: ON</button>
+            </div>
+
             <div class="chat-room-box" id="hangoutMessagesBox"></div>
 
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;">
@@ -1605,23 +1562,14 @@
           </div>
         </section>
 
+        <!-- TAB 6: SETTINGS (PROFILE PHOTO, 5 THEMES, TEXT SIZE, PASSWORD, LOGOUT) -->
         <section class="tab-view" id="view-settings">
           <div class="two-col">
+            <!-- Profile Photo Upload & Role -->
             <div class="panel-card">
-              <h2>👤 Change Profile Name &amp; Photo</h2>
-              <p class="sub">Update your display name and profile photo across the portal.</p>
-
-              <div style="margin-top:14px;margin-bottom:12px;">
-                <label>Display Full Name</label>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <input type="text" id="settingsNameInp" placeholder="Enter your full name" style="flex:1;min-width:180px;" />
-                  <button type="button" class="btn btn-cyan" style="margin-top:0;" onclick="saveSettingsProfileName()">Save Name</button>
-                </div>
-                <div id="nameChangeStatus" class="status-line"></div>
-                <div id="nameChangeErr" class="error-line"></div>
-              </div>
-
-              <div style="display:flex;align-items:center;gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border-soft);">
+              <h2>🖼️ Trader / Investor Profile Photo</h2>
+              <p class="sub">Upload a profile photo displayed in your header and Customer Support messages.</p>
+              <div style="display:flex;align-items:center;gap:14px;margin-top:14px;">
                 <img id="settingsAvatarPreview" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='16' fill='%237a288a'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-weight='800' font-size='14'>T</text></svg>" alt="Profile Preview" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);" />
                 <div>
                   <label class="btn btn-cyan" style="margin-top:0;display:inline-block;cursor:pointer;">
@@ -1634,9 +1582,10 @@
               <div id="photoUploadStatus" class="status-line"></div>
             </div>
 
+            <!-- 5 Themes & Text Size Controls -->
             <div class="panel-card">
               <h2>🎨 Portal Themes (5 Styles) &amp; Text Size</h2>
-              <p class="sub">Switch themes and adjust text size.</p>
+              <p class="sub">Switch between 5 curated broker themes and adjust write-up text size.</p>
 
               <div class="theme-cards-grid" id="settingsThemeGrid">
                 <button type="button" class="theme-choice-btn active" data-theme="dark" onclick="applyTheme('dark')">
@@ -1660,7 +1609,7 @@
                 <label>Text Size Adjustment</label>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   <button type="button" class="qf-btn" onclick="applyFontScale(0.95)">Compact (95%)</button>
-                  <button type="button" class="qf-btn" onclick="applyFontScale(1)">Standard (100%)</button>
+                  <button type="button" class="qf-btn" onclick="applyFontScale(1.0)">Standard (100%)</button>
                   <button type="button" class="qf-btn" onclick="applyFontScale(1.1)">Large (110%)</button>
                   <button type="button" class="qf-btn" onclick="applyFontScale(1.2)">Extra Large (120%)</button>
                 </div>
@@ -1671,7 +1620,7 @@
           <div class="two-col">
             <div class="panel-card">
               <h2>🔑 Change Password</h2>
-              <p class="sub">Update your account password.</p>
+              <p class="sub">Updates your trader/investor account password in storage.</p>
               <div style="margin-top:12px;margin-bottom:10px;">
                 <label>Current Password</label>
                 <input type="password" id="chgCurPassInp" placeholder="Enter current password" />
@@ -1692,6 +1641,7 @@
             <div class="panel-card">
               <h2>🚪 Session &amp; Sign Out</h2>
               <p class="sub">Signed in as <strong id="settingsUserDisp">-</strong> (<span id="settingsRoleDisp">-</span>).</p>
+              <p class="sub" style="margin-top:6px;">Use Sign Out below to lock your session and return to the login portal.</p>
               <button type="button" class="btn btn-red" style="margin-top:16px;" onclick="logoutSession()">Sign Out of Portal</button>
             </div>
           </div>
@@ -1701,29 +1651,71 @@
   </div>
 
   <script>
+    const BRAND_ID = "brk-metro-options";
     const STORAGE_KEY = "metro_brand_final_db_v2";
     const SESSION_KEY = "metro_cli_session_v1";
     const THEME_KEY = "metro_portal_theme_v1";
     const FONT_SCALE_KEY = "metro_font_scale_v1";
     const LANG_KEY = "metro_portal_lang_v1";
+    const BG_KEY = "metro_custom_bg_v1";
     const FX_CACHE_KEY = "metro_fx_200_rates_v1";
+
+    const FOUR_STEP_TIERS = [5000, 15000, 30000, 50000];
+
+    const COUNTRY_TO_CURRENCY = {
+      US: "USD", GB: "GBP", UK: "GBP", NG: "NGN", CA: "CAD", AU: "AUD", NZ: "NZD",
+      DE: "EUR", FR: "EUR", IT: "EUR", ES: "EUR", NL: "EUR", BE: "EUR", IE: "EUR", PT: "EUR", AT: "EUR", FI: "EUR", GR: "EUR",
+      JP: "JPY", CN: "CNY", IN: "INR", ZA: "ZAR", KE: "KES", GH: "GHS", AE: "AED", SA: "SAR",
+      BR: "BRL", MX: "MXN", KR: "KRW", SG: "SGD", HK: "HKD", CH: "CHF", SE: "SEK", NO: "NOK",
+      DK: "DKK", PL: "PLN", TR: "TRY", TH: "THB", MY: "MYR", ID: "IDR", PH: "PHP", VN: "VND", EG: "EGP"
+    };
 
     const CURRENCY_200 = [
       "USD","EUR","GBP","JPY","CAD","AUD","CHF","CNY","INR","NGN","ZAR","KES","GHS","AED","SAR","BRL","MXN","KRW","SGD","HKD",
-      "NZD","SEK","NOK","DKK","PLN","TRY","THB","MYR","IDR","PHP","VND","EGP","MAD","TZS","UGX","RWF","BWP","NAD","ZMW","ETB"
-    ];
+      "NZD","SEK","NOK","DKK","PLN","TRY","THB","MYR","IDR","PHP","VND","EGP","MAD","TZS","UGX","RWF","XOF","XAF","BWP","NAD",
+      "ZMW","MWK","ETB","DZD","TND","LYD","SDG","AOA","MZN","MUR","SCR","BHD","KWD","OMR","QAR","JOD","ILS","LBP","IQD","IRR",
+      "PKR","BDT","LKR","NPR","MMK","KHR","LAK","MNT","KZT","UZS","AZN","GEL","AMD","BYN","UAH","RON","HUF","CZK","BGN","HRK",
+      "RSD","ALL","MKD","BAM","ISK","CLP","COP","ARS","PEN","UYU","BOB","PYG","VES","DOP","CRC","GTQ","HNL","NIO","PAB","JMD",
+      "TTD","BBD","BSD","BZD","GYD","SRD","XCD","AWG","ANG","KYD","BMD","FJD","PGK","WST","TOP","VUV","SBD","AFN","BTN","BND",
+      "BIF","CVE","XPF","KMF","CDF","CUP","DJF","SVC","ERN","SZL","FKP","GMD","GIP","GNF","HTG","KGS","LSL","LRD","MOP","MGA",
+      "MVR","MRU","MDL","KPW","RWF","SHP","STN","SLL","SOS","SSP","SRD","SYP","TJS","TOP","TTD","TND","TMT","UGX","UAH","UYU",
+      "UZS","VUV","VES","VND","WST","YER","ZMW","ZWL"
+    ].filter((v, i, a) => a.indexOf(v) === i);
 
     const LANGUAGES_200 = [
-      "English","Español (Spanish)","Français (French)","Deutsch (German)","Português (Portuguese)","Русский (Russian)",
-      "العربية (Arabic)","中文 (Chinese Simplified)","日本語 (Japanese)","한국어 (Korean)","Yorùbá","Hausa","Igbo"
-    ];
+      "English","Русский (Russian)","Español (Spanish)","ภาษาไทย (Thai)","العربية (Arabic)","Tiếng Việt (Vietnamese)",
+      "Français (French)","Deutsch (German)","Português (Portuguese)","中文 (Chinese Simplified)","繁體中文 (Chinese Traditional)",
+      "日本語 (Japanese)","한국어 (Korean)","हिन्दी (Hindi)","বাংলা (Bengali)","اردو (Urdu)","Bahasa Indonesia","Bahasa Melayu",
+      "Türkçe (Turkish)","Italiano (Italian)","Nederlands (Dutch)","Polski (Polish)","Українська (Ukrainian)","Română (Romanian)",
+      "Ελληνικά (Greek)","Čeština (Czech)","Svenska (Swedish)","Norsk (Norwegian)","Dansk (Danish)","Suomi (Finnish)",
+      "Magyar (Hungarian)","עברית (Hebrew)","فارسی (Persian)","Swahili","Yorùbá","Igbo","Hausa","Amharic","Zulu","Xhosa",
+      "Afrikaans","Tagalog","Tamil","Telugu","Marathi","Gujarati","Punjabi","Kannada","Malayalam","Sinhala","Nepali","Burmese",
+      "Khmer","Lao","Mongolian","Kazakh","Uzbek","Azerbaijani","Georgian","Armenian","Belarusian","Bulgarian","Croatian",
+      "Serbian","Slovak","Slovenian","Lithuanian","Latvian","Estonian","Icelandic","Albanian","Macedonian","Bosnian","Maltese",
+      "Irish","Welsh","Scottish Gaelic","Basque","Catalan","Galician","Luxembourgish","Haitian Creole","Somali","Oromo","Tigrinya",
+      "Kinyarwanda","Kirundi","Luganda","Shona","Chichewa","Setswana","Sesotho","isiNdebele","Wolof","Fula","Mandinka","Bambara",
+      "Akan","Twi","Ewe","Ga","Malagasy","Mauritian Creole","Seychellois Creole","Pashto","Dari","Kurdish","Sindhi","Balochi",
+      "Kashmiri","Assamese","Odia","Maithili","Santali","Konkani","Manipuri","Bodo","Dogri","Sanskrit","Tibetan","Uyghur",
+      "Tatar","Bashkir","Chechen","Chuvash","Sakha","Buryat","Kyrgyz","Tajik","Turkmen","Cebuano","Ilocano","Hiligaynon",
+      "Waray","Bikol","Kapampangan","Pangasinan","Javanese","Sundanese","Madurese","Balinese","Minangkabau","Buginese","Acehnese",
+      "Hmong","Karen","Shan","Kachin","Chin","Mon","Rakhine","Dzongkha","Dhivehi","Fijian","Samoan","Tongan","Tahitian",
+      "Maori","Hawaiian","Bislama","Tok Pisin","Hiri Motu","Chamorro","Marshallese","Palauan","Nauruan","Tuvaluan","Kiribati",
+      "Quechua","Guarani","Aymara","Nahuatl","Maya","Mapudungun","Inuktitut","Cree","Ojibwe","Navajo","Cherokee","Greenlandic",
+      "Faroese","Sami","Corsican","Sardinian","Sicilian","Neapolitan","Venetian","Lombard","Piedmontese","Occitan","Breton",
+      "Frisian","Romansh","Mirandese","Aragonese","Asturian","Leonese","Yiddish","Ladino","Esperanto","Latin"
+    ].slice(0, 200);
 
     const UI_TRANSLATIONS = {
       "English": { tagline: "By Your Side in Every Trade", remember_me: "Remember me", forgot_pass: "Forgotten password", log_me_in: "Log me in", no_account: "Don't have an account?", create_now: "Create account now" },
       "Español (Spanish)": { tagline: "A tu lado en cada operación", remember_me: "Recuérdame", forgot_pass: "Contraseña olvidada", log_me_in: "Iniciar sesión", no_account: "¿No tienes una cuenta?", create_now: "Crear cuenta ahora" },
       "Français (French)": { tagline: "À vos côtés dans chaque transaction", remember_me: "Se souvenir de moi", forgot_pass: "Mot de passe oublié", log_me_in: "Se connecter", no_account: "Vous n'avez pas de compte ?", create_now: "Créer un compte" },
       "Deutsch (German)": { tagline: "An Ihrer Seite bei jedem Trade", remember_me: "Angemeldet bleiben", forgot_pass: "Passwort vergessen", log_me_in: "Einloggen", no_account: "Noch kein Konto?", create_now: "Jetzt Konto erstellen" },
-      "Português (Portuguese)": { tagline: "Ao seu lado em cada negociação", remember_me: "Lembrar de mim", forgot_pass: "Esqueci a senha", log_me_in: "Entrar", no_account: "Não tem uma conta?", create_now: "Criar conta agora" }
+      "Русский (Russian)": { tagline: "На вашей стороне в каждой сделке", remember_me: "Запомнить меня", forgot_pass: "Забыли пароль", log_me_in: "Войти", no_account: "Нет аккаунта?", create_now: "Создать аккаунт" },
+      "العربية (Arabic)": { tagline: "بجانبك في كل صفقة", remember_me: "تذكرني", forgot_pass: "نسيت كلمة المرور", log_me_in: "تسجيل الدخول", no_account: "ليس لديك حساب؟", create_now: "أنشئ حساباً الآن" },
+      "Português (Portuguese)": { tagline: "Ao seu lado em cada negociação", remember_me: "Lembrar de mim", forgot_pass: "Esqueci a senha", log_me_in: "Entrar", no_account: "Não tem uma conta?", create_now: "Criar conta agora" },
+      "Yorùbá": { tagline: "Ní ẹ̀gbẹ́ rẹ nínú gbogbo ìṣòwò", remember_me: "Rántí mi", forgot_pass: "Gbàgbé ọ̀rọ̀ aṣínà", log_me_in: "Wọlé", no_account: "O kò ní àkántì?", create_now: "Ṣẹ̀dá àkántì báyìí" },
+      "Hausa": { tagline: "Tare da ku a kowane ciniki", remember_me: "Ka tuna da ni", forgot_pass: "An manta kalmar sirri", log_me_in: "Shiga", no_account: "Ba ku da asusu?", create_now: "Ƙirƙiri asusu yanzu" },
+      "Igbo": { tagline: "N'akụkụ gị n'ahịa ọ bụla", remember_me: "Cheta m", forgot_pass: "Chefuru okwuntụghe", log_me_in: "Banye", no_account: "Enweghị akaụntụ?", create_now: "Mepụta akaụntụ ugbu a" }
     };
 
     const FALLBACK_RATES = {
@@ -1742,76 +1734,18 @@
     const deskLivePrices = {};
     INSTRUMENTS.forEach((i) => { deskLivePrices[i.sym] = i.price; });
 
-    let memoryDB = null;
     let currentUser = null;
     let marketTimer = null;
     let chatPollTimer = null;
     let lastKnownMsgCount = 0;
+    let soundAlertsEnabled = true;
     let pendingAttachment = null;
     let mediaRecorder = null;
     let audioChunks = [];
-    let detectedCountry = { code: "", name: "Global", state: "", currency: "USD" };
+    let detectedCountry = { code: "", name: "Global", currency: "USD" };
     let forgotVerifiedClient = null;
 
-    function defaultDB() {
-      return {
-        brand: {
-          name: "Metro Options",
-          accentColor: "#fbbf24",
-          logoUrl: "",
-          depositAsset: "USDT (TRC20)",
-          depositAddress: "Not set by owner yet",
-          nowPaymentsUrl: "https://nowpayments.io",
-          changellyUrl: "https://changelly.com"
-        },
-        clients: [],
-        positions: [],
-        withdrawals: [],
-        messages: []
-      };
-    }
-
-    function loadDB() {
-      const base = memoryDB
-        ? {
-            brand: { ...defaultDB().brand, ...(memoryDB.brand || {}) },
-            clients: [...(memoryDB.clients || [])],
-            positions: [...(memoryDB.positions || [])],
-            withdrawals: [...(memoryDB.withdrawals || [])],
-            messages: [...(memoryDB.messages || [])]
-          }
-        : defaultDB();
-      try {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          memoryDB = base;
-          return memoryDB;
-        }
-        const parsed = JSON.parse(raw);
-        memoryDB = {
-          brand: { ...defaultDB().brand, ...(parsed.brand || {}) },
-          clients: Array.isArray(parsed.clients) ? parsed.clients : [],
-          positions: Array.isArray(parsed.positions) ? parsed.positions : [],
-          withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
-          messages: Array.isArray(parsed.messages) ? parsed.messages : []
-        };
-        return memoryDB;
-      } catch (_e) {
-        memoryDB = base;
-        return memoryDB;
-      }
-    }
-
-    function saveDB(db) {
-      memoryDB = db;
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-        return true;
-      } catch (_e) {
-        return false;
-      }
-    }
-
+    /* ================= RUNNING LOADER HELPER ================= */
     function runWithBrokerLoader(title, subtitle, durationMs, callback) {
       const ov = document.getElementById("runningLoaderOverlay");
       document.getElementById("runningLoaderTitle").textContent = title;
@@ -1823,20 +1757,122 @@
       }, durationMs);
     }
 
+    /* ================= LOCATION FLAG + AUTO LOCAL CURRENCY DETECTION ================= */
+    async function detectClientCountry() {
+      try {
+        const res = await fetch("https://ipapi.co/json/", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.country_code) {
+            const cc = data.country_code.toUpperCase();
+            const cur = (data.currency || COUNTRY_TO_CURRENCY[cc] || "USD").toUpperCase();
+            detectedCountry = {
+              code: cc,
+              name: data.country_name || cc,
+              currency: cur
+            };
+            updateCountryBadge();
+            syncClientCountryInDB();
+            applyDetectedCurrencyToFx();
+            return;
+          }
+        }
+      } catch (_e) {}
+
+      try {
+        const res2 = await fetch("https://get.geojs.io/v1/ip/country.json", { cache: "no-store" });
+        if (res2.ok) {
+          const d2 = await res2.json();
+          if (d2 && d2.country) {
+            const cc = d2.country.toUpperCase();
+            const cur = (COUNTRY_TO_CURRENCY[cc] || "USD").toUpperCase();
+            detectedCountry = { code: cc, name: d2.name || cc, currency: cur };
+            updateCountryBadge();
+            syncClientCountryInDB();
+            applyDetectedCurrencyToFx();
+          }
+        }
+      } catch (_e) {}
+    }
+
+    function syncClientCountryInDB() {
+      if (!currentUser || !detectedCountry.code) return;
+      const db = loadDB();
+      const cli = db.clients.find((c) => c.id === currentUser.id);
+      if (cli) {
+        cli.countryCode = detectedCountry.code;
+        cli.countryName = detectedCountry.name;
+        cli.localCurrency = detectedCountry.currency;
+        saveDB(db);
+      }
+    }
+
+    function updateCountryBadge() {
+      const flagImg = document.getElementById("topCountryFlagImg");
+      const txt = document.getElementById("topCountryText");
+      if (detectedCountry.code && flagImg) {
+        flagImg.src = `https://flagcdn.com/w40/${detectedCountry.code.toLowerCase()}.png`;
+        flagImg.style.display = "inline-block";
+      }
+      if (txt) {
+        txt.textContent = `${detectedCountry.name} (${detectedCountry.currency})`;
+      }
+      const quickBtn = document.getElementById("fxDetectedPairBtn");
+      if (quickBtn && detectedCountry.currency) {
+        quickBtn.textContent = `USD → ${detectedCountry.currency}`;
+      }
+    }
+
+    function applyDetectedCurrencyToFx() {
+      const targetSel = document.getElementById("fxTargetCurrency");
+      if (targetSel && detectedCountry.currency && CURRENCY_200.includes(detectedCountry.currency)) {
+        targetSel.value = detectedCountry.currency;
+        calculateFxConversion();
+      }
+    }
+
+    /* ================= SOUND & POP ALERTS ================= */
+    function playNotificationChime() {
+      if (!soundAlertsEnabled) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.26);
+      } catch (_e) {}
+    }
+
     function showPopAlert(title, body) {
       const toast = document.getElementById("popAlertToast");
       if (!toast) return;
       document.getElementById("popAlertTitle").textContent = title;
       document.getElementById("popAlertBody").textContent = body;
       toast.style.display = "block";
+      playNotificationChime();
       clearTimeout(window.__popTimer);
-      window.__popTimer = setTimeout(() => { toast.style.display = "none"; }, 4500);
+      window.__popTimer = setTimeout(() => { toast.style.display = "none"; }, 5000);
     }
 
     function dismissPopAlert() {
       document.getElementById("popAlertToast").style.display = "none";
     }
 
+    function toggleSoundAlerts() {
+      soundAlertsEnabled = !soundAlertsEnabled;
+      const btn = document.getElementById("soundToggleBtn");
+      if (btn) btn.textContent = soundAlertsEnabled ? "🔔 Sound: ON" : "🔕 Sound: OFF";
+    }
+
+    /* ================= LOGIN GATE THEME & 200 LANGUAGES ================= */
     function toggleLoginPasswordVisibility() {
       const inp = document.getElementById("loginPassInp");
       const btn = document.getElementById("toggleLoginPassBtn");
@@ -1863,64 +1899,16 @@
       const ld = document.getElementById("gateLangDropdown");
       const td = document.getElementById("gateThemeDropdown");
       if (td) td.style.display = "none";
-      if (!ld) return;
-      if (!ld.dataset.built) {
-        ld.innerHTML = LANGUAGES_200.map((lang) =>
-          `<button type="button" class="gate-drop-item" onclick="selectPortalLanguage('${lang.replace(/'/g, "\\'")}')"><span>${lang}</span></button>`
-        ).join("");
-        ld.dataset.built = "1";
+      if (!ld.innerHTML) {
+        const savedLang = localStorage.getItem(LANG_KEY) || "English";
+        ld.innerHTML = LANGUAGES_200.map((lang) => `
+          <button type="button" class="gate-drop-item ${lang === savedLang ? "active" : ""}" onclick="selectPortalLanguage('${lang.replace(/'/g, "\\'")}')">
+            <span>${lang}</span>
+            <span>${lang === savedLang ? "✓" : ""}</span>
+          </button>
+        `).join("");
       }
       ld.style.display = ld.style.display === "block" ? "none" : "block";
-    }
-
-    function setGateThemeMode(mode) {
-      const gate = document.getElementById("authGateScreen");
-      if (gate) gate.classList.toggle("gate-light", mode === "light");
-      document.querySelectorAll("#gateThemeDropdown .gate-drop-item").forEach((btn) => {
-        const active = btn.getAttribute("data-gate-theme") === mode;
-        btn.classList.toggle("active", active);
-        const chk = btn.querySelector(".gate-check");
-        if (chk) chk.textContent = active ? "✓" : "";
-      });
-      document.getElementById("gateThemeDropdown").style.display = "none";
-    }
-
-    function selectPortalLanguage(lang) {
-      try { localStorage.setItem(LANG_KEY, lang); } catch (_e) {}
-      const pack = UI_TRANSLATIONS[lang] || UI_TRANSLATIONS["English"];
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const key = el.getAttribute("data-i18n");
-        if (pack[key]) el.textContent = pack[key];
-      });
-      const ld = document.getElementById("gateLangDropdown");
-      if (ld) ld.style.display = "none";
-    }
-
-    function openGateSubPanel(name) {
-      closeGateSubPanels();
-      if (name === "forgot") {
-        document.getElementById("gateForgotPanel").style.display = "block";
-      }
-    }
-
-    function closeGateSubPanels() {
-      document.getElementById("gateForgotPanel").style.display = "none";
-    }
-
-    function openSignUpOnboardingPage() {
-      document.getElementById("loginGateWrap").style.display = "none";
-      document.getElementById("signupOnboardingPage").style.display = "block";
-      document.getElementById("authGateScreen").scrollTo({ top: 0, behavior: "instant" });
-      document.getElementById("regErr").textContent = "";
-      document.getElementById("regStatus").textContent = "";
-      setTimeout(() => document.getElementById("regNameInp")?.focus(), 20);
-    }
-
-    function returnToLoginGate() {
-      document.getElementById("signupOnboardingPage").style.display = "none";
-      document.getElementById("loginGateWrap").style.display = "block";
-      document.getElementById("authGateScreen").scrollTo({ top: 0, behavior: "instant" });
-      setTimeout(() => document.getElementById("loginEmailInp")?.focus(), 20);
     }
 
     document.addEventListener("click", () => {
@@ -1930,18 +1918,117 @@
       if (ld) ld.style.display = "none";
     });
 
-    function getInstrumentBySym(sym) {
-      return INSTRUMENTS.find((i) => i.sym === sym) || INSTRUMENTS[0];
+    function setGateThemeMode(mode) {
+      const gate = document.getElementById("authGateScreen");
+      const btn = document.getElementById("gateThemeToggleBtn");
+      let effective = mode;
+      if (mode === "auto") {
+        effective = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      gate.classList.toggle("gate-light", effective === "light");
+      if (btn) btn.textContent = mode === "auto" ? "◐" : (effective === "light" ? "☀" : "☾");
+      document.querySelectorAll("[data-gate-theme]").forEach((el) => {
+        const active = el.getAttribute("data-gate-theme") === mode;
+        el.classList.toggle("active", active);
+        const chk = el.querySelector(".gate-check");
+        if (chk) chk.textContent = active ? "✓" : "";
+      });
     }
 
-    function calcPositionPnl(pos, cli) {
+    function selectPortalLanguage(lang) {
+      localStorage.setItem(LANG_KEY, lang);
+      document.documentElement.lang = lang.slice(0, 2).toLowerCase();
+      const dict = UI_TRANSLATIONS[lang] || UI_TRANSLATIONS["English"];
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.getAttribute("data-i18n");
+        if (dict[k]) el.textContent = dict[k];
+      });
+      const ld = document.getElementById("gateLangDropdown");
+      if (ld) ld.innerHTML = "";
+      showPopAlert("Language Updated", `Selected language: ${lang}`);
+    }
+
+    function openGateSubPanel(which) {
+      document.getElementById("gateForgotPanel").style.display = which === "forgot" ? "block" : "none";
+    }
+
+    function closeGateSubPanels() {
+      document.getElementById("gateForgotPanel").style.display = "none";
+      document.getElementById("forgotSupportChatWrap").style.display = "none";
+    }
+
+    function openSignUpOnboardingPage() {
+      runWithBrokerLoader("Preparing Trader Onboarding...", "Loading account registration & broker disclosures", 850, () => {
+        document.getElementById("loginGateWrap").style.display = "none";
+        document.getElementById("signupOnboardingPage").style.display = "block";
+        document.getElementById("authGateScreen").scrollTop = 0;
+      });
+    }
+
+    function returnToLoginGate() {
+      document.getElementById("signupOnboardingPage").style.display = "none";
+      document.getElementById("loginGateWrap").style.display = "block";
+      document.getElementById("authGateScreen").scrollTop = 0;
+    }
+
+    /* ================= DATABASE & P&L BRIDGE ================= */
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_e) {}
+
+      const seed = {
+        brand: {
+          id: BRAND_ID,
+          name: "Metro Options",
+          logoUrl: "",
+          accentColor: "#10f5cc",
+          nowPaymentsUrl: "https://nowpayments.io",
+          depositAsset: "USDT (TRC20)",
+          depositAddress: "",
+          changellyUrl: "https://changelly.com/?ref_id=WiInkZbl2lfYDpcH"
+        },
+        users: [
+          { id: "own_01", role: "owner", name: "Brokerage Owner", email: "owner@metrooptions.com", password: "Owner2026!", manager_id: "ALL" },
+          { id: "mgr_a", role: "admin_manager", name: "Admin Manager A", email: "mgra@metrooptions.com", password: "MgrA2026!", manager_id: "mgr_a" },
+          { id: "sub_01", role: "sub_admin", name: "Sub Admin Desk", email: "sub@metrooptions.com", password: "Sub2026!", manager_id: "mgr_a" }
+        ],
+        clients: [
+          { id: "cli_01", name: "Trader A1", roleType: "Trader", email: "a1@metrooptions.com", password: "Client2026!", manager_id: "mgr_a", balance: 2500, target: 5000, countryCode: "US", countryName: "United States", localCurrency: "USD", avatarUrl: "", bias: 2, multiplier: 1.2, offset: 25 },
+          { id: "cli_02", name: "Investor A2", roleType: "Investor", email: "a2@metrooptions.com", password: "Client2026!", manager_id: "mgr_a", balance: 1500, target: 5000, countryCode: "GB", countryName: "United Kingdom", localCurrency: "GBP", avatarUrl: "", bias: 0, multiplier: 1.0, offset: 0 }
+        ],
+        positions: [
+          { ticket: 700101, clientId: "cli_01", sym: "EURUSD", side: "BUY", lots: 0.25, entry: 1.08440, dec: 5 }
+        ],
+        withdrawals: [
+          { id: "WD-1001", clientId: "cli_01", manager_id: "mgr_a", amount: 150, method: "USDT (TRC20)", destination: "T9xK...p82Q", note: "Profit withdrawal", status: "PENDING" }
+        ],
+        messages: [
+          { id: "m1", clientId: "cli_01", senderName: "Customer Support", senderRole: "admin_manager", text: "Welcome to your Trader & Investor portal. Chat directly with Customer Support here anytime.", time: new Date().toLocaleString() }
+        ]
+      };
+      saveDB(seed);
+      return seed;
+    }
+
+    function saveDB(db) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (_e) {}
+    }
+
+    function getInstrumentBySym(sym) {
+      return INSTRUMENTS.find((x) => x.sym === sym) || INSTRUMENTS[0];
+    }
+
+    function calcPositionPnl(pos, client) {
       const inst = getInstrumentBySym(pos.sym);
-      const cur = deskLivePrices[pos.sym] ?? pos.entry;
-      const dir = pos.side === "SELL" ? -1 : 1;
-      const mult = Number(cli?.multiplier ?? 1);
-      const bias = Number(cli?.bias ?? 0);
-      const offset = Number(cli?.offset ?? 0);
-      return +(((cur - pos.entry) * dir * pos.lots * inst.scale * mult) + bias + offset).toFixed(2);
+      const curPx = deskLivePrices[pos.sym] !== undefined ? deskLivePrices[pos.sym] : pos.entry;
+      const diff = pos.side === "BUY" ? (curPx - pos.entry) : (pos.entry - curPx);
+      const rawPnl = diff * pos.lots * inst.scale;
+      const mult = Number(client?.multiplier ?? 1.0);
+      const offset = Number(client?.offset ?? 0);
+      const bias = Number(client?.bias ?? 0);
+      return +(rawPnl * mult + offset + bias * pos.lots * 25).toFixed(2);
     }
 
     function getClientBridgedPnl(db, clientId) {
@@ -1954,16 +2041,23 @@
     }
 
     function getClientLiveCapital(db, client) {
-      return +(Number(client.balance || 0) + getClientBridgedPnl(db, client.id)).toFixed(2);
+      return +(Number(client.balance) + getClientBridgedPnl(db, client.id)).toFixed(2);
     }
 
+    /* ================= LOGIN, REGISTER, FORGOTTEN PASSWORD SUPPORT ROUTING ================= */
     document.getElementById("clientLoginForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const email = (document.getElementById("loginEmailInp").value || "").trim().toLowerCase();
       const pass = document.getElementById("loginPassInp").value || "";
       const remember = document.getElementById("rememberMeChk").checked;
+      const agreed = document.getElementById("loginAgreeChk").checked;
       const errEl = document.getElementById("loginErrorMsg");
       errEl.textContent = "";
+
+      if (!agreed) {
+        errEl.textContent = "Please agree to the Terms and Conditions, Privacy Policy, Full Risk Warning, and AML Policy.";
+        return;
+      }
 
       const db = loadDB();
       const cli = db.clients.find((c) => c.email.toLowerCase() === email && c.password === pass);
@@ -1972,7 +2066,7 @@
         return;
       }
 
-      runWithBrokerLoader("Authenticating Trader Session...", `Connecting ${cli.name} (${cli.manager_id}) to Metro Options`, 700, () => {
+      runWithBrokerLoader("Authenticating Trader Session...", `Connecting ${cli.name} (${cli.manager_id}) to Metro Options`, 950, () => {
         activateSession({
           id: cli.id,
           role: "client",
@@ -1993,16 +2087,14 @@
       const managerTag = (document.getElementById("regManagerTagInp").value || "mgr_a").trim();
       const agreed = document.getElementById("regAgreeChk").checked;
       const errEl = document.getElementById("regErr");
-      const okEl = document.getElementById("regStatus");
       errEl.textContent = "";
-      okEl.textContent = "";
 
       if (!agreed) {
         errEl.textContent = "Please check the Terms & Conditions, Risk Warning, and AML Policy agreement box.";
         return;
       }
 
-      if (!name || !email || !email.includes("@") || pass.length < 6 || !managerTag) {
+      if (!name || !email || pass.length < 6 || !managerTag) {
         errEl.textContent = "Fill in your full name, valid e-mail, password (min 6 chars), and Manager Tag.";
         return;
       }
@@ -2024,7 +2116,6 @@
         target: 5000,
         countryCode: detectedCountry.code || "",
         countryName: detectedCountry.name || "Global",
-        stateName: detectedCountry.state || "",
         localCurrency: detectedCountry.currency || "USD",
         avatarUrl: "",
         bias: 0,
@@ -2041,9 +2132,8 @@
         time: new Date().toLocaleString()
       });
       saveDB(db);
-      okEl.textContent = "Account created! Launching portal...";
 
-      runWithBrokerLoader("Creating Live Trading Account...", `Assigning Manager Tag (${managerTag}) & launching desk`, 750, () => {
+      runWithBrokerLoader("Creating Live Trading Account...", `Assigning Manager Tag (${managerTag}) & launching desk`, 1100, () => {
         activateSession({
           id: newCli.id,
           role: "client",
@@ -2055,6 +2145,7 @@
       });
     });
 
+    /* Forgotten Password Email Check -> Opens ONLY Tagged Customer Support Chat */
     document.getElementById("forgotPassForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const email = (document.getElementById("fpEmailInp").value || "").trim().toLowerCase();
@@ -2084,14 +2175,14 @@
       const msgs = db.messages.filter((m) => m.clientId === forgotVerifiedClient.id);
       box.innerHTML = msgs.length
         ? msgs.map((m) => `
-          <div class="chat-msg">
-            <div class="chat-meta">
-              <span><strong style="color:var(--gold);">${m.senderName}</strong> <span class="badge">${m.senderRole === "client" ? forgotVerifiedClient.email : forgotVerifiedClient.manager_id}</span></span>
-              <span>${m.time}</span>
+            <div class="chat-msg">
+              <div class="chat-meta">
+                <span><strong style="color:var(--gold);">${m.senderName}</strong> <span class="badge">${m.senderRole === "client" ? forgotVerifiedClient.email : forgotVerifiedClient.manager_id}</span></span>
+                <span>${m.time}</span>
+              </div>
+              <div>${m.text || ""}</div>
             </div>
-            <div>${m.text || ""}</div>
-          </div>
-        `).join("")
+          `).join("")
         : `<div style="font-size:0.78rem;color:#cbd5e1;">Connected to Customer Support (${forgotVerifiedClient.manager_id}). Send a password recovery request below.</div>`;
       box.scrollTop = box.scrollHeight;
     }
@@ -2118,41 +2209,7 @@
       showPopAlert("Sent to Tagged Support", `Routed to Admin Manager (${forgotVerifiedClient.manager_id})`);
     });
 
-    function saveSettingsProfileName() {
-      const inp = document.getElementById("settingsNameInp");
-      const errEl = document.getElementById("nameChangeErr");
-      const okEl = document.getElementById("nameChangeStatus");
-      errEl.textContent = "";
-      okEl.textContent = "";
-
-      const newName = (inp.value || "").trim();
-      if (newName.length < 2) {
-        errEl.textContent = "Please enter at least 2 characters for your name.";
-        return;
-      }
-      if (!currentUser) return;
-
-      const db = loadDB();
-      const cli = db.clients.find((c) => c.id === currentUser.id);
-      if (cli) {
-        cli.name = newName;
-        saveDB(db);
-      }
-      currentUser.name = newName;
-      try {
-        if (localStorage.getItem(SESSION_KEY)) {
-          localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-        }
-      } catch (_e) {}
-
-      updateTopHeader(db, cli);
-      updateClockAndGreeting();
-      document.getElementById("settingsUserDisp").textContent = newName;
-      applyUserAvatar(cli?.avatarUrl || "", newName);
-      okEl.textContent = `Display name updated to "${newName}".`;
-      showPopAlert("Profile Name Updated", `Your name is now ${newName}`);
-    }
-
+    /* ================= PROFILE PHOTO UPLOAD ================= */
     function handleProfilePhotoUpload(ev) {
       const file = ev.target.files?.[0];
       if (!file || !currentUser) return;
@@ -2227,6 +2284,7 @@
         if (remember) localStorage.setItem(SESSION_KEY, JSON.stringify(userObj));
         else localStorage.removeItem(SESSION_KEY);
       } catch (_e) {}
+      syncClientCountryInDB();
       document.getElementById("authGateScreen").style.display = "none";
       document.getElementById("appRoot").style.display = "flex";
       bootWorkspace();
@@ -2263,45 +2321,22 @@
       if (topDt) topDt.textContent = now.toLocaleString();
     }
 
-    function updateTopHeader(db, cli) {
-      const scope = currentUser?.manager_id || "mgr_a";
-      const roleLabel = (cli && cli.roleType) || currentUser?.roleType || "Trader";
-      document.getElementById("wlBrandName").textContent = db.brand.name;
-      document.getElementById("wlBrandName").style.color = db.brand.accentColor || "#fbbf24";
-      document.getElementById("topRoleBadge").textContent = `${roleLabel.toUpperCase()} • ${currentUser?.id || ""}`;
-      document.getElementById("topProfileNameShort").textContent = currentUser?.name || "Trader";
-      document.getElementById("sideBrandName").textContent = db.brand.name;
-      document.getElementById("sideUserName").textContent = currentUser?.name || "-";
-      document.getElementById("sideUserRoleLabel").textContent = roleLabel;
-      document.getElementById("sideScopeLine").textContent = scope;
-
-      const logoImg = document.getElementById("wlLogoImg");
-      const logoFb = document.getElementById("wlLogoFallback");
-      if (db.brand.logoUrl) {
-        logoImg.src = db.brand.logoUrl;
-        logoImg.style.display = "block";
-        logoFb.style.display = "none";
-      } else {
-        logoImg.style.display = "none";
-        logoFb.style.display = "flex";
-        logoFb.textContent = (db.brand.name || "M").charAt(0).toUpperCase();
-      }
-    }
-
     function bootWorkspace() {
       applyTheme();
       applyFontScale();
+      initBackgroundChanger();
       updateClockAndGreeting();
       initFxConverter();
       const db = loadDB();
       const cli = db.clients.find((c) => c.id === currentUser.id);
       if (cli) {
-        currentUser.name = cli.name;
         applyUserAvatar(cli.avatarUrl, cli.name);
+        if (cli.localCurrency && (!detectedCountry.currency || detectedCountry.currency === "USD")) {
+          detectedCountry.currency = cli.localCurrency;
+          applyDetectedCurrencyToFx();
+        }
       }
       updateTopHeader(db, cli);
-      const nameInp = document.getElementById("settingsNameInp");
-      if (nameInp) nameInp.value = currentUser.name;
       document.getElementById("settingsUserDisp").textContent = currentUser.name;
       document.getElementById("settingsRoleDisp").textContent = `${currentUser.roleType || "Trader"} • ${currentUser.manager_id}`;
       bindNav();
@@ -2355,7 +2390,6 @@
       if (tab === "desk") {
         const sym = document.getElementById("cli_chartSym")?.value || "EURUSD";
         mountTV("cli_tvBox", getInstrumentBySym(sym).tv);
-        mountEconomicCalendar();
         refreshClientPortal();
       } else if (tab === "withdraws") {
         renderClientWithdraws();
@@ -2363,9 +2397,6 @@
         calculateFxConversion();
       } else if (tab === "hangout") {
         renderHangoutChat();
-      } else if (tab === "settings") {
-        const nameInp = document.getElementById("settingsNameInp");
-        if (nameInp && currentUser) nameInp.value = currentUser.name;
       }
     }
 
@@ -2373,8 +2404,34 @@
       document.getElementById("sidePanel")?.classList.toggle("open");
     });
 
+    function updateTopHeader(db, cli) {
+      const scope = currentUser.manager_id || "mgr_a";
+      const roleLabel = (cli && cli.roleType) || currentUser.roleType || "Trader";
+      document.getElementById("wlBrandName").textContent = db.brand.name;
+      document.getElementById("wlBrandName").style.color = db.brand.accentColor || "#fbbf24";
+      document.getElementById("topRoleBadge").textContent = `${roleLabel.toUpperCase()} • ${currentUser.id}`;
+      document.getElementById("topProfileNameShort").textContent = currentUser.name.split(" ")[0];
+      document.getElementById("sideBrandName").textContent = db.brand.name;
+      document.getElementById("sideUserName").textContent = currentUser.name;
+      document.getElementById("sideUserRoleLabel").textContent = roleLabel;
+      document.getElementById("sideScopeLine").textContent = scope;
+
+      const logoImg = document.getElementById("wlLogoImg");
+      const logoFb = document.getElementById("wlLogoFallback");
+      if (db.brand.logoUrl) {
+        logoImg.src = db.brand.logoUrl;
+        logoImg.style.display = "block";
+        logoFb.style.display = "none";
+      } else {
+        logoImg.style.display = "none";
+        logoFb.style.display = "flex";
+        logoFb.textContent = (db.brand.name || "M").charAt(0).toUpperCase();
+      }
+    }
+
+    /* ================= BROKER DEPOSIT PORTAL WITH RUNNING LOADER ================= */
     function getDepositPortalUrl(db, mode) {
-      if (mode === "changelly") return db.brand.changellyUrl || "https://changelly.com";
+      if (mode === "changelly") return db.brand.changellyUrl || "https://changelly.com/?ref_id=WiInkZbl2lfYDpcH";
       return db.brand.nowPaymentsUrl || db.brand.changellyUrl || "https://nowpayments.io";
     }
 
@@ -2385,7 +2442,7 @@
     }
 
     function openDepositPortalWithLoader() {
-      runWithBrokerLoader("Opening Broker Deposit Gateway...", "Establishing payment bridge", 650, () => {
+      runWithBrokerLoader("Opening Broker Deposit Gateway...", "Establishing encrypted payment bridge", 850, () => {
         toggleDepositBrowserPortal(true);
       });
     }
@@ -2424,6 +2481,7 @@
       showPopAlert("Wallet Copied", addr);
     }
 
+    /* ================= LIVE TRADING DESK ================= */
     function cliPlaceTrade(side) {
       const db = loadDB();
       const cli = db.clients.find((c) => c.id === currentUser.id);
@@ -2463,39 +2521,7 @@
       mountTV("cli_tvBox", inst.tv);
     }
 
-    function mountEconomicCalendar() {
-      const box = document.getElementById("cli_econCalendarBox");
-      if (!box) return;
-      box.innerHTML = "";
-      const tvTheme = (localStorage.getItem(THEME_KEY) || "dark") === "light" ? "light" : "dark";
-      const wrap = document.createElement("div");
-      wrap.className = "tradingview-widget-container";
-      wrap.style.width = "100%";
-      wrap.style.height = "100%";
-
-      const inner = document.createElement("div");
-      inner.className = "tradingview-widget-container__widget";
-      inner.style.width = "100%";
-      inner.style.height = "100%";
-      wrap.appendChild(inner);
-
-      const s = document.createElement("script");
-      s.src = "https://s3.tradingview.com/external-embedding/embed-widget-events.js";
-      s.type = "text/javascript";
-      s.async = true;
-      s.innerHTML = JSON.stringify({
-        colorTheme: tvTheme,
-        isTransparent: false,
-        width: "100%",
-        height: "100%",
-        locale: "en",
-        importanceFilter: "-1,0,1",
-        countryFilter: "us,eu,gb,jp,ca,au,ch,cn"
-      });
-      wrap.appendChild(s);
-      box.appendChild(wrap);
-    }
-
+    /* 4-Step Target Line Calculation ($5,000 -> $15,000 -> $30,000 -> $50,000) */
     function getFourStepTierInfo(cap) {
       let activeTier = 5000;
       let tierIdx = 1;
@@ -2514,7 +2540,6 @@
     }
 
     function refreshClientPortal() {
-      if (!currentUser) return;
       const db = loadDB();
       const cli = db.clients.find((c) => c.id === currentUser.id);
       if (!cli) return;
@@ -2567,6 +2592,7 @@
       }
     }
 
+    /* ================= WITHDRAWALS ================= */
     function submitClientWithdrawal() {
       const amt = parseFloat(document.getElementById("wdAmountInp").value) || 0;
       const method = document.getElementById("wdMethodInp").value;
@@ -2611,7 +2637,6 @@
     }
 
     function renderClientWithdraws() {
-      if (!currentUser) return;
       const db = loadDB();
       const list = db.withdrawals.filter((w) => w.clientId === currentUser.id);
       const tbody = document.getElementById("cliWithdrawsBody");
@@ -2632,6 +2657,7 @@
         : `<tr><td colspan="5" style="color:var(--muted);">No withdrawal requests yet.</td></tr>`;
     }
 
+    /* ================= TWO-WAY CURRENCY FX CONVERTER ================= */
     function initFxConverter() {
       const fromSel = document.getElementById("fxFromCurrency");
       const toSel = document.getElementById("fxTargetCurrency");
@@ -2702,6 +2728,7 @@
       if (meta) meta.textContent = `1 ${fromCur} = ${crossRate.toFixed(4)} ${toCur} • ${new Date().toLocaleString()}`;
     }
 
+    /* ================= CHAT DIRECT WITH CUSTOMER SUPPORT ================= */
     function handleChatFileAttach(ev) {
       const file = ev.target.files?.[0];
       if (!file) return;
@@ -2795,7 +2822,7 @@
         id: "m_" + Date.now(),
         clientId: currentUser.id,
         senderName: currentUser.name,
-        senderRole: currentUser.role || "client",
+        senderRole: currentUser.role,
         text,
         attachment: pendingAttachment,
         time: new Date().toLocaleString()
@@ -2808,6 +2835,18 @@
       document.getElementById("hangoutFileInput").value = "";
       renderHangoutChat();
     });
+
+    function initBackgroundChanger() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(BG_KEY) || "null");
+        if (saved && saved.src) {
+          document.body.style.backgroundImage = `linear-gradient(rgba(7, 11, 20, 0.62), rgba(7, 11, 20, 0.72)), url("${saved.src}")`;
+          document.body.style.backgroundSize = "cover";
+          document.body.style.backgroundPosition = "center center";
+          document.body.style.backgroundAttachment = "fixed";
+        }
+      } catch (_e) {}
+    }
 
     function mountTV(containerId, tvSymbol) {
       const box = document.getElementById(containerId);
@@ -2828,7 +2867,7 @@
 
     function applyTheme(mode) {
       const chosen = mode || localStorage.getItem(THEME_KEY) || "dark";
-      try { localStorage.setItem(THEME_KEY, chosen); } catch (_e) {}
+      localStorage.setItem(THEME_KEY, chosen);
       document.body.classList.remove("theme-light", "theme-dim", "theme-indigo", "theme-emerald");
       if (chosen !== "dark") {
         document.body.classList.add("theme-" + chosen);
@@ -2836,16 +2875,11 @@
       document.querySelectorAll(".theme-choice-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.getAttribute("data-theme") === chosen);
       });
-      if (document.getElementById("view-desk")?.classList.contains("active")) {
-        const sym = document.getElementById("cli_chartSym")?.value || "EURUSD";
-        mountTV("cli_tvBox", getInstrumentBySym(sym).tv);
-        mountEconomicCalendar();
-      }
     }
 
     function applyFontScale(scale) {
       const val = scale || parseFloat(localStorage.getItem(FONT_SCALE_KEY) || "1") || 1;
-      try { localStorage.setItem(FONT_SCALE_KEY, String(val)); } catch (_e) {}
+      localStorage.setItem(FONT_SCALE_KEY, String(val));
       document.documentElement.style.setProperty("--font-scale", String(val));
     }
 
@@ -2855,6 +2889,9 @@
       setGateThemeMode("auto");
       const savedLang = localStorage.getItem(LANG_KEY);
       if (savedLang) selectPortalLanguage(savedLang);
+      initBackgroundChanger();
+      updateClockAndGreeting();
+      detectClientCountry();
       const db = loadDB();
       document.getElementById("gateBrandTitle").textContent = (db.brand.name || "METRO OPTIONS").toUpperCase();
       document.getElementById("splashBrandTitle").textContent = (db.brand.name || "METRO OPTIONS").toUpperCase();
