@@ -3055,6 +3055,143 @@
  }
  } catch (_e) {}
  })();
+  const SUPABASE_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
+
+function sbHeaders(extra = {}) {
+  return {
+    "apikey": SUPABASE_ANON_KEY,
+    "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+    "Content-Type": "application/json",
+    ...extra
+  };
+}
+
+function sbConfigured() {
+  return (
+    typeof SUPABASE_URL === "string" &&
+    SUPABASE_URL.startsWith("https://") &&
+    typeof SUPABASE_ANON_KEY === "string" &&
+    SUPABASE_ANON_KEY.length > 20
+  );
+}
+
+async function sbUpsert(table, rows, onConflict) {
+  if (!sbConfigured() || !Array.isArray(rows) || rows.length === 0) return;
+  try {
+    const q = onConflict ? `?on_conflict=${encodeURIComponent(onConflict)}` : "";
+    await fetch(`${SUPABASE_URL}/rest/v1/${table}${q}`, {
+      method: "POST",
+      headers: sbHeaders({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
+      body: JSON.stringify(rows)
+    });
+  } catch (_e) {}
+}
+
+async function pushDBToSupabase(db) {
+  if (!sbConfigured() || !db) return;
+
+  const clientRows = (db.clients || []).map((c) => ({
+    id: c.id,
+    email: String(c.email || "").toLowerCase(),
+    name: c.name || "",
+    manager_id: c.manager_id || "mgr_a",
+    balance: Number(c.balance || 0),
+    data: c
+  }));
+
+  const tradeRows = (db.positions || []).map((p) => ({
+    ticket: Number(p.ticket),
+    client_id: p.clientId,
+    symbol: p.sym,
+    side: p.side,
+    lots: Number(p.lots || 0),
+    entry: Number(p.entry || 0),
+    data: p
+  }));
+
+  await Promise.all([
+    sbUpsert("clients", clientRows, "id"),
+    sbUpsert("trades", tradeRows, "ticket")
+  ]);
+}
+
+async function pullDBFromSupabase() {
+  if (!sbConfigured()) return null;
+  try {
+    const [cRes, tRes] = await Promise.all([
+      fetch(`${SUPABASE_URL}/rest/v1/clients?select=*`, { headers: sbHeaders() }),
+      fetch(`${SUPABASE_URL}/rest/v1/trades?select=*`, { headers: sbHeaders() })
+    ]);
+    if (!cRes.ok && !tRes.ok) return null;
+
+    const current = loadDB();
+    const cRows = cRes.ok ? await cRes.json() : [];
+    const tRows = tRes.ok ? await tRes.json() : [];
+
+    const remoteClients = Array.isArray(cRows)
+      ? cRows.map((r) => ({
+          ...(r.data || {}),
+          id: r.id || r.data?.id,
+          email: r.email || r.data?.email || "",
+          name: r.name || r.data?.name || "Trader",
+          manager_id: r.manager_id || r.data?.manager_id || "mgr_a",
+          balance: r.balance !== undefined ? Number(r.balance) : Number(r.data?.balance || 0)
+        }))
+      : [];
+
+    const remotePositions = Array.isArray(tRows)
+      ? tRows.map((r) => ({
+          ...(r.data || {}),
+          ticket: Number(r.ticket || r.data?.ticket),
+          clientId: r.client_id || r.data?.clientId,
+          sym: r.symbol || r.data?.sym,
+          side: r.side || r.data?.side,
+          lots: Number(r.lots ?? r.data?.lots ?? 0),
+          entry: Number(r.entry ?? r.data?.entry ?? 0)
+        }))
+      : [];
+
+    if (remoteClients.length > 0 || remotePositions.length > 0) {
+      const merged = {
+        ...current,
+        clients: remoteClients.length ? remoteClients : current.clients,
+        positions: remotePositions.length ? remotePositions : current.positions
+      };
+      memoryDB = merged;
+      try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (_e) {}
+      return merged;
+    }
+
+    await pushDBToSupabase(current);
+    return current;
+  } catch (_e) {
+    return null;
+  }
+}
+
+async function syncFromSupabase() {
+  const synced = await pullDBFromSupabase();
+  if (!synced || !currentUser) return;
+  const cli = synced.clients.find((c) => c.id === currentUser.id);
+  if (cli) {
+    currentUser.name = cli.name;
+    if (typeof applyUserAvatar === "function") applyUserAvatar(cli.avatarUrl, cli.name);
+    if (typeof updateTopHeader === "function") updateTopHeader(synced, cli);
+  }
+  if (typeof refreshClientPortal === "function") refreshClientPortal();
+  if (typeof renderClientWithdraws === "function") renderClientWithdraws();
+  if (typeof renderHangoutChat === "function") renderHangoutChat();
+}
+
+function saveDB(db) {
+  memoryDB = db;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  } catch (_e) {}
+  pushDBToSupabase(db);
+  return true;
+}
  </script>
 </body>
 </html>
