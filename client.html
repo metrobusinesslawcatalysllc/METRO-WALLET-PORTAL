@@ -3092,12 +3092,13 @@ async function pushDBToSupabase(db) {
   if (!sbConfigured() || !db) return;
 
   const clientRows = (db.clients || []).map((c) => ({
-    id: c.id,
-    email: String(c.email || "").toLowerCase(),
-    name: c.name || "",
+    id: String(c.id),
+    owner_id: c.owner_id || null,
     manager_id: c.manager_id || "mgr_a",
-    balance: Number(c.balance || 0),
-    data: c
+    sub_admin_id: c.sub_admin_id || null,
+    name: c.name || "Trader",
+    email: String(c.email || "").toLowerCase(),
+    base_pnl: Number(c.base_pnl ?? c.balance ?? 0)
   }));
 
   const tradeRows = (db.positions || []).map((p) => ({
@@ -3129,14 +3130,16 @@ async function pullDBFromSupabase() {
     const cRows = cRes.ok ? await cRes.json() : [];
     const tRows = tRes.ok ? await tRes.json() : [];
 
-    const remoteClients = Array.isArray(cRows)
+  const remoteClients = Array.isArray(cRows)
       ? cRows.map((r) => ({
-          ...(r.data || {}),
-          id: r.id || r.data?.id,
-          email: r.email || r.data?.email || "",
-          name: r.name || r.data?.name || "Trader",
-          manager_id: r.manager_id || r.data?.manager_id || "mgr_a",
-          balance: r.balance !== undefined ? Number(r.balance) : Number(r.data?.balance || 0)
+          id: r.id,
+          owner_id: r.owner_id || null,
+          manager_id: r.manager_id || "mgr_a",
+          sub_admin_id: r.sub_admin_id || null,
+          name: r.name || "Trader",
+          email: r.email || "",
+          base_pnl: r.base_pnl !== undefined ? Number(r.base_pnl) : 0,
+          balance: r.base_pnl !== undefined ? Number(r.base_pnl) : 0
         }))
       : [];
 
