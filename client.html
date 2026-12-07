@@ -508,7 +508,7 @@
  border-top: 1px solid rgba(148, 163, 184, 0.28);
  }
 
- /* Dedicated Sign-Up Onboarding Page (Matching Uploaded Screenshots) */
+ /* Dedicated Sign-Up Onboarding Page */
  #signupOnboardingPage {
  display: none;
  width: 100%;
@@ -772,11 +772,20 @@
 
  .wide-chart-frame {
  width: 100%;
- height: 540px;
+ height: 500px;
  border-radius: 14px;
  overflow: hidden;
  border: 1.5px solid var(--border);
  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+ }
+
+ .market-calendar-frame {
+ width: 100%;
+ height: 390px;
+ border-radius: 14px;
+ overflow: hidden;
+ border: 1.5px solid var(--border-soft);
+ background: var(--panel-alt);
  }
 
  label {
@@ -980,7 +989,7 @@
  }
 
  @media (max-width: 900px) {
- .wide-chart-frame { height: 420px; }
+ .wide-chart-frame { height: 400px; }
  .app-shell { grid-template-columns: 1fr; }
  .drawer-btn { display: inline-flex; align-items: center; justify-content: center; }
  .side-panel {
@@ -1049,7 +1058,7 @@
  <p class="gate-tagline" id="gateTaglineText" data-i18n="tagline">By Your Side in Every Trade</p>
  </div>
 
- <!-- LOGIN CARD VIEW -->
+ <!-- LOGIN CARD VIEW (No Terms & Conditions Checkbox on Login) -->
  <div class="gate-card-wrap" id="loginGateWrap">
  <div class="gate-dark-card">
  <form id="clientLoginForm">
@@ -1110,7 +1119,7 @@
  </div>
  </div>
 
- <!-- DEDICATED SIGN-UP ONBOARDING PAGE (OPENED WITH RUNNING LOADER) -->
+ <!-- DEDICATED SIGN-UP ONBOARDING PAGE -->
  <div id="signupOnboardingPage">
  <div class="speech-bubble-hero">
  <div class="speech-bubble-box">
@@ -1231,7 +1240,7 @@
  </div>
 
  <div class="topbar-right">
- <div class="flag-chip" id="topCountryBadge" title="Detected Location & Local Currency">
+ <div class="flag-chip" id="topCountryBadge" title="Detected Country Flag, Country Name & State/Region">
  <img id="topCountryFlagImg" src="" alt="" style="width:20px;height:14px;border-radius:2px;display:none;object-fit:cover;" />
  <span id="topCountryText">Detecting location...</span>
  </div>
@@ -1240,7 +1249,7 @@
 
  <div class="equity-chip">Live Capital: <strong id="balDisp">$0.00</strong></div>
 
- <button type="button" class="user-avatar-chip" onclick="switchTab('settings')" title="Profile Photo & Settings">
+ <button type="button" class="user-avatar-chip" onclick="switchTab('settings')" title="Profile Name, Photo & Settings">
  <img id="topProfileAvatarImg" class="user-avatar-img" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='16' fill='%237a288a'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-weight='800' font-size='14'>T</text></svg>" alt="Avatar" />
  <span id="topProfileNameShort">Trader</span>
  </button>
@@ -1271,6 +1280,7 @@
  <div style="margin-top:6px;">Account: <strong id="sideUserName" style="color:var(--text);">-</strong></div>
  <div>Role: <strong id="sideUserRoleLabel" style="color:var(--accent);">Trader</strong></div>
  <div>Manager Tag: <strong id="sideScopeLine" style="color:var(--gold);">-</strong></div>
+ <div>Location: <strong id="sideLocationLine" style="color:var(--text);">Global</strong></div>
  </div>
  </aside>
 
@@ -1362,7 +1372,7 @@
  </div>
  </section>
 
- <!-- TAB 2: WIDE FULL-SCREEN LIVE TRADING DESK -->
+ <!-- TAB 2: WIDE FULL-SCREEN LIVE TRADING DESK + MARKET CALENDAR UNDER CHART -->
  <section class="tab-view" id="view-desk">
  <div class="panel-card">
  <div class="panel-head">
@@ -1383,10 +1393,25 @@
  </div>
 
  <div class="desk-wide-stack">
- <!-- Wide Full-Span Chart -->
+ <!-- Wide Full-Span Trading Chart -->
  <div class="wide-chart-frame" id="cli_tvBox"></div>
 
- <!-- Order Execution Strip Below Wide Chart -->
+ <!-- LIVE MARKET CALENDAR DIRECTLY UNDER TRADING CHART -->
+ <div class="panel-card" style="margin-bottom:0;">
+ <div class="panel-head">
+ <div>
+ <h3>📅 Market Calendar (Economic Events & Releases)</h3>
+ <p class="sub">Real-time macro economic events, central bank rate announcements, and high-impact market releases.</p>
+ </div>
+ <div style="display:flex;gap:8px;align-items:center;">
+ <span class="badge badge-ok">Live Economic Feed</span>
+ <button type="button" class="qf-btn" onclick="mountEconomicCalendar()">↻ Refresh Calendar</button>
+ </div>
+ </div>
+ <div class="market-calendar-frame" id="cli_econCalendarBox"></div>
+ </div>
+
+ <!-- Order Execution Strip -->
  <div class="panel-card" style="margin-bottom:0;">
  <h3>Execute Order</h3>
  <div class="form-grid" style="align-items:end;">
@@ -1484,7 +1509,7 @@
  </div>
  </section>
 
- <!-- TAB 4: CURRENCY FX (FROM -> TO SELECTOR + DETECTED COUNTRY CURRENCY) -->
+ <!-- TAB 4: CURRENCY FX -->
  <section class="tab-view" id="view-fx">
  <div class="panel-card">
  <div class="panel-head">
@@ -1553,14 +1578,25 @@
  </div>
  </section>
 
- <!-- TAB 6: SETTINGS (PROFILE PHOTO, 5 THEMES, TEXT SIZE, PASSWORD, LOGOUT) -->
+ <!-- TAB 6: SETTINGS (CHANGE NAME, PROFILE PHOTO, 5 THEMES, TEXT SIZE, PASSWORD, LOGOUT) -->
  <section class="tab-view" id="view-settings">
  <div class="two-col">
- <!-- Profile Photo Upload & Role -->
+ <!-- Change Name & Profile Photo Upload -->
  <div class="panel-card">
- <h2>🖼️ Trader / Investor Profile Photo</h2>
- <p class="sub">Upload a profile photo displayed in your header and Customer Support messages.</p>
- <div style="display:flex;align-items:center;gap:14px;margin-top:14px;">
+ <h2>👤 Change Profile Name & Photo</h2>
+ <p class="sub">Update your display name and profile photo across your header, sidebar, and Customer Support chat.</p>
+
+ <div style="margin-top:14px;margin-bottom:12px;">
+ <label>Display Full Name</label>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;">
+ <input type="text" id="settingsNameInp" placeholder="Enter your full name" style="flex:1;min-width:180px;" />
+ <button type="button" class="btn btn-cyan" style="margin-top:0;" onclick="saveSettingsProfileName()">Save Name</button>
+ </div>
+ <div id="nameChangeStatus" class="status-line"></div>
+ <div id="nameChangeErr" class="error-line"></div>
+ </div>
+
+ <div style="display:flex;align-items:center;gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border-soft);">
  <img id="settingsAvatarPreview" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='16' fill='%237a288a'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-weight='800' font-size='14'>T</text></svg>" alt="Profile Preview" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);" />
  <div>
  <label class="btn btn-cyan" style="margin-top:0;display:inline-block;cursor:pointer;">
@@ -1733,7 +1769,7 @@
  let pendingAttachment = null;
  let mediaRecorder = null;
  let audioChunks = [];
- let detectedCountry = { code: "", name: "Global", currency: "USD" };
+ let detectedCountry = { code: "", name: "Global", state: "", currency: "USD" };
  let forgotVerifiedClient = null;
 
  /* ================= RUNNING LOADER HELPER ================= */
@@ -1748,7 +1784,7 @@
  }, durationMs);
  }
 
- /* ================= LOCATION FLAG + AUTO LOCAL CURRENCY DETECTION ================= */
+ /* ================= LOCATION FLAG + COUNTRY NAME + STATE NAME DETECTION ================= */
  async function detectClientCountry() {
  try {
  const res = await fetch("https://ipapi.co/json/", { cache: "no-store" });
@@ -1757,9 +1793,11 @@
  if (data && data.country_code) {
  const cc = data.country_code.toUpperCase();
  const cur = (data.currency || COUNTRY_TO_CURRENCY[cc] || "USD").toUpperCase();
+ const st = (data.region || data.region_code || "").trim();
  detectedCountry = {
  code: cc,
  name: data.country_name || cc,
+ state: st,
  currency: cur
  };
  updateCountryBadge();
@@ -1771,19 +1809,54 @@
  } catch (_e) {}
 
  try {
- const res2 = await fetch("https://get.geojs.io/v1/ip/country.json", { cache: "no-store" });
+ const res2 = await fetch("https://ipwho.is/", { cache: "no-store" });
  if (res2.ok) {
  const d2 = await res2.json();
- if (d2 && d2.country) {
- const cc = d2.country.toUpperCase();
+ if (d2 && d2.country_code) {
+ const cc = d2.country_code.toUpperCase();
+ const cur = ((d2.currency && d2.currency.code) || COUNTRY_TO_CURRENCY[cc] || "USD").toUpperCase();
+ const st = (d2.region || "").trim();
+ detectedCountry = {
+ code: cc,
+ name: d2.country || cc,
+ state: st,
+ currency: cur
+ };
+ updateCountryBadge();
+ syncClientCountryInDB();
+ applyDetectedCurrencyToFx();
+ return;
+ }
+ }
+ } catch (_e) {}
+
+ try {
+ const res3 = await fetch("https://get.geojs.io/v1/ip/geo.json", { cache: "no-store" });
+ if (res3.ok) {
+ const d3 = await res3.json();
+ if (d3 && d3.country_code) {
+ const cc = d3.country_code.toUpperCase();
  const cur = (COUNTRY_TO_CURRENCY[cc] || "USD").toUpperCase();
- detectedCountry = { code: cc, name: d2.name || cc, currency: cur };
+ detectedCountry = {
+ code: cc,
+ name: d3.country || cc,
+ state: (d3.region || "").trim(),
+ currency: cur
+ };
  updateCountryBadge();
  syncClientCountryInDB();
  applyDetectedCurrencyToFx();
  }
  }
  } catch (_e) {}
+ }
+
+ function formatLocationString() {
+ const parts = [];
+ if (detectedCountry.state) parts.push(detectedCountry.state);
+ if (detectedCountry.name) parts.push(detectedCountry.name);
+ const locLabel = parts.length ? parts.join(", ") : "Global";
+ return `${locLabel} (${detectedCountry.currency || "USD"})`;
  }
 
  function syncClientCountryInDB() {
@@ -1793,6 +1866,7 @@
  if (cli) {
  cli.countryCode = detectedCountry.code;
  cli.countryName = detectedCountry.name;
+ cli.stateName = detectedCountry.state || "";
  cli.localCurrency = detectedCountry.currency;
  saveDB(db);
  }
@@ -1801,13 +1875,15 @@
  function updateCountryBadge() {
  const flagImg = document.getElementById("topCountryFlagImg");
  const txt = document.getElementById("topCountryText");
+ const sideLoc = document.getElementById("sideLocationLine");
  if (detectedCountry.code && flagImg) {
  flagImg.src = `https://flagcdn.com/w40/${detectedCountry.code.toLowerCase()}.png`;
+ flagImg.alt = detectedCountry.name || detectedCountry.code;
  flagImg.style.display = "inline-block";
  }
- if (txt) {
- txt.textContent = `${detectedCountry.name} (${detectedCountry.currency})`;
- }
+ const formatted = formatLocationString();
+ if (txt) txt.textContent = formatted;
+ if (sideLoc) sideLoc.textContent = formatted;
  const quickBtn = document.getElementById("fxDetectedPairBtn");
  if (quickBtn && detectedCountry.currency) {
  quickBtn.textContent = `USD → ${detectedCountry.currency}`;
@@ -1986,8 +2062,8 @@
  { id: "sub_01", role: "sub_admin", name: "Sub Admin Desk", email: "sub@metrooptions.com", password: "Sub2026!", manager_id: "mgr_a" }
  ],
  clients: [
- { id: "cli_01", name: "Trader A1", roleType: "Trader", email: "a1@metrooptions.com", password: "Client2026!", manager_id: "mgr_a", balance: 2500, target: 5000, countryCode: "US", countryName: "United States", localCurrency: "USD", avatarUrl: "", bias: 2, multiplier: 1.2, offset: 25 },
- { id: "cli_02", name: "Investor A2", roleType: "Investor", email: "a2@metrooptions.com", password: "Client2026!", manager_id: "mgr_a", balance: 1500, target: 5000, countryCode: "GB", countryName: "United Kingdom", localCurrency: "GBP", avatarUrl: "", bias: 0, multiplier: 1.0, offset: 0 }
+ { id: "cli_01", name: "Trader A1", roleType: "Trader", email: "a1@metrooptions.com", password: "Client2026!", manager_id: "mgr_a", balance: 2500, target: 5000, countryCode: "US", countryName: "United States", stateName: "New York", localCurrency: "USD", avatarUrl: "", bias: 2, multiplier: 1.2, offset: 25 },
+ { id: "cli_02", name: "Investor A2", roleType: "Investor", email: "a2@metrooptions.com", password: "Client2026!", manager_id: "mgr_a", balance: 1500, target: 5000, countryCode: "GB", countryName: "United Kingdom", stateName: "England", localCurrency: "GBP", avatarUrl: "", bias: 0, multiplier: 1.0, offset: 0 }
  ],
  positions: [
  { ticket: 700101, clientId: "cli_01", sym: "EURUSD", side: "BUY", lots: 0.25, entry: 1.08440, dec: 5 }
@@ -2101,6 +2177,7 @@
  target: 5000,
  countryCode: detectedCountry.code || "",
  countryName: detectedCountry.name || "Global",
+ stateName: detectedCountry.state || "",
  localCurrency: detectedCountry.currency || "USD",
  avatarUrl: "",
  bias: 0,
@@ -2194,7 +2271,42 @@
  showPopAlert("Sent to Tagged Support", `Routed to Admin Manager (${forgotVerifiedClient.manager_id})`);
  });
 
- /* ================= PROFILE PHOTO UPLOAD ================= */
+ /* ================= SETTINGS: CHANGE NAME & PROFILE PHOTO ================= */
+ function saveSettingsProfileName() {
+ const inp = document.getElementById("settingsNameInp");
+ const errEl = document.getElementById("nameChangeErr");
+ const okEl = document.getElementById("nameChangeStatus");
+ errEl.textContent = "";
+ okEl.textContent = "";
+
+ const newName = (inp.value || "").trim();
+ if (newName.length < 2) {
+ errEl.textContent = "Please enter at least 2 characters for your name.";
+ return;
+ }
+ if (!currentUser) return;
+
+ const db = loadDB();
+ const cli = db.clients.find((c) => c.id === currentUser.id);
+ if (cli) {
+ cli.name = newName;
+ saveDB(db);
+ }
+ currentUser.name = newName;
+ try {
+ if (localStorage.getItem(SESSION_KEY)) {
+ localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+ }
+ } catch (_e) {}
+
+ updateTopHeader(db, cli);
+ updateClockAndGreeting();
+ document.getElementById("settingsUserDisp").textContent = newName;
+ applyUserAvatar(cli?.avatarUrl || "", newName);
+ okEl.textContent = `Display name updated to "${newName}".`;
+ showPopAlert("Profile Name Updated", `Your name is now ${newName}`);
+ }
+
  function handleProfilePhotoUpload(ev) {
  const file = ev.target.files?.[0];
  if (!file || !currentUser) return;
@@ -2315,13 +2427,25 @@
  const db = loadDB();
  const cli = db.clients.find((c) => c.id === currentUser.id);
  if (cli) {
+ currentUser.name = cli.name;
  applyUserAvatar(cli.avatarUrl, cli.name);
- if (cli.localCurrency && (!detectedCountry.currency || detectedCountry.currency === "USD")) {
+ if (!detectedCountry.code && cli.countryCode) {
+ detectedCountry = {
+ code: cli.countryCode,
+ name: cli.countryName || cli.countryCode,
+ state: cli.stateName || "",
+ currency: cli.localCurrency || "USD"
+ };
+ updateCountryBadge();
+ } else if (cli.localCurrency && (!detectedCountry.currency || detectedCountry.currency === "USD")) {
  detectedCountry.currency = cli.localCurrency;
+ updateCountryBadge();
+ }
  applyDetectedCurrencyToFx();
  }
- }
  updateTopHeader(db, cli);
+ const nameInp = document.getElementById("settingsNameInp");
+ if (nameInp) nameInp.value = currentUser.name;
  document.getElementById("settingsUserDisp").textContent = currentUser.name;
  document.getElementById("settingsRoleDisp").textContent = `${currentUser.roleType || "Trader"} • ${currentUser.manager_id}`;
  bindNav();
@@ -2375,6 +2499,7 @@
  if (tab === "desk") {
  const sym = document.getElementById("cli_chartSym")?.value || "EURUSD";
  mountTV("cli_tvBox", getInstrumentBySym(sym).tv);
+ mountEconomicCalendar();
  refreshClientPortal();
  } else if (tab === "withdraws") {
  renderClientWithdraws();
@@ -2382,6 +2507,9 @@
  calculateFxConversion();
  } else if (tab === "hangout") {
  renderHangoutChat();
+ } else if (tab === "settings") {
+ const nameInp = document.getElementById("settingsNameInp");
+ if (nameInp && currentUser) nameInp.value = currentUser.name;
  }
  }
 
@@ -2395,7 +2523,7 @@
  document.getElementById("wlBrandName").textContent = db.brand.name;
  document.getElementById("wlBrandName").style.color = db.brand.accentColor || "#fbbf24";
  document.getElementById("topRoleBadge").textContent = `${roleLabel.toUpperCase()} • ${currentUser.id}`;
- document.getElementById("topProfileNameShort").textContent = currentUser.name.split(" ")[0];
+ document.getElementById("topProfileNameShort").textContent = currentUser.name;
  document.getElementById("sideBrandName").textContent = db.brand.name;
  document.getElementById("sideUserName").textContent = currentUser.name;
  document.getElementById("sideUserRoleLabel").textContent = roleLabel;
@@ -2466,7 +2594,7 @@
  showPopAlert("Wallet Copied", addr);
  }
 
- /* ================= LIVE TRADING DESK ================= */
+ /* ================= LIVE TRADING DESK & ECONOMIC MARKET CALENDAR ================= */
  function cliPlaceTrade(side) {
  const db = loadDB();
  const cli = db.clients.find((c) => c.id === currentUser.id);
@@ -2504,6 +2632,39 @@
  document.getElementById("cli_tradeSym").value = inst.sym;
  document.getElementById("cli_livePx").textContent = deskLivePrices[inst.sym].toFixed(inst.dec);
  mountTV("cli_tvBox", inst.tv);
+ }
+
+ function mountEconomicCalendar() {
+ const box = document.getElementById("cli_econCalendarBox");
+ if (!box) return;
+ box.innerHTML = "";
+ const tvTheme = (localStorage.getItem(THEME_KEY) || "dark") === "light" ? "light" : "dark";
+ const wrap = document.createElement("div");
+ wrap.className = "tradingview-widget-container";
+ wrap.style.width = "100%";
+ wrap.style.height = "100%";
+
+ const inner = document.createElement("div");
+ inner.className = "tradingview-widget-container__widget";
+ inner.style.width = "100%";
+ inner.style.height = "100%";
+ wrap.appendChild(inner);
+
+ const s = document.createElement("script");
+ s.src = "https://s3.tradingview.com/external-embedding/embed-widget-events.js";
+ s.type = "text/javascript";
+ s.async = true;
+ s.innerHTML = JSON.stringify({
+ colorTheme: tvTheme,
+ isTransparent: false,
+ width: "100%",
+ height: "100%",
+ locale: "en",
+ importanceFilter: "-1,0,1",
+ countryFilter: "us,eu,gb,jp,ca,au,ch,cn"
+ });
+ wrap.appendChild(s);
+ box.appendChild(wrap);
  }
 
  /* 4-Step Target Line Calculation ($5,000 -> $15,000 -> $30,000 -> $50,000) */
@@ -2860,6 +3021,11 @@
  document.querySelectorAll(".theme-choice-btn").forEach((btn) => {
  btn.classList.toggle("active", btn.getAttribute("data-theme") === chosen);
  });
+ if (document.getElementById("view-desk")?.classList.contains("active")) {
+ const sym = document.getElementById("cli_chartSym")?.value || "EURUSD";
+ mountTV("cli_tvBox", getInstrumentBySym(sym).tv);
+ mountEconomicCalendar();
+ }
  }
 
  function applyFontScale(scale) {
