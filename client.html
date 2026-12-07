@@ -3177,13 +3177,6 @@ async function pullDBFromSupabase() {
           status: r.status || "open"
         }))
       : [];
-```[cite: 18, 19]
-
-### 3. Commit to GitHub and Check Row Level Security
-* Paste those updates into `client.html` and click **Commit changes...** on GitHub.
-* If saving in the portal still doesn't populate `clients` or `trades`, check **Authentication → Policies** (or **SQL Editor**) in Supabase to make sure Row Level Security allows `select`, `insert`, and `update` on `clients` and `trades`[cite: 11, 12, 18].
-
-Would you like to commit this `trades` update and test saving in the portal now?
 
     if (remoteClients.length > 0 || remotePositions.length > 0) {
       const merged = {
