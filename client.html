@@ -498,7 +498,7 @@
       font-weight: 800;
       font-size: 0.9rem;
       cursor: pointer;
-      padding: 0;
+      padding: 0 4px;
     }
 
     .secondary-gate-panel {
@@ -1062,13 +1062,13 @@
     <!-- LOGIN CARD VIEW -->
     <div class="gate-card-wrap" id="loginGateWrap">
       <div class="gate-dark-card">
-        <form id="clientLoginForm">
+        <form id="clientLoginForm" novalidate>
           <div class="gate-field-box">
-            <input type="email" id="loginEmailInp" value="" placeholder="E-mail" required autocomplete="off" />
+            <input type="email" id="loginEmailInp" value="" placeholder="E-mail" autocomplete="off" />
           </div>
 
           <div class="gate-field-box">
-            <input type="password" id="loginPassInp" value="" placeholder="Password" required autocomplete="new-password" />
+            <input type="password" id="loginPassInp" value="" placeholder="Password" autocomplete="new-password" />
             <button type="button" class="eye-toggle-btn" id="toggleLoginPassBtn" onclick="toggleLoginPasswordVisibility()" aria-label="Show or hide password">🙈</button>
           </div>
 
@@ -1080,13 +1080,13 @@
             <button type="button" class="forgot-link-btn" onclick="openGateSubPanel('forgot')" data-i18n="forgot_pass">Forgotten password</button>
           </div>
 
-          <button type="submit" class="cyan-login-btn" data-i18n="log_me_in">Log me in</button>
+          <button type="submit" id="loginSubmitBtn" class="cyan-login-btn" data-i18n="log_me_in">Log me in</button>
           <div id="loginErrorMsg" class="error-line"></div>
         </form>
 
         <div class="gate-signup-footer">
           <span data-i18n="no_account">Don't have an account?</span>
-          <button type="button" class="gate-signup-link" onclick="openSignUpOnboardingPage()" data-i18n="create_now">Create account now</button>
+          <button type="button" id="createAccountNowBtn" class="gate-signup-link" onclick="openSignUpOnboardingPage()" data-i18n="create_now">Create account now</button>
         </div>
 
         <!-- Forgotten Password Email Detection -> Customer Support Routing -->
@@ -1096,9 +1096,9 @@
             <button type="button" class="qf-btn" onclick="closeGateSubPanels()">Close</button>
           </div>
           <p style="font-size:0.8rem;color:#cbd5e1;margin:0 0 10px;">Enter your registered email. The system will verify your account and open your tagged Customer Support thread directly.</p>
-          <form id="forgotPassForm">
+          <form id="forgotPassForm" novalidate>
             <div class="gate-field-box" style="margin-bottom:10px;">
-              <input type="email" id="fpEmailInp" value="" placeholder="Enter your registered e-mail" required />
+              <input type="email" id="fpEmailInp" value="" placeholder="Enter your registered e-mail" />
             </div>
             <button type="submit" class="cyan-login-btn" style="padding:12px 14px;font-size:0.88rem;">Verify Email & Open Customer Support</button>
             <div id="forgotErr" class="error-line"></div>
@@ -1112,7 +1112,7 @@
             </div>
             <div class="chat-room-box" id="fpSupportMessagesBox" style="height:190px;margin-bottom:10px;"></div>
             <form id="fpSupportSendForm" style="display:flex;gap:8px;">
-              <input type="text" id="fpSupportInp" placeholder="Request password reset from your tagged support..." style="flex:1;" required />
+              <input type="text" id="fpSupportInp" placeholder="Request password reset from your tagged support..." style="flex:1;" />
               <button type="submit" class="btn btn-cyan" style="margin-top:0;">Send</button>
             </form>
           </div>
@@ -1138,20 +1138,20 @@
       <div class="gate-dark-card">
         <div style="text-align:center;font-size:0.9rem;font-weight:700;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(148,163,184,0.24);">
           Already have an account with <span id="onboardBrandSpan">Metro Options</span>?
-          <button type="button" class="gate-signup-link" style="color:#c084fc;" onclick="returnToLoginGate()">Login</button>
+          <button type="button" id="backToLoginBtn" class="gate-signup-link" style="color:#c084fc;" onclick="returnToLoginGate()">Login</button>
         </div>
 
-        <form id="clientRegisterForm">
+        <form id="clientRegisterForm" novalidate>
           <div class="gate-field-box">
-            <input type="text" id="regNameInp" value="" placeholder="Full Name" required />
+            <input type="text" id="regNameInp" value="" placeholder="Full Name" />
           </div>
 
           <div class="gate-field-box">
-            <input type="email" id="regEmailInp" value="" placeholder="E-mail" required />
+            <input type="email" id="regEmailInp" value="" placeholder="E-mail" />
           </div>
 
           <div class="gate-field-box">
-            <input type="password" id="regPassInp" value="" placeholder="Password (min 6 chars)" minlength="6" required />
+            <input type="password" id="regPassInp" value="" placeholder="Password (min 6 chars)" />
           </div>
 
           <div class="gate-field-box">
@@ -1162,11 +1162,11 @@
           </div>
 
           <div class="gate-field-box">
-            <input type="text" id="regManagerTagInp" value="mgr_a" placeholder="Manager Tag (e.g. mgr_a)" required />
+            <input type="text" id="regManagerTagInp" value="mgr_a" placeholder="Manager Tag (e.g. mgr_a)" />
           </div>
 
           <label class="consent-box">
-            <input type="checkbox" id="regAgreeChk" required />
+            <input type="checkbox" id="regAgreeChk" />
             <span>
               I agree with <span class="consent-link">Terms and Conditions</span> & <span class="consent-link">Privacy Policy</span>.
               Agreements are legally binding between the financial broker and me. I have read and understood the
@@ -1179,8 +1179,9 @@
           </p>
           <p style="font-size:0.74rem;color:#94a3b8;margin:0 0 14px;">This site is protected by reCAPTCHA.</p>
 
-          <button type="submit" class="cyan-login-btn">Start trading</button>
+          <button type="submit" id="startTradingSubmitBtn" class="cyan-login-btn">Start trading</button>
           <div id="regErr" class="error-line"></div>
+          <div id="regStatus" class="status-line"></div>
         </form>
       </div>
 
@@ -1780,6 +1781,7 @@
     let forgotVerifiedClient = null;
     let currentGateThemeMode = "auto";
     let currentGateLanguage = "English";
+    let memoryFallbackDB = null;
 
     /* ================= STORAGE & TRADING HELPERS ================= */
     function createDefaultDB() {
@@ -1801,28 +1803,40 @@
       };
     }
 
-    function loadDB() {
+    function normalizeDB(parsed) {
       const fallback = createDefaultDB();
+      if (!parsed || typeof parsed !== "object") return fallback;
+      return {
+        brand: { ...fallback.brand, ...(parsed.brand || {}) },
+        clients: Array.isArray(parsed.clients) ? parsed.clients : [],
+        positions: Array.isArray(parsed.positions) ? parsed.positions : [],
+        withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
+        messages: Array.isArray(parsed.messages) ? parsed.messages : []
+      };
+    }
+
+    function loadDB() {
+      const fallback = memoryFallbackDB ? normalizeDB(memoryFallbackDB) : createDefaultDB();
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = window.localStorage.getItem(STORAGE_KEY);
         if (!raw) return fallback;
-        const parsed = JSON.parse(raw);
-        return {
-          brand: { ...fallback.brand, ...(parsed.brand || {}) },
-          clients: Array.isArray(parsed.clients) ? parsed.clients : [],
-          positions: Array.isArray(parsed.positions) ? parsed.positions : [],
-          withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
-          messages: Array.isArray(parsed.messages) ? parsed.messages : []
-        };
+        const normalized = normalizeDB(JSON.parse(raw));
+        memoryFallbackDB = normalized;
+        return normalized;
       } catch (_e) {
         return fallback;
       }
     }
 
     function saveDB(db) {
+      const normalized = normalizeDB(db);
+      memoryFallbackDB = normalized;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-      } catch (_e) {}
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+        return true;
+      } catch (_e) {
+        return false;
+      }
     }
 
     function getInstrumentBySym(sym) {
@@ -1881,13 +1895,31 @@
 
     function openSignUpOnboardingPage() {
       closeGateSubPanels();
-      document.getElementById("loginGateWrap").style.display = "none";
-      document.getElementById("signupOnboardingPage").style.display = "block";
+      const loginWrap = document.getElementById("loginGateWrap");
+      const signupPage = document.getElementById("signupOnboardingPage");
+      const gate = document.getElementById("authGateScreen");
+      if (loginWrap) loginWrap.style.display = "none";
+      if (signupPage) signupPage.style.display = "block";
+      if (gate) gate.scrollTo({ top: 0, behavior: "instant" });
+      const regErr = document.getElementById("regErr");
+      const regStatus = document.getElementById("regStatus");
+      if (regErr) regErr.textContent = "";
+      if (regStatus) regStatus.textContent = "";
+      setTimeout(() => {
+        document.getElementById("regNameInp")?.focus();
+      }, 30);
     }
 
     function returnToLoginGate() {
-      document.getElementById("signupOnboardingPage").style.display = "none";
-      document.getElementById("loginGateWrap").style.display = "block";
+      const signupPage = document.getElementById("signupOnboardingPage");
+      const loginWrap = document.getElementById("loginGateWrap");
+      const gate = document.getElementById("authGateScreen");
+      if (signupPage) signupPage.style.display = "none";
+      if (loginWrap) loginWrap.style.display = "block";
+      if (gate) gate.scrollTo({ top: 0, behavior: "instant" });
+      setTimeout(() => {
+        document.getElementById("loginEmailInp")?.focus();
+      }, 30);
     }
 
     function setGateThemeMode(mode) {
@@ -2142,22 +2174,27 @@
     }
 
     /* ================= LOGIN, REGISTER, FORGOTTEN PASSWORD SUPPORT ROUTING ================= */
-    document.getElementById("clientLoginForm").addEventListener("submit", (e) => {
-      e.preventDefault();
+    function handleClientLoginSubmit(e) {
+      if (e) e.preventDefault();
       const email = (document.getElementById("loginEmailInp").value || "").trim().toLowerCase();
       const pass = document.getElementById("loginPassInp").value || "";
-      const remember = document.getElementById("rememberMeChk").checked;
+      const remember = !!document.getElementById("rememberMeChk").checked;
       const errEl = document.getElementById("loginErrorMsg");
       errEl.textContent = "";
+
+      if (!email || !pass) {
+        errEl.textContent = "Enter both your e-mail and password.";
+        return;
+      }
 
       const db = loadDB();
       const cli = db.clients.find((c) => c.email.toLowerCase() === email && c.password === pass);
       if (!cli) {
-        errEl.textContent = "Invalid e-mail or password.";
+        errEl.textContent = "Invalid e-mail or password. Create an account first if you haven't yet.";
         return;
       }
 
-      runWithBrokerLoader("Authenticating Trader Session...", `Connecting ${cli.name} (${cli.manager_id}) to Metro Options`, 950, () => {
+      runWithBrokerLoader("Authenticating Trader Session...", `Connecting ${cli.name} (${cli.manager_id}) to Metro Options`, 750, () => {
         activateSession({
           id: cli.id,
           role: "client",
@@ -2167,32 +2204,50 @@
           manager_id: cli.manager_id
         }, remember);
       });
-    });
+    }
 
-    document.getElementById("clientRegisterForm").addEventListener("submit", (e) => {
-      e.preventDefault();
+    function handleClientRegisterSubmit(e) {
+      if (e) e.preventDefault();
       const name = (document.getElementById("regNameInp").value || "").trim();
       const email = (document.getElementById("regEmailInp").value || "").trim().toLowerCase();
       const pass = document.getElementById("regPassInp").value || "";
       const roleType = document.getElementById("regRoleTypeInp").value || "Trader";
       const managerTag = (document.getElementById("regManagerTagInp").value || "mgr_a").trim();
-      const agreed = document.getElementById("regAgreeChk").checked;
+      const agreed = !!document.getElementById("regAgreeChk").checked;
       const errEl = document.getElementById("regErr");
+      const okEl = document.getElementById("regStatus");
       errEl.textContent = "";
+      if (okEl) okEl.textContent = "";
 
-      if (!agreed) {
-        errEl.textContent = "Please check the Terms & Conditions, Risk Warning, and AML Policy agreement box.";
+      if (!name) {
+        errEl.textContent = "Please enter your Full Name.";
+        document.getElementById("regNameInp")?.focus();
         return;
       }
-
-      if (!name || !email || pass.length < 6 || !managerTag) {
-        errEl.textContent = "Fill in your full name, valid e-mail, password (min 6 chars), and Manager Tag.";
+      if (!email || !email.includes("@")) {
+        errEl.textContent = "Please enter a valid E-mail address.";
+        document.getElementById("regEmailInp")?.focus();
+        return;
+      }
+      if (pass.length < 6) {
+        errEl.textContent = "Password must be at least 6 characters.";
+        document.getElementById("regPassInp")?.focus();
+        return;
+      }
+      if (!managerTag) {
+        errEl.textContent = "Please enter a Manager Tag (e.g. mgr_a).";
+        document.getElementById("regManagerTagInp")?.focus();
+        return;
+      }
+      if (!agreed) {
+        errEl.textContent = "Please check the Terms & Conditions, Risk Warning, and AML Policy agreement box.";
+        document.getElementById("regAgreeChk")?.focus();
         return;
       }
 
       const db = loadDB();
       if (db.clients.some((c) => c.email.toLowerCase() === email)) {
-        errEl.textContent = "An account with that e-mail already exists.";
+        errEl.textContent = "An account with that e-mail already exists. Switch to Login to sign in.";
         return;
       }
 
@@ -2224,8 +2279,9 @@
         time: new Date().toLocaleString()
       });
       saveDB(db);
+      if (okEl) okEl.textContent = "Account created! Launching your trading portal...";
 
-      runWithBrokerLoader("Creating Live Trading Account...", `Assigning Manager Tag (${managerTag}) & launching desk`, 1100, () => {
+      runWithBrokerLoader("Creating Live Trading Account...", `Assigning Manager Tag (${managerTag}) & launching desk`, 800, () => {
         activateSession({
           id: newCli.id,
           role: "client",
@@ -2235,7 +2291,10 @@
           manager_id: newCli.manager_id
         }, true);
       });
-    });
+    }
+
+    document.getElementById("clientLoginForm").addEventListener("submit", handleClientLoginSubmit);
+    document.getElementById("clientRegisterForm").addEventListener("submit", handleClientRegisterSubmit);
 
     /* Forgotten Password Email Check -> Opens ONLY Tagged Customer Support Chat */
     document.getElementById("forgotPassForm").addEventListener("submit", (e) => {
