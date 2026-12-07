@@ -3101,15 +3101,33 @@ async function pushDBToSupabase(db) {
     base_pnl: Number(c.base_pnl ?? c.balance ?? 0)
   }));
 
-  const tradeRows = (db.positions || []).map((p) => ({
-    ticket: Number(p.ticket),
-    client_id: p.clientId,
-    symbol: p.sym,
-    side: p.side,
-    lots: Number(p.lots || 0),
-    entry: Number(p.entry || 0),
-    data: p
-  }));
+ function toUUID(val) {
+    const s = String(val || "");
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)) {
+      return s;
+    }
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+      return crypto.randomUUID();
+    }
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      const r = (Math.random() * 16) | 0;
+      const v = c === "x" ? r : (r & 0x3) | 0x8;
+      return v.toString(16);
+    });
+  }
+
+  const tradeRows = (db.positions || []).map((p) => {
+    const rowId = toUUID(p.dbId || p.uuid || p.id);
+    p.dbId = rowId;
+    return {
+      id: rowId,
+      account_id: p.account_id || p.clientId || null,
+      symbol: String(p.sym || p.symbol || ""),
+      type: String(p.side || p.type || "buy"),
+      amount: Number(p.lots ?? p.amount ?? 0),
+      status: String(p.status || "open")
+    };
+  });
 
   await Promise.all([
     sbUpsert("clients", clientRows, "id"),
@@ -3143,17 +3161,29 @@ async function pullDBFromSupabase() {
         }))
       : [];
 
-    const remotePositions = Array.isArray(tRows)
+   const remotePositions = Array.isArray(tRows)
       ? tRows.map((r) => ({
-          ...(r.data || {}),
-          ticket: Number(r.ticket || r.data?.ticket),
-          clientId: r.client_id || r.data?.clientId,
-          sym: r.symbol || r.data?.sym,
-          side: r.side || r.data?.side,
-          lots: Number(r.lots ?? r.data?.lots ?? 0),
-          entry: Number(r.entry ?? r.data?.entry ?? 0)
+          dbId: r.id,
+          id: r.id,
+          ticket: r.id,
+          clientId: r.account_id || "",
+          account_id: r.account_id || null,
+          sym: r.symbol || "",
+          symbol: r.symbol || "",
+          side: r.type || "buy",
+          type: r.type || "buy",
+          lots: r.amount !== undefined ? Number(r.amount) : 0,
+          amount: r.amount !== undefined ? Number(r.amount) : 0,
+          status: r.status || "open"
         }))
       : [];
+```[cite: 18, 19]
+
+### 3. Commit to GitHub and Check Row Level Security
+* Paste those updates into `client.html` and click **Commit changes...** on GitHub.
+* If saving in the portal still doesn't populate `clients` or `trades`, check **Authentication → Policies** (or **SQL Editor**) in Supabase to make sure Row Level Security allows `select`, `insert`, and `update` on `clients` and `trades`[cite: 11, 12, 18].
+
+Would you like to commit this `trades` update and test saving in the portal now?
 
     if (remoteClients.length > 0 || remotePositions.length > 0) {
       const merged = {
