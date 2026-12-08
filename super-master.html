@@ -1420,5 +1420,37 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
   </script>
+  async function saveStaffRoleToSupabase({ role, name, email, whatsapp = "", brokerId = null }) {
+  const staffId = `${role}-${Date.now()}`;
+  const setupToken = makeSetupToken();
+  const magicLink = `https://metro-wallet-portal.metrobusinesscatalystllc.workers.dev/broker-owner.html?broker=${encodeURIComponent(staffId)}&token=${encodeURIComponent(setupToken)}`;
+
+  const res = await fetch(`${SB_URL}/rest/v1/managers`, {
+    method: "POST",
+    headers: sbHeaders,
+    body: JSON.stringify({
+      id: staffId,
+      owner_id: "owner_1",
+      broker_id: brokerId,
+      role: role, // "admin" | "manager" | "sub_admin"
+      name: name,
+      brand_name: name,
+      email: email.trim().toLowerCase(),
+      whatsapp: whatsapp || null,
+      status: "pending_setup",
+      setup_token: setupToken
+    })
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    alert("Staff save failed: " + errText);
+    return null;
+  }
+
+  const [saved] = await res.json();
+  alert(`Saved ${saved.role} (${saved.name}) to Supabase.\nSetup link: ${magicLink}`);
+  return { staff: saved, magicLink };
+}
 </body>
 </html>
