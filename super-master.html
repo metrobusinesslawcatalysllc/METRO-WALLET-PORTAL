@@ -1351,6 +1351,74 @@
       applySmLogo();
       fetchLiveExchangeRates(false);
     })();
+    const SB_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
+const SB_PUBLISHABLE_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
+
+const sbHeaders = {
+  "apikey": SB_PUBLISHABLE_KEY,
+  "Authorization": `Bearer ${SB_PUBLISHABLE_KEY}`,
+  "Content-Type": "application/json",
+  "Prefer": "return=representation"
+};
+
+function makeBrokerId() {
+  return "brk-" + Date.now();
+}
+
+function makeSetupToken() {
+  const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+  let token = "tok-";
+  for (let i = 0; i < 20; i++) {
+    token += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return token;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("onboardBrokerForm");
+  if (!form) return;
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const brandName = (document.getElementById("newBrokerNameInp")?.value || "").trim();
+    const email = (document.getElementById("newBrokerEmailInp")?.value || "").trim().toLowerCase();
+    const whatsapp = (document.getElementById("newBrokerWaInp")?.value || "").trim();
+
+    if (!brandName || !email) {
+      alert("Enter both a Broker / Brand Name and Primary Contact Email.");
+      return;
+    }
+
+    const brokerId = makeBrokerId();
+    const setupToken = makeSetupToken();
+    const magicLink = `https://metro-wallet-portal.metrobusinesscatalystllc.workers.dev/broker-owner.html?broker=${encodeURIComponent(brokerId)}&token=${encodeURIComponent(setupToken)}`;
+
+    const res = await fetch(`${SB_URL}/rest/v1/managers`, {
+      method: "POST",
+      headers: sbHeaders,
+      body: JSON.stringify({
+        id: brokerId,
+        owner_id: "owner_1",
+        name: brandName,
+        brand_name: brandName,
+        email,
+        whatsapp: whatsapp || null,
+        status: "pending_setup",
+        setup_token: setupToken
+      })
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      alert("Supabase save failed: " + errText);
+      return;
+    }
+
+    const [saved] = await res.json();
+    alert(`Saved ${saved.brand_name} (${saved.id}) to Supabase.\nSetup link: ${magicLink}`);
+  });
+});
   </script>
 </body>
 </html>
