@@ -1882,7 +1882,7 @@
       } catch (_e) {}
     })();
   </script>
- <script>
+<script>
 (function initSupabasePortalLogin() {
   const SUPABASE_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
   const SUPABASE_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
@@ -1892,37 +1892,56 @@
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
   }
 
+  function isVisible(el) {
+    if (!el) return false;
+    const rect = el.getBoundingClientRect();
+    const style = window.getComputedStyle(el);
+    return rect.width > 0 && rect.height > 0 && style.display !== "none" && style.visibility !== "hidden";
+  }
+
+  function findLoginButton() {
+    const matches = Array.from(document.querySelectorAll("button, input[type='submit'], input[type='button'], [role='button']")).filter(el => {
+      const label = (el.textContent || el.value || "").trim();
+      return /^(enter portal|sign in|log in)$/i.test(label);
+    });
+    return matches.find(isVisible) || matches[0] || null;
+  }
+
   function setLoginStatus(msg, isError = false) {
+    const btn = findLoginButton();
     let el = document.getElementById("sbLoginStatusMsg");
     if (!el) {
       el = document.createElement("div");
       el.id = "sbLoginStatusMsg";
       el.style.cssText = "margin-top:10px;font-size:13px;font-weight:500;";
-      const btn = findLoginButton();
-      if (btn && btn.parentElement) btn.parentElement.appendChild(el);
     }
-    if (el) {
-      el.textContent = msg;
-      el.style.color = isError ? "#f87171" : "#34d399";
+    if (btn && btn.parentElement && el.parentElement !== btn.parentElement) {
+      btn.parentElement.appendChild(el);
     }
+    el.textContent = msg;
+    el.style.color = isError ? "#f87171" : "#34d399";
   }
 
-  function findLoginButton() {
-    return Array.from(document.querySelectorAll("button, input[type='submit']")).find(el => {
-      const label = (el.textContent || el.value || "").trim();
-      return /^(enter portal|sign in|log in)$/i.test(label);
-    });
+  function getAuthInputs(btn) {
+    const scope = btn?.closest("form, [class*='card' i], [class*='modal' i], [class*='login' i], [class*='auth' i]") || document;
+    const emailCandidates = Array.from(scope.querySelectorAll('input[type="email"], input[placeholder*="email" i], input[name*="email" i], input[type="text"]'));
+    const passCandidates = Array.from(scope.querySelectorAll('input[type="password"]'));
+
+    const emailInput = emailCandidates.find(isVisible) || emailCandidates[0] || document.querySelector('input[type="email"], input[placeholder*="email" i]');
+    const passInput = passCandidates.find(isVisible) || passCandidates[0] || document.querySelector('input[type="password"]');
+
+    return { emailInput, passInput };
   }
 
   async function handleSupabaseLogin(e) {
     if (e) {
       e.preventDefault();
       e.stopPropagation();
-      e.stopImmediatePropagation();
+      if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
     }
 
-    const emailInput = document.querySelector('input[type="email"], input[placeholder*="email" i]');
-    const passInput = document.querySelector('input[type="password"]');
+    const btn = findLoginButton();
+    const { emailInput, passInput } = getAuthInputs(btn);
     const email = (emailInput?.value || "").trim().toLowerCase();
     const pass = passInput?.value || "";
 
@@ -1981,18 +2000,25 @@
     const loginBtn = findLoginButton();
     if (!loginBtn) return;
 
-    // Overwrite any inline or legacy click handler directly
     loginBtn.removeAttribute("onclick");
     loginBtn.onclick = handleSupabaseLogin;
+
+    if (!loginBtn.dataset.sbAuthBound) {
+      loginBtn.dataset.sbAuthBound = "1";
+      loginBtn.addEventListener("click", handleSupabaseLogin, true);
+    }
 
     const form = loginBtn.closest("form");
     if (form) {
       form.removeAttribute("onsubmit");
       form.onsubmit = handleSupabaseLogin;
+      if (!form.dataset.sbFormBound) {
+        form.dataset.sbFormBound = "1";
+        form.addEventListener("submit", handleSupabaseLogin, true);
+      }
     }
   }
 
-  // Run now and re-bind if the UI re-renders tabs
   bindAuth();
   document.addEventListener("DOMContentLoaded", bindAuth);
   setInterval(bindAuth, 800);
