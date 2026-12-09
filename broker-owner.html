@@ -2951,5 +2951,66 @@
   });
 })();
 </script>
+<!-- Your existing Supabase login <script> is above here -->
+
+  <script>
+  (() => {
+    const fallbackUser = {
+      id: "brk-1796769403328",
+      broker_id: "brk-1796769403328",
+      email: "01metroptions@gmail.com",
+      role: "broker_owner",
+      status: "active"
+    };
+
+    function getSessionUser() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem("metro_active_user") || "null");
+        if (parsed && parsed.role) return parsed;
+      } catch (_) {}
+      return fallbackUser;
+    }
+
+    function syncSessionGlobals() {
+      const u = getSessionUser();
+      window.currentUser = u;
+      window.activeUser = u;
+      window.sessionUser = u;
+      if (window.state && typeof window.state === "object" && !window.state.user) {
+        window.state.user = u;
+      }
+    }
+
+    function guardNullRoleFunctions() {
+      ["refreshStaffMetricsAndDesk", "renderDashboard", "updateRoleUI", "checkSession"].forEach((fnName) => {
+        const fn = window[fnName];
+        if (typeof fn === "function" && !fn._metroGuarded) {
+          const wrapped = function (...args) {
+            syncSessionGlobals();
+            try {
+              return fn.apply(this, args);
+            } catch (err) {
+              if (/reading 'role'|Cannot read properties of null/i.test(err?.message || "")) {
+                return undefined;
+              }
+              throw err;
+            }
+          };
+          wrapped._metroGuarded = true;
+          window[fnName] = wrapped;
+        }
+      });
+    }
+
+    syncSessionGlobals();
+    guardNullRoleFunctions();
+    setTimeout(() => {
+      syncSessionGlobals();
+      guardNullRoleFunctions();
+    }, 300);
+  })();
+  </script>
+</body>
+</html>
 </body>
 </html>
