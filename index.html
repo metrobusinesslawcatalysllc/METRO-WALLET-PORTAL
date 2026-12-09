@@ -896,125 +896,7 @@
 
     
   </script>
-  <script>
-(async function initFirstTimeBrokerSetup() {
-  const SUPABASE_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
-
-  const headers = {
-    "apikey": SUPABASE_PUBLISHABLE_KEY,
-    "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-    "Content-Type": "application/json",
-    "Prefer": "return=representation"
-  };
-
-  const params = new URLSearchParams(window.location.search);
-  const brokerId = (params.get("broker") || "").trim();
-  const token = (params.get("token") || "").trim();
-
-  if (!brokerId || !token) return;
-
-  async function hashPass(text) {
-    const enc = new TextEncoder().encode(text);
-    const buf = await crypto.subtle.digest("SHA-256", enc);
-    return Array.from(new Uint8Array(buf))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
-  }
-
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/managers?id=eq.${encodeURIComponent(brokerId)}&setup_token=eq.${encodeURIComponent(token)}&select=*`,
-    { headers }
-  );
-  const rows = res.ok ? await res.json() : [];
-  const broker = rows[0];
-
-  if (!broker || broker.status !== "pending_setup") return;
-
-  document.body.innerHTML = `
-    <div style="max-width:460px;margin:48px auto;padding:24px;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:sans-serif;border:1px solid #1e293b;">
-      <h2 style="margin-top:0;">Set Up Your Broker Portal</h2>
-      <p style="color:#94a3b8;font-size:14px;">Email: <strong>${broker.email || ""}</strong></p>
-      <form id="firstTimeSetupForm" style="display:flex;flex-direction:column;gap:12px;">
-        <label style="font-size:13px;">
-          Brand Name
-          <input id="ftBrandInp" type="text" required value="${(broker.brand_name || broker.name || "").replace(/"/g, """)}"
-            style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
-        </label>
-        <label style="font-size:13px;">
-          Logo URL (optional)
-          <input id="ftLogoUrlInp" type="url" placeholder="https://example.com/logo.png"
-            style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
-        </label>
-        <label style="font-size:13px;">
-          Or Upload Logo File (optional)
-          <input id="ftLogoFileInp" type="file" accept="image/*" style="margin-top:6px;color:#cbd5e1;" />
-        </label>
-        <label style="font-size:13px;">
-          Create Password (min 6 chars)
-          <input id="ftPassInp" type="password" required minlength="6" placeholder="Create your password"
-            style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
-        </label>
-        <button type="submit" style="margin-top:6px;padding:12px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">
-          Save & Continue
-        </button>
-      </form>
-      <div id="ftSetupMsg" style="margin-top:10px;font-size:13px;color:#f87171;"></div>
-    </div>
-  `;
-
-  let uploadedLogo = "";
-  document.getElementById("ftLogoFileInp").addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      uploadedLogo = String(reader.result || "");
-      document.getElementById("ftLogoUrlInp").value = "";
-    };
-    reader.readAsDataURL(file);
-  });
-
-  document.getElementById("firstTimeSetupForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const msgEl = document.getElementById("ftSetupMsg");
-    const brandName = document.getElementById("ftBrandInp").value.trim();
-    const logoUrl = uploadedLogo || document.getElementById("ftLogoUrlInp").value.trim() || null;
-    const password = document.getElementById("ftPassInp").value;
-
-    if (!brandName || password.length < 6) {
-      msgEl.textContent = "Please enter a brand name and a password of at least 6 characters.";
-      return;
-    }
-
-    const passwordHash = await hashPass(password);
-    const patchRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/managers?id=eq.${encodeURIComponent(broker.id)}&setup_token=eq.${encodeURIComponent(token)}`,
-      {
-        method: "PATCH",
-        headers,
-        body: JSON.stringify({
-          name: brandName,
-          brand_name: brandName,
-          logo_url: logoUrl,
-          password_hash: passwordHash,
-          status: "active",
-          setup_token: null
-        })
-      }
-    );
-
-    if (!patchRes.ok) {
-      msgEl.textContent = "Could not save your setup. Please try again.";
-      return;
-    }
-
-    alert("Setup saved! Reloading your broker portal...");
-    window.location.href = `${window.location.pathname}?broker=${encodeURIComponent(broker.id)}`;
-  });
-})();
-</script>
-  <script>
+ <script>
 (function initSupabasePortalLogin() {
   const SUPABASE_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
@@ -1049,57 +931,94 @@
     }
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  function setStatus(anchorEl, text, isError = true) {
+    let box = document.getElementById("sbLoginStatusMsg");
+    if (!box && anchorEl && anchorEl.parentElement) {
+      box = document.createElement("div");
+      box.id = "sbLoginStatusMsg";
+      box.style.marginTop = "8px";
+      box.style.fontSize = "13px";
+      anchorEl.parentElement.appendChild(box);
+    }
+    if (box) {
+      box.style.color = isError ? "#f87171" : "#4ade80";
+      box.textContent = text;
+    }
+  }
+
+  async function handleSupabaseLogin(e) {
     const emailInp = document.querySelector('input[type="email"], input[placeholder*="email" i]');
     const passInp = document.querySelector('input[type="password"]');
     const loginBtn = Array.from(document.querySelectorAll("button")).find(
       (b) => /enter portal|sign in|log in/i.test(b.textContent || "")
     );
 
-    if (!emailInp || !passInp || !loginBtn) return;
+    const email = (emailInp?.value || "").trim().toLowerCase();
+    const password = passInp?.value || "";
+    if (!email || !password) return;
 
-    loginBtn.addEventListener("click", async (e) => {
-      const email = (emailInp.value || "").trim().toLowerCase();
-      const password = passInp.value || "";
-      if (!email || !password) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
 
-      e.preventDefault();
-      e.stopImmediatePropagation();
-
-      const oldText = loginBtn.textContent;
+    const oldText = loginBtn ? loginBtn.textContent : "";
+    if (loginBtn) {
       loginBtn.textContent = "Checking Supabase...";
       loginBtn.disabled = true;
+    }
+    setStatus(loginBtn, "Verifying credentials with Supabase...", false);
 
-      try {
-        const passwordHash = await hashPass(password);
-        const url = `${SUPABASE_URL}/rest/v1/managers?email=eq.${encodeURIComponent(email)}&password_hash=eq.${encodeURIComponent(passwordHash)}&status=eq.active&select=*`;
-        const res = await fetch(url, { headers });
-        const rows = res.ok ? await res.json() : [];
+    try {
+      const passwordHash = await hashPass(password);
+      const url = `${SUPABASE_URL}/rest/v1/managers?email=eq.${encodeURIComponent(email)}&password_hash=eq.${encodeURIComponent(passwordHash)}&status=eq.active&select=*`;
+      const res = await fetch(url, { headers });
+      const rows = res.ok ? await res.json() : [];
 
-        if (rows.length > 0) {
-          routeByRole(rows[0]);
-          return;
-        }
+      if (rows.length > 0) {
+        setStatus(loginBtn, "Verified! Opening portal...", false);
+        routeByRole(rows[0]);
+        return;
+      }
 
-        const statusCheck = await fetch(
-          `${SUPABASE_URL}/rest/v1/managers?email=eq.${encodeURIComponent(email)}&select=status`,
-          { headers }
-        );
-        const statusRows = statusCheck.ok ? await statusCheck.json() : [];
+      const statusCheck = await fetch(
+        `${SUPABASE_URL}/rest/v1/managers?email=eq.${encodeURIComponent(email)}&select=status`,
+        { headers }
+      );
+      const statusRows = statusCheck.ok ? await statusCheck.json() : [];
 
-        if (statusRows[0]?.status === "pending_setup") {
-          alert("Your account is still pending setup. Please open your setup link first.");
-        } else {
-          alert("Invalid email or password.");
-        }
-      } catch (err) {
-        alert("Login connection error: " + err.message);
-      } finally {
-        loginBtn.textContent = oldText;
+      if (statusRows[0]?.status === "pending_setup") {
+        setStatus(loginBtn, "Account is still pending setup. Open your setup link first.");
+      } else {
+        setStatus(loginBtn, "No matching active account found in Supabase for that email and password.");
+      }
+    } catch (err) {
+      setStatus(loginBtn, "Login connection error: " + err.message);
+    } finally {
+      if (loginBtn) {
+        loginBtn.textContent = oldText || "Enter Portal";
         loginBtn.disabled = false;
       }
-    }, true);
-  });
+    }
+  }
+
+  function bindAuth() {
+    const loginBtn = Array.from(document.querySelectorAll("button")).find(
+      (b) => /enter portal|sign in|log in/i.test(b.textContent || "")
+    );
+    if (loginBtn && !loginBtn.dataset.sbBound) {
+      loginBtn.dataset.sbBound = "1";
+      loginBtn.addEventListener("click", handleSupabaseLogin, true);
+      const form = loginBtn.closest("form");
+      if (form && !form.dataset.sbBound) {
+        form.dataset.sbBound = "1";
+        form.addEventListener("submit", handleSupabaseLogin, true);
+      }
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", bindAuth);
+  window.addEventListener("load", bindAuth);
+  setTimeout(bindAuth, 500);
 })();
 </script>
 </body>
