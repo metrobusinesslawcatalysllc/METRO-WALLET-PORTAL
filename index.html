@@ -908,6 +908,23 @@
     sub_admin: (id) => `sub-admin.html?broker=${encodeURIComponent(id)}`
   };
 
+  function revealDashboardIfAuthenticated() {
+    const rawUser = localStorage.getItem("metro_active_user");
+    if (!rawUser) return false;
+
+    const gate = document.getElementById("authGateScreen");
+    const appRoot = document.getElementById("appRoot");
+    if (gate) gate.style.setProperty("display", "none", "important");
+    if (appRoot) appRoot.style.setProperty("display", "block", "important");
+
+    const activeView = document.querySelector("[id^='view-'][style*='display: block'], [id^='view-'][style*='display: flex']");
+    const overview = document.getElementById("view-overview");
+    if (!activeView && overview) {
+      overview.style.setProperty("display", "block", "important");
+    }
+    return true;
+  }
+
   async function sha256Hex(text) {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
     return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -985,6 +1002,13 @@
       localStorage.setItem("metro_active_user", JSON.stringify(manager));
       localStorage.setItem("activeBrokerId", brokerId);
 
+      // If already on the target dashboard route, reveal #appRoot directly instead of looping
+      const onBrokerOwner = /broker-owner/i.test(window.location.pathname);
+      if (manager.role === "broker_owner" && onBrokerOwner) {
+        revealDashboardIfAuthenticated();
+        return false;
+      }
+
       setStatus("Authenticated! Redirecting to dashboard...");
 
       const target = ROLE_ROUTES[manager.role] || ROLE_ROUTES.broker_owner;
@@ -996,7 +1020,6 @@
     return false;
   }
 
-  // Intercept clicks on "Enter Portal" at the document capture level
   document.addEventListener(
     "click",
     (event) => {
@@ -1010,7 +1033,6 @@
     true
   );
 
-  // Also intercept form submit if triggered by pressing Enter in #loginPassInp
   document.addEventListener(
     "submit",
     (event) => {
@@ -1020,6 +1042,12 @@
     },
     true
   );
+
+  revealDashboardIfAuthenticated();
+  new MutationObserver(revealDashboardIfAuthenticated).observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
 })();
 </script>
 </body>
