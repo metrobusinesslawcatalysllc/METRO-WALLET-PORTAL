@@ -2003,129 +2003,120 @@
       } catch (_e) {}
     })();
   </script>
-  <script>
+<script>
 (function initSupabasePortalLogin() {
   const SUPABASE_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
+  const SUPABASE_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
 
-  const headers = {
-    "apikey": SUPABASE_PUBLISHABLE_KEY,
-    "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-    "Content-Type": "application/json"
-  };
-
-  async function hashPass(text) {
-    const enc = new TextEncoder().encode(text);
-    const buf = await crypto.subtle.digest("SHA-256", enc);
-    return Array.from(new Uint8Array(buf))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
+  async function sha256Hex(text) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
   }
 
-  function routeByRole(user) {
-    localStorage.setItem("metro_active_user", JSON.stringify(user));
-    localStorage.setItem("activeBrokerId", user.broker_id || user.id);
-
-    const role = (user.role || "broker_owner").toLowerCase();
-    if (role === "super_master") {
-      window.location.href = `super-master.html`;
-    } else if (role === "admin" || role === "manager") {
-      window.location.href = `admin-manager.html?broker=${encodeURIComponent(user.broker_id || user.id)}`;
-    } else if (role === "sub_admin") {
-      window.location.href = `sub-admin.html?broker=${encodeURIComponent(user.broker_id || user.id)}`;
-    } else {
-      window.location.href = `broker-owner.html?broker=${encodeURIComponent(user.id)}`;
+  function setLoginStatus(msg, isError = false) {
+    let el = document.getElementById("sbLoginStatusMsg");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "sbLoginStatusMsg";
+      el.style.cssText = "margin-top:10px;font-size:13px;font-weight:500;";
+      const btn = findLoginButton();
+      if (btn && btn.parentElement) btn.parentElement.appendChild(el);
+    }
+    if (el) {
+      el.textContent = msg;
+      el.style.color = isError ? "#f87171" : "#34d399";
     }
   }
 
-  function setStatus(anchorEl, text, isError = true) {
-    let box = document.getElementById("sbLoginStatusMsg");
-    if (!box && anchorEl && anchorEl.parentElement) {
-      box = document.createElement("div");
-      box.id = "sbLoginStatusMsg";
-      box.style.marginTop = "8px";
-      box.style.fontSize = "13px";
-      anchorEl.parentElement.appendChild(box);
-    }
-    if (box) {
-      box.style.color = isError ? "#f87171" : "#4ade80";
-      box.textContent = text;
-    }
+  function findLoginButton() {
+    return Array.from(document.querySelectorAll("button, input[type='submit']")).find(el => {
+      const label = (el.textContent || el.value || "").trim();
+      return /^(enter portal|sign in|log in)$/i.test(label);
+    });
   }
 
   async function handleSupabaseLogin(e) {
-    const emailInp = document.querySelector('input[type="email"], input[placeholder*="email" i]');
-    const passInp = document.querySelector('input[type="password"]');
-    const loginBtn = Array.from(document.querySelectorAll("button")).find(
-      (b) => /enter portal|sign in|log in/i.test(b.textContent || "")
-    );
-
-    const email = (emailInp?.value || "").trim().toLowerCase();
-    const password = passInp?.value || "";
-    if (!email || !password) return;
-
-    e.preventDefault();
-    e.stopPropagation();
-    if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
-
-    const oldText = loginBtn ? loginBtn.textContent : "";
-    if (loginBtn) {
-      loginBtn.textContent = "Checking Supabase...";
-      loginBtn.disabled = true;
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
     }
-    setStatus(loginBtn, "Verifying credentials with Supabase...", false);
+
+    const emailInput = document.querySelector('input[type="email"], input[placeholder*="email" i]');
+    const passInput = document.querySelector('input[type="password"]');
+    const email = (emailInput?.value || "").trim().toLowerCase();
+    const pass = passInput?.value || "";
+
+    if (!email || !pass) {
+      setLoginStatus("Enter both email and password.", true);
+      return false;
+    }
+
+    setLoginStatus("Checking Supabase credentials...");
 
     try {
-      const passwordHash = await hashPass(password);
-      const url = `${SUPABASE_URL}/rest/v1/managers?email=eq.${encodeURIComponent(email)}&password_hash=eq.${encodeURIComponent(passwordHash)}&status=eq.active&select=*`;
-      const res = await fetch(url, { headers });
-      const rows = res.ok ? await res.json() : [];
+      const hash = await sha256Hex(pass);
+      const url = `${SUPABASE_URL}/rest/v1/managers?email=eq.${encodeURIComponent(email)}&password_hash=eq.${encodeURIComponent(hash)}&status=eq.active&select=*`;
 
-      if (rows.length > 0) {
-        setStatus(loginBtn, "Verified! Opening portal...", false);
-        routeByRole(rows[0]);
-        return;
+      const res = await fetch(url, {
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${SUPABASE_KEY}`
+        }
+      });
+
+      if (!res.ok) {
+        setLoginStatus(`Supabase error (${res.status}).`, true);
+        return false;
       }
 
-      const statusCheck = await fetch(
-        `${SUPABASE_URL}/rest/v1/managers?email=eq.${encodeURIComponent(email)}&select=status`,
-        { headers }
-      );
-      const statusRows = statusCheck.ok ? await statusCheck.json() : [];
-
-      if (statusRows[0]?.status === "pending_setup") {
-        setStatus(loginBtn, "Account is still pending setup. Open your setup link first.");
-      } else {
-        setStatus(loginBtn, "No matching active account found in Supabase for that email and password.");
+      const rows = await res.json();
+      if (!rows || rows.length === 0) {
+        setLoginStatus("No matching active account found in Supabase.", true);
+        return false;
       }
+
+      const user = rows[0];
+      const brokerId = user.broker_id || user.id;
+      localStorage.setItem("metro_active_user", JSON.stringify(user));
+      localStorage.setItem("activeBrokerId", brokerId);
+
+      setLoginStatus("Authenticated! Opening portal...");
+
+      const roleRoutes = {
+        super_master: "super-master.html",
+        broker_owner: `broker-owner.html?broker=${encodeURIComponent(brokerId)}`,
+        admin_manager: `admin-manager.html?broker=${encodeURIComponent(brokerId)}`,
+        sub_admin: `sub-admin.html?broker=${encodeURIComponent(brokerId)}`
+      };
+
+      window.location.href = roleRoutes[user.role] || `broker-owner.html?broker=${encodeURIComponent(brokerId)}`;
     } catch (err) {
-      setStatus(loginBtn, "Login connection error: " + err.message);
-    } finally {
-      if (loginBtn) {
-        loginBtn.textContent = oldText || "Enter Portal";
-        loginBtn.disabled = false;
-      }
+      setLoginStatus(`Login connection error: ${err.message}`, true);
     }
+
+    return false;
   }
 
   function bindAuth() {
-    const loginBtn = Array.from(document.querySelectorAll("button")).find(
-      (b) => /enter portal|sign in|log in/i.test(b.textContent || "")
-    );
-    if (loginBtn && !loginBtn.dataset.sbBound) {
-      loginBtn.dataset.sbBound = "1";
-      loginBtn.addEventListener("click", handleSupabaseLogin, true);
-      const form = loginBtn.closest("form");
-      if (form && !form.dataset.sbBound) {
-        form.dataset.sbBound = "1";
-        form.addEventListener("submit", handleSupabaseLogin, true);
-      }
+    const loginBtn = findLoginButton();
+    if (!loginBtn) return;
+
+    // Overwrite any inline or legacy click handler directly
+    loginBtn.removeAttribute("onclick");
+    loginBtn.onclick = handleSupabaseLogin;
+
+    const form = loginBtn.closest("form");
+    if (form) {
+      form.removeAttribute("onsubmit");
+      form.onsubmit = handleSupabaseLogin;
     }
   }
 
+  // Run now and re-bind if the UI re-renders tabs
+  bindAuth();
   document.addEventListener("DOMContentLoaded", bindAuth);
-  window.addEventListener("load", bindAuth);
-  setTimeout(bindAuth, 500);
+  setInterval(bindAuth, 800);
 })();
 </script>
 </body>
