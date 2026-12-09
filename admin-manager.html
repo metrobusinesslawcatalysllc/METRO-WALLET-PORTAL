@@ -2003,5 +2003,130 @@
       } catch (_e) {}
     })();
   </script>
+  <script>
+(function initSupabasePortalLogin() {
+  const SUPABASE_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
+
+  const headers = {
+    "apikey": SUPABASE_PUBLISHABLE_KEY,
+    "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+    "Content-Type": "application/json"
+  };
+
+  async function hashPass(text) {
+    const enc = new TextEncoder().encode(text);
+    const buf = await crypto.subtle.digest("SHA-256", enc);
+    return Array.from(new Uint8Array(buf))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  function routeByRole(user) {
+    localStorage.setItem("metro_active_user", JSON.stringify(user));
+    localStorage.setItem("activeBrokerId", user.broker_id || user.id);
+
+    const role = (user.role || "broker_owner").toLowerCase();
+    if (role === "super_master") {
+      window.location.href = `super-master.html`;
+    } else if (role === "admin" || role === "manager") {
+      window.location.href = `admin-manager.html?broker=${encodeURIComponent(user.broker_id || user.id)}`;
+    } else if (role === "sub_admin") {
+      window.location.href = `sub-admin.html?broker=${encodeURIComponent(user.broker_id || user.id)}`;
+    } else {
+      window.location.href = `broker-owner.html?broker=${encodeURIComponent(user.id)}`;
+    }
+  }
+
+  function setStatus(anchorEl, text, isError = true) {
+    let box = document.getElementById("sbLoginStatusMsg");
+    if (!box && anchorEl && anchorEl.parentElement) {
+      box = document.createElement("div");
+      box.id = "sbLoginStatusMsg";
+      box.style.marginTop = "8px";
+      box.style.fontSize = "13px";
+      anchorEl.parentElement.appendChild(box);
+    }
+    if (box) {
+      box.style.color = isError ? "#f87171" : "#4ade80";
+      box.textContent = text;
+    }
+  }
+
+  async function handleSupabaseLogin(e) {
+    const emailInp = document.querySelector('input[type="email"], input[placeholder*="email" i]');
+    const passInp = document.querySelector('input[type="password"]');
+    const loginBtn = Array.from(document.querySelectorAll("button")).find(
+      (b) => /enter portal|sign in|log in/i.test(b.textContent || "")
+    );
+
+    const email = (emailInp?.value || "").trim().toLowerCase();
+    const password = passInp?.value || "";
+    if (!email || !password) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+
+    const oldText = loginBtn ? loginBtn.textContent : "";
+    if (loginBtn) {
+      loginBtn.textContent = "Checking Supabase...";
+      loginBtn.disabled = true;
+    }
+    setStatus(loginBtn, "Verifying credentials with Supabase...", false);
+
+    try {
+      const passwordHash = await hashPass(password);
+      const url = `${SUPABASE_URL}/rest/v1/managers?email=eq.${encodeURIComponent(email)}&password_hash=eq.${encodeURIComponent(passwordHash)}&status=eq.active&select=*`;
+      const res = await fetch(url, { headers });
+      const rows = res.ok ? await res.json() : [];
+
+      if (rows.length > 0) {
+        setStatus(loginBtn, "Verified! Opening portal...", false);
+        routeByRole(rows[0]);
+        return;
+      }
+
+      const statusCheck = await fetch(
+        `${SUPABASE_URL}/rest/v1/managers?email=eq.${encodeURIComponent(email)}&select=status`,
+        { headers }
+      );
+      const statusRows = statusCheck.ok ? await statusCheck.json() : [];
+
+      if (statusRows[0]?.status === "pending_setup") {
+        setStatus(loginBtn, "Account is still pending setup. Open your setup link first.");
+      } else {
+        setStatus(loginBtn, "No matching active account found in Supabase for that email and password.");
+      }
+    } catch (err) {
+      setStatus(loginBtn, "Login connection error: " + err.message);
+    } finally {
+      if (loginBtn) {
+        loginBtn.textContent = oldText || "Enter Portal";
+        loginBtn.disabled = false;
+      }
+    }
+  }
+
+  function bindAuth() {
+    const loginBtn = Array.from(document.querySelectorAll("button")).find(
+      (b) => /enter portal|sign in|log in/i.test(b.textContent || "")
+    );
+    if (loginBtn && !loginBtn.dataset.sbBound) {
+      loginBtn.dataset.sbBound = "1";
+      loginBtn.addEventListener("click", handleSupabaseLogin, true);
+      const form = loginBtn.closest("form");
+      if (form && !form.dataset.sbBound) {
+        form.dataset.sbBound = "1";
+        form.addEventListener("submit", handleSupabaseLogin, true);
+      }
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", bindAuth);
+  window.addEventListener("load", bindAuth);
+  setTimeout(bindAuth, 500);
+})();
+</script>
 </body>
 </html>
