@@ -1397,18 +1397,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const res = await fetch(`${SB_URL}/rest/v1/managers`, {
       method: "POST",
       headers: sbHeaders,
-      body: JSON.stringify({
-        id: brokerId,
-        owner_id: "owner_1",
-        name: brandName,
-        brand_name: brandName,
-        email,
-        whatsapp: whatsapp || null,
-        status: "pending_setup",
-        setup_token: setupToken
-      })
-    });
-
+     body: JSON.stringify({
+          id: brokerId,
+          broker_id: brokerId,
+          owner_id: "owner_1",
+          role: "broker_owner",
+          status: "active",
+          name: brandName,
+          brand_name: brandName,
+          email,
+          whatsapp: whatsapp || null,
+          setup_token: setupToken
+        })
     if (!res.ok) {
       const errText = await res.text();
       alert("Supabase save failed: " + errText);
