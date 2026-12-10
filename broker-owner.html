@@ -2793,7 +2793,15 @@
     }
 
     alert("Setup saved! Reloading your broker portal...");
-    localStorage.setItem("broker_session", JSON.stringify({ id: broker.id, broker_id: broker.id, name: brandName, brand_name: brandName, logo_url: logoUrl }));
+   const ownerObj = { id: broker.id, broker_id: broker.id, role: "owner", name: brandName, brand_name: brandName, email: broker.email, logo_url: logoUrl };
+localStorage.setItem("broker_session", JSON.stringify(ownerObj));
+localStorage.setItem("metro_active_user", JSON.stringify(ownerObj));
+if (typeof loadDB === "function" && typeof saveDB === "function") {
+  const db = loadDB();
+  db.brand = Object.assign(db.brand || {}, { id: broker.id, name: brandName, logoUrl: logoUrl || "" });
+  db.users = [{ id: broker.id, role: "owner", name: brandName, email: broker.email, password: password }];
+  saveDB(db);
+}
     window.location.href = `${window.location.pathname}?broker=${encodeURIComponent(broker.id)}`;
   });
 })();
