@@ -2976,11 +2976,19 @@ function revealDashboardIfAuthenticated() {
   );
 
   revealDashboardIfAuthenticated();
-  new MutationObserver(revealDashboardIfAuthenticated).observe(document.documentElement, {
-    childList: true,
-    subtree: true
-  });
-})();
+let _revealTimer = null;
+const _observer = new MutationObserver(() => {
+  if (_revealTimer) return;
+  _revealTimer = setTimeout(() => {
+    _revealTimer = null;
+    if (!document.getElementById("appRoot") || document.getElementById("appRoot").style.display !== "block") {
+      revealDashboardIfAuthenticated();
+    }
+  }, 150);
+});
+if (document.body) {
+  _observer.observe(document.body, { childList: true, subtree: true });
+}
 </script>
 <!-- Your existing Supabase login <script> is above here -->
 
