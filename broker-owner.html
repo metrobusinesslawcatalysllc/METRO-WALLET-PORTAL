@@ -3132,7 +3132,7 @@ if (typeof loadDB === "function" && typeof saveDB === "function") {
     sub_admin: (id) => `sub-admin.html?broker=${encodeURIComponent(id)}`
   };
 
-  function revealDashboardIfAuthenticated() {
+ function revealDashboardIfAuthenticated() {
     const rawUser = localStorage.getItem("metro_active_user");
     if (!rawUser) return false;
 
@@ -3152,15 +3152,19 @@ if (typeof loadDB === "function" && typeof saveDB === "function") {
         "gateBrandTitle",
         "brandTitle",
         "headerBrandName",
-        "topBrandName"
+        "topBrandName",
+        "wlBrandName"
       ].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.textContent = brandLabel;
       });
 
-      // Update top navbar title if it still shows default "Metro Options"
+      document.querySelectorAll('[id^="wlBrand"]').forEach((el) => {
+        if (el.children.length === 0) el.textContent = brandLabel;
+      });
+
       document.querySelectorAll("header *, nav *, .topbar *, .brand-name, .portal-title").forEach((el) => {
-        if (el.children.length === 0 && (el.textContent || "").trim() === "Metro Options") {
+        if (el.children.length === 0 && ["Metro Options", "New Broker"].includes((el.textContent || "").trim())) {
           el.textContent = brandLabel;
         }
       });
@@ -3169,10 +3173,22 @@ if (typeof loadDB === "function" && typeof saveDB === "function") {
       if (brandInp && !brandInp.value) brandInp.value = brandLabel;
     }
 
+    // Populate User: and Role: labels if currently empty/dash
+    const displayEmail = activeUser.email || activeUser.name || "";
+    const displayRole = activeUser.role || "";
+    document.querySelectorAll("*").forEach((el) => {
+      if (el.children.length !== 0) return;
+      const txt = (el.textContent || "").trim();
+      if (/^User:\s*-?$/i.test(txt) && displayEmail) {
+        el.textContent = `User: ${displayEmail}`;
+      } else if (/^Role:\s*-?$/i.test(txt) && displayRole) {
+        el.textContent = `Role: ${displayRole}`;
+      }
+    });
+
     const splash = document.getElementById("welcomeSplash");
     if (splash) splash.style.setProperty("display", "none", "important");
 
-    // Close mobile drawer and hide any dark backdrop overlay
     const sidePanel = document.getElementById("sidePanel");
     if (sidePanel && window.innerWidth <= 900) {
       sidePanel.classList.remove("open", "active", "show");
@@ -3208,7 +3224,6 @@ if (typeof loadDB === "function" && typeof saveDB === "function") {
     }
     return true;
   }
-
   async function sha256Hex(text) {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
     return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
