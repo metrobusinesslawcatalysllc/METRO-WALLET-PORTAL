@@ -3145,10 +3145,26 @@ if (typeof loadDB === "function" && typeof saveDB === "function") {
       : "";
     if (brandLabel) {
       document.title = `${brandLabel} - Brand Trading & Client Portal`;
-      ["uiBrandName", "sideBrandName", "splashBrandTitle", "gateBrandTitle"].forEach((id) => {
+      [
+        "uiBrandName",
+        "sideBrandName",
+        "splashBrandTitle",
+        "gateBrandTitle",
+        "brandTitle",
+        "headerBrandName",
+        "topBrandName"
+      ].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.textContent = brandLabel;
       });
+
+      // Update top navbar title if it still shows default "Metro Options"
+      document.querySelectorAll("header *, nav *, .topbar *, .brand-name, .portal-title").forEach((el) => {
+        if (el.children.length === 0 && (el.textContent || "").trim() === "Metro Options") {
+          el.textContent = brandLabel;
+        }
+      });
+
       const brandInp = document.getElementById("boBrandInp");
       if (brandInp && !brandInp.value) brandInp.value = brandLabel;
     }
@@ -3156,10 +3172,29 @@ if (typeof loadDB === "function" && typeof saveDB === "function") {
     const splash = document.getElementById("welcomeSplash");
     if (splash) splash.style.setProperty("display", "none", "important");
 
+    // Close mobile drawer and hide any dark backdrop overlay
     const sidePanel = document.getElementById("sidePanel");
     if (sidePanel && window.innerWidth <= 900) {
       sidePanel.classList.remove("open", "active", "show");
+      sidePanel.style.removeProperty("transform");
     }
+    [
+      "sideBackdrop",
+      "sidebarBackdrop",
+      "mobileBackdrop",
+      "drawerOverlay",
+      "navOverlay"
+    ].forEach((id) => {
+      const ov = document.getElementById(id);
+      if (ov) {
+        ov.classList.remove("open", "active", "show");
+        ov.style.setProperty("display", "none", "important");
+      }
+    });
+    document.querySelectorAll(".sidebar-backdrop, .mobile-backdrop, .drawer-backdrop").forEach((ov) => {
+      ov.classList.remove("open", "active", "show");
+      ov.style.setProperty("display", "none", "important");
+    });
 
     const gate = document.getElementById("authGateScreen");
     const appRoot = document.getElementById("appRoot");
