@@ -2807,6 +2807,161 @@ if (typeof loadDB === "function" && typeof saveDB === "function") {
 })();
 </script>
 <script>
+(async function initFirstTimeBrokerSetup() {
+  const SUPABASE_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
+
+  const headers = {
+    "apikey": SUPABASE_PUBLISHABLE_KEY,
+    "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+    "Content-Type": "application/json",
+    "Prefer": "return=representation"
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  const brokerId = (params.get("broker") || "").trim();
+  const token = (params.get("token") || "").trim();
+
+  if (!brokerId || !token) return;
+
+  async function hashPass(text) {
+    const enc = new TextEncoder().encode(text);
+    const buf = await crypto.subtle.digest("SHA-256", enc);
+    return Array.from(new Uint8Array(buf))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/managers?id=eq.${encodeURIComponent(brokerId)}&setup_token=eq.${encodeURIComponent(token)}&select=*`,
+    { headers }
+  );
+  const rows = res.ok ? await res.json() : [];
+  const broker = rows[0];
+
+  if (!broker || broker.status !== "pending_setup") return;
+
+  document.body.innerHTML = `
+    <div style="max-width:460px;margin:48px auto;padding:24px;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:sans-serif;border:1px solid #1e293b;">
+      <h2 style="margin-top:0;">Set Up Your Broker Portal</h2>
+      <p style="color:#94a3b8;font-size:14px;">Email: <strong id="ftEmailText"></strong></p>
+      <form id="firstTimeSetupForm" style="display:flex;flex-direction:column;gap:12px;">
+        <label style="font-size:13px;">
+          Brand Name
+          <input id="ftBrandInp" type="text" required
+            style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
+        </label>
+        <label style="font-size:13px;">
+          Logo URL (optional)
+          <input id="ftLogoUrlInp" type="url" placeholder="https://example.com/logo.png"
+            style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
+        </label>
+        <label style="font-size:13px;">
+          Or Upload Logo File (optional)
+          <input id="ftLogoFileInp" type="file" accept="image/*" style="margin-top:6px;color:#cbd5e1;" />
+        </label>
+        <label style="font-size:13px;">
+          Create Password (min 6 chars)
+          <input id="ftPassInp" type="password" required minlength="6" placeholder="Create your password"
+            style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
+        </label>
+        <button type="submit" style="margin-top:6px;padding:12px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">
+          Save & Continue
+        </button>
+      </form>
+      <div id="ftSetupMsg" style="margin-top:10px;font-size:13px;color:#f87171;"></div>
+    </div>
+  `;
+
+  document.getElementById("ftEmailText").textContent = broker.email || "";
+  document.getElementById("ftBrandInp").value = broker.brand_name || broker.name || "";
+
+  let uploadedLogo = "";
+  document.getElementById("ftLogoFileInp").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      uploadedLogo = String(reader.result || "");
+      document.getElementById("ftLogoUrlInp").value = "";
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById("firstTimeSetupForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msgEl = document.getElementById("ftSetupMsg");
+    const brandName = document.getElementById("ftBrandInp").value.trim();
+    const logoUrl = uploadedLogo || document.getElementById("ftLogoUrlInp").value.trim() || null;
+    const password = document.getElementById("ftPassInp").value;
+
+    if (!brandName || password.length < 6) {
+      msgEl.textContent = "Please enter a brand name and a password of at least 6 characters.";
+      return;
+    }
+
+    const passwordHash = await hashPass(password);
+    const patchRes = await fetch(
+      `${SUPABASE_URL}/rest/v1/managers?id=eq.${encodeURIComponent(broker.id)}&setup_token=eq.${encodeURIComponent(token)}`,
+      {
+        method: "PATCH",
+        headers,
+        body: JSON.stringify({
+          name: brandName,
+          brand_name: brandName,
+          logo_url: logoUrl,
+          password_hash: passwordHash,
+          status: "active",
+          setup_token: null
+        })
+      }
+    );
+
+    if (!patchRes.ok) {
+      msgEl.textContent = "Could not save your setup. Please try again.";
+      return;
+    }
+
+    const updatedRows = await patchRes.json().catch(() => []);
+    const savedManager = (Array.isArray(updatedRows) && updatedRows[0]) || {
+      ...broker,
+      name: brandName,
+      brand_name: brandName,
+      logo_url: logoUrl,
+      password_hash: passwordHash,
+      status: "active",
+      setup_token: null
+    };
+
+    const ownerObj = {
+      ...savedManager,
+      id: broker.id,
+      broker_id: broker.id,
+      role: broker.role || "broker_owner",
+      name: brandName,
+      brand_name: brandName,
+      email: broker.email,
+      logo_url: logoUrl,
+      status: "active"
+    };
+
+    localStorage.setItem("broker_session", JSON.stringify(ownerObj));
+    localStorage.setItem("metro_active_user", JSON.stringify(ownerObj));
+    localStorage.setItem("activeBrokerId", broker.id);
+
+    if (typeof loadDB === "function" && typeof saveDB === "function") {
+      const db = loadDB();
+      db.brand = Object.assign(db.brand || {}, { id: broker.id, name: brandName, logoUrl: logoUrl || "" });
+      db.users = [{ id: broker.id, role: ownerObj.role, name: brandName, email: broker.email, password: password }];
+      saveDB(db);
+    }
+
+    alert("Setup saved! Reloading your broker portal...");
+    window.location.href = `${window.location.pathname}?broker=${encodeURIComponent(broker.id)}`;
+  });
+})();
+</script>
+<script>
 (() => {
   const SUPABASE_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
   const SUPABASE_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
@@ -2818,44 +2973,47 @@ if (typeof loadDB === "function" && typeof saveDB === "function") {
     sub_admin: (id) => `sub-admin.html?broker=${encodeURIComponent(id)}`
   };
 
-function revealDashboardIfAuthenticated() {
-  const rawUser = localStorage.getItem("metro_active_user");
-  if (!rawUser) return false;
+  function revealDashboardIfAuthenticated() {
+    const rawUser = localStorage.getItem("metro_active_user");
+    if (!rawUser) return false;
 
-  let activeUser = null;
-  try { activeUser = JSON.parse(rawUser); } catch (_) { activeUser = null; }
+    let activeUser = null;
+    try { activeUser = JSON.parse(rawUser); } catch (_) { activeUser = null; }
+    if (!activeUser || !activeUser.role) return false;
 
-  const brandLabel = (activeUser && (activeUser.brand_name || activeUser.name)) ? String(activeUser.brand_name || activeUser.name).trim() : "";
-  if (brandLabel) {
-    document.title = `${brandLabel} - Brand Trading & Client Portal`;
-    ["uiBrandName", "sideBrandName", "splashBrandTitle", "gateBrandTitle"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = brandLabel;
-    });
-    const brandInp = document.getElementById("boBrandInp");
-    if (brandInp && !brandInp.value) brandInp.value = brandLabel;
+    const brandLabel = (activeUser.brand_name || activeUser.name)
+      ? String(activeUser.brand_name || activeUser.name).trim()
+      : "";
+    if (brandLabel) {
+      document.title = `${brandLabel} - Brand Trading & Client Portal`;
+      ["uiBrandName", "sideBrandName", "splashBrandTitle", "gateBrandTitle"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = brandLabel;
+      });
+      const brandInp = document.getElementById("boBrandInp");
+      if (brandInp && !brandInp.value) brandInp.value = brandLabel;
+    }
+
+    const splash = document.getElementById("welcomeSplash");
+    if (splash) splash.style.setProperty("display", "none", "important");
+
+    const sidePanel = document.getElementById("sidePanel");
+    if (sidePanel && window.innerWidth <= 900) {
+      sidePanel.classList.remove("open", "active", "show");
+    }
+
+    const gate = document.getElementById("authGateScreen");
+    const appRoot = document.getElementById("appRoot");
+    if (gate) gate.style.setProperty("display", "none", "important");
+    if (appRoot) appRoot.style.setProperty("display", "block", "important");
+
+    const activeView = document.querySelector('[id^="view-"][style*="display: block"], [id^="view-"][style*="display:block"]');
+    const overview = document.getElementById("view-overview");
+    if (!activeView && overview) {
+      overview.style.setProperty("display", "block", "important");
+    }
+    return true;
   }
-
-  const splash = document.getElementById("welcomeSplash");
-  if (splash) splash.style.setProperty("display", "none", "important");
-
-  const sidePanel = document.getElementById("sidePanel");
-  if (sidePanel && window.innerWidth <= 900) {
-    sidePanel.classList.remove("open", "active", "show");
-  }
-
-  const gate = document.getElementById("authGateScreen");
-  const appRoot = document.getElementById("appRoot");
-  if (gate) gate.style.setProperty("display", "none", "important");
-  if (appRoot) appRoot.style.setProperty("display", "block", "important");
-
-  const activeView = document.querySelector('[id^="view-"][style*="display: block"], [id^="view-"][style*="display:block"]');
-  const overview = document.getElementById("view-overview");
-  if (!activeView && overview) {
-    overview.style.setProperty("display", "block", "important");
-  }
-  return true;
-}
 
   async function sha256Hex(text) {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -2932,11 +3090,12 @@ function revealDashboardIfAuthenticated() {
       const brokerId = manager.broker_id || manager.id;
 
       localStorage.setItem("metro_active_user", JSON.stringify(manager));
+      localStorage.setItem("broker_session", JSON.stringify(manager));
       localStorage.setItem("activeBrokerId", brokerId);
 
-      // If already on the target dashboard route, reveal #appRoot directly instead of looping
       const onBrokerOwner = /broker-owner/i.test(window.location.pathname);
-      if (manager.role === "broker_owner" && onBrokerOwner) {
+      const currentParamBroker = new URLSearchParams(window.location.search).get("broker");
+      if (manager.role === "broker_owner" && onBrokerOwner && currentParamBroker === brokerId) {
         revealDashboardIfAuthenticated();
         return false;
       }
@@ -2975,80 +3134,67 @@ function revealDashboardIfAuthenticated() {
     true
   );
 
-  revealDashboardIfAuthenticated();
-let _revealTimer = null;
-const _observer = new MutationObserver(() => {
-  if (_revealTimer) return;
-  _revealTimer = setTimeout(() => {
-    _revealTimer = null;
-    if (!document.getElementById("appRoot") || document.getElementById("appRoot").style.display !== "block") {
-      revealDashboardIfAuthenticated();
+  function getSessionUser() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem("metro_active_user") || "null");
+      if (parsed && parsed.role) return parsed;
+    } catch (_) {}
+    return null;
+  }
+
+  function syncSessionGlobals() {
+    const u = getSessionUser();
+    if (!u) return;
+    window.currentUser = u;
+    window.activeUser = u;
+    window.sessionUser = u;
+    if (window.state && typeof window.state === "object" && !window.state.user) {
+      window.state.user = u;
     }
-  }, 150);
-});
-if (document.body) {
-  _observer.observe(document.body, { childList: true, subtree: true });
-}
-</script>
-<!-- Your existing Supabase login <script> is above here -->
+  }
 
-  <script>
-  (() => {
-    const fallbackUser = {
-      id: "brk-1796769403328",
-      broker_id: "brk-1796769403328",
-      email: "01metroptions@gmail.com",
-      role: "broker_owner",
-      status: "active"
-    };
-
-    function getSessionUser() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem("metro_active_user") || "null");
-        if (parsed && parsed.role) return parsed;
-      } catch (_) {}
-      return fallbackUser;
-    }
-
-    function syncSessionGlobals() {
-      const u = getSessionUser();
-      window.currentUser = u;
-      window.activeUser = u;
-      window.sessionUser = u;
-      if (window.state && typeof window.state === "object" && !window.state.user) {
-        window.state.user = u;
-      }
-    }
-
-    function guardNullRoleFunctions() {
-      ["refreshStaffMetricsAndDesk", "renderDashboard", "updateRoleUI", "checkSession"].forEach((fnName) => {
-        const fn = window[fnName];
-        if (typeof fn === "function" && !fn._metroGuarded) {
-          const wrapped = function (...args) {
-            syncSessionGlobals();
-            try {
-              return fn.apply(this, args);
-            } catch (err) {
-              if (/reading 'role'|Cannot read properties of null/i.test(err?.message || "")) {
-                return undefined;
-              }
-              throw err;
+  function guardNullRoleFunctions() {
+    ["refreshStaffMetricsAndDesk", "renderDashboard", "updateRoleUI", "checkSession"].forEach((fnName) => {
+      const fn = window[fnName];
+      if (typeof fn === "function" && !fn._metroGuarded) {
+        const wrapped = function (...args) {
+          syncSessionGlobals();
+          try {
+            return fn.apply(this, args);
+          } catch (err) {
+            if (/reading 'role'|Cannot read properties of null/i.test(err?.message || "")) {
+              return undefined;
             }
-          };
-          wrapped._metroGuarded = true;
-          window[fnName] = wrapped;
-        }
-      });
-    }
+            throw err;
+          }
+        };
+        wrapped._metroGuarded = true;
+        window[fnName] = wrapped;
+      }
+    });
+  }
 
-    syncSessionGlobals();
-    guardNullRoleFunctions();
-    setTimeout(() => {
-      syncSessionGlobals();
-      guardNullRoleFunctions();
-    }, 300);
-  })();
-  </script>
+  syncSessionGlobals();
+  guardNullRoleFunctions();
+  revealDashboardIfAuthenticated();
+
+  let _revealTimer = null;
+  const _observer = new MutationObserver(() => {
+    if (_revealTimer) return;
+    _revealTimer = setTimeout(() => {
+      _revealTimer = null;
+      const appRoot = document.getElementById("appRoot");
+      if (!appRoot || appRoot.style.display !== "block") {
+        revealDashboardIfAuthenticated();
+      }
+    }, 150);
+  });
+
+  if (document.body) {
+    _observer.observe(document.body, { childList: true, subtree: true });
+  }
+})();
+</script>
 </body>
 </html>
 </body>
