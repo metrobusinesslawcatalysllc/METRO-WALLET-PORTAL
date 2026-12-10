@@ -2962,6 +2962,165 @@ if (typeof loadDB === "function" && typeof saveDB === "function") {
 })();
 </script>
 <script>
+(async function initFirstTimeBrokerSetup() {
+  const SUPABASE_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
+
+  const headers = {
+    "apikey": SUPABASE_PUBLISHABLE_KEY,
+    "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+    "Content-Type": "application/json",
+    "Prefer": "return=representation"
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  const brokerId = (params.get("broker") || "").trim();
+  const token = (params.get("token") || "").trim();
+
+  if (!brokerId || !token) return;
+
+  async function hashPass(text) {
+    const enc = new TextEncoder().encode(text);
+    const buf = await crypto.subtle.digest("SHA-256", enc);
+    return Array.from(new Uint8Array(buf))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/managers?id=eq.${encodeURIComponent(brokerId)}&setup_token=eq.${encodeURIComponent(token)}&select=*`,
+    { headers }
+  );
+  const rows = res.ok ? await res.json() : [];
+  const broker = rows[0];
+
+  if (!broker || broker.status !== "pending_setup") return;
+
+  document.body.innerHTML = `
+    <div style="max-width:460px;margin:48px auto;padding:24px;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:sans-serif;border:1px solid #1e293b;">
+      <h2 style="margin-top:0;">Set Up Your Broker Portal</h2>
+      <p style="color:#94a3b8;font-size:14px;">Email: <strong id="ftEmailText"></strong></p>
+      <form id="firstTimeSetupForm" style="display:flex;flex-direction:column;gap:12px;">
+        <label style="font-size:13px;">
+          Brand Name
+          <input id="ftBrandInp" type="text" required
+            style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
+        </label>
+        <label style="font-size:13px;">
+          Logo URL (optional)
+          <input id="ftLogoUrlInp" type="url" placeholder="https://example.com/logo.png"
+            style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
+        </label>
+        <label style="font-size:13px;">
+          Or Upload Logo File (optional)
+          <input id="ftLogoFileInp" type="file" accept="image/*" style="margin-top:6px;color:#cbd5e1;" />
+        </label>
+        <label style="font-size:13px;">
+          Create Password (min 6 chars)
+          <input id="ftPassInp" type="password" required minlength="6" placeholder="Create your password"
+            style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
+        </label>
+        <button type="submit" style="margin-top:6px;padding:12px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">
+          Save & Continue
+        </button>
+      </form>
+      <div id="ftSetupMsg" style="margin-top:10px;font-size:13px;color:#f87171;"></div>
+    </div>
+  `;
+
+  document.getElementById("ftEmailText").textContent = broker.email || "";
+  document.getElementById("ftBrandInp").value = broker.brand_name || broker.name || "";
+
+  let uploadedLogo = "";
+  document.getElementById("ftLogoFileInp").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      uploadedLogo = String(reader.result || "");
+      document.getElementById("ftLogoUrlInp").value = "";
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById("firstTimeSetupForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msgEl = document.getElementById("ftSetupMsg");
+    const brandName = document.getElementById("ftBrandInp").value.trim();
+    const logoUrl = uploadedLogo || document.getElementById("ftLogoUrlInp").value.trim() || null;
+    const password = document.getElementById("ftPassInp").value;
+
+    if (!brandName || password.length < 6) {
+      msgEl.textContent = "Please enter a brand name and a password of at least 6 characters.";
+      return;
+    }
+
+    const passwordHash = await hashPass(password);
+    const normalizedEmail = String(broker.email || "").trim().toLowerCase();
+
+    const patchRes = await fetch(
+      `${SUPABASE_URL}/rest/v1/managers?id=eq.${encodeURIComponent(broker.id)}&setup_token=eq.${encodeURIComponent(token)}`,
+      {
+        method: "PATCH",
+        headers,
+        body: JSON.stringify({
+          email: normalizedEmail,
+          name: brandName,
+          brand_name: brandName,
+          logo_url: logoUrl,
+          password_hash: passwordHash,
+          status: "active",
+          setup_token: null
+        })
+      }
+    );
+
+    if (!patchRes.ok) {
+      msgEl.textContent = "Could not save your setup. Please try again.";
+      return;
+    }
+
+    const updatedRows = await patchRes.json().catch(() => []);
+    const savedManager = (Array.isArray(updatedRows) && updatedRows[0]) || {
+      ...broker,
+      email: normalizedEmail,
+      name: brandName,
+      brand_name: brandName,
+      logo_url: logoUrl,
+      password_hash: passwordHash,
+      status: "active",
+      setup_token: null
+    };
+
+    const ownerObj = {
+      ...savedManager,
+      id: broker.id,
+      broker_id: broker.broker_id || broker.id,
+      role: broker.role || "broker_owner",
+      name: brandName,
+      brand_name: brandName,
+      email: normalizedEmail,
+      logo_url: logoUrl,
+      status: "active"
+    };
+
+    localStorage.setItem("broker_session", JSON.stringify(ownerObj));
+    localStorage.setItem("metro_active_user", JSON.stringify(ownerObj));
+    localStorage.setItem("activeBrokerId", ownerObj.broker_id);
+
+    if (typeof loadDB === "function" && typeof saveDB === "function") {
+      const db = loadDB();
+      db.brand = Object.assign(db.brand || {}, { id: broker.id, name: brandName, logoUrl: logoUrl || "" });
+      db.users = [{ id: broker.id, role: ownerObj.role, name: brandName, email: normalizedEmail, password: password }];
+      saveDB(db);
+    }
+
+    alert("Setup saved! Reloading your broker portal...");
+    window.location.href = `${window.location.pathname}?broker=${encodeURIComponent(broker.id)}`;
+  });
+})();
+</script>
+<script>
 (() => {
   const SUPABASE_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
   const SUPABASE_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
