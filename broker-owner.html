@@ -3237,6 +3237,31 @@ if (typeof loadDB === "function" && typeof saveDB === "function") {
     if (!activeView && overview) {
       overview.style.setProperty("display", "block", "important");
     }
+   // Lock full Broker Owner sidebar navigation (prevent STAFF DESK / role filters from hiding menu items)
+    const roleUpper = String(activeUser.role || "").trim().toUpperCase().replace(/\s+/g, "_");
+    const isBrokerOwner = roleUpper.includes("BROKER") || roleUpper.includes("OWNER");
+    if (isBrokerOwner) {
+      document.querySelectorAll("aside a, aside button, aside li, nav a, nav button, nav li, [id*='side'] a, [id*='side'] button, [id*='side'] li, [id*='nav'] a, [id*='nav'] button, [id*='nav'] li").forEach((item) => {
+        const txt = (item.textContent || "").trim();
+        if (!txt) return;
+        const hiddenByStyle = item.style.display === "none" || item.style.visibility === "hidden" || item.hidden;
+        const hiddenByClass = item.classList.contains("hidden") || item.classList.contains("d-none") || item.classList.contains("role-hidden") || item.classList.contains("restricted");
+        if (hiddenByStyle || hiddenByClass) {
+          item.hidden = false;
+          item.classList.remove("hidden", "d-none", "role-hidden", "restricted", "disabled");
+          item.style.removeProperty("display");
+          item.style.removeProperty("visibility");
+          item.style.removeProperty("opacity");
+          item.style.removeProperty("pointer-events");
+        }
+      });
+
+      document.querySelectorAll("aside *, nav *, [id*='side'] *, [id*='nav'] *").forEach((el) => {
+        if (el.children.length === 0 && /^STAFF DESK$/i.test((el.textContent || "").trim())) {
+          el.textContent = "OWNER COMMAND";
+        }
+      });
+    }
     return true;
   }
   }
