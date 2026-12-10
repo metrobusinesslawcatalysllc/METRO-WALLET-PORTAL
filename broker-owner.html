@@ -2818,22 +2818,44 @@ if (typeof loadDB === "function" && typeof saveDB === "function") {
     sub_admin: (id) => `sub-admin.html?broker=${encodeURIComponent(id)}`
   };
 
-  function revealDashboardIfAuthenticated() {
-    const rawUser = localStorage.getItem("metro_active_user");
-    if (!rawUser) return false;
+function revealDashboardIfAuthenticated() {
+  const rawUser = localStorage.getItem("metro_active_user");
+  if (!rawUser) return false;
 
-    const gate = document.getElementById("authGateScreen");
-    const appRoot = document.getElementById("appRoot");
-    if (gate) gate.style.setProperty("display", "none", "important");
-    if (appRoot) appRoot.style.setProperty("display", "block", "important");
+  let activeUser = null;
+  try { activeUser = JSON.parse(rawUser); } catch (_) { activeUser = null; }
 
-    const activeView = document.querySelector("[id^='view-'][style*='display: block'], [id^='view-'][style*='display: flex']");
-    const overview = document.getElementById("view-overview");
-    if (!activeView && overview) {
-      overview.style.setProperty("display", "block", "important");
-    }
-    return true;
+  const brandLabel = (activeUser && (activeUser.brand_name || activeUser.name)) ? String(activeUser.brand_name || activeUser.name).trim() : "";
+  if (brandLabel) {
+    document.title = `${brandLabel} - Brand Trading & Client Portal`;
+    ["uiBrandName", "sideBrandName", "splashBrandTitle", "gateBrandTitle"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = brandLabel;
+    });
+    const brandInp = document.getElementById("boBrandInp");
+    if (brandInp && !brandInp.value) brandInp.value = brandLabel;
   }
+
+  const splash = document.getElementById("welcomeSplash");
+  if (splash) splash.style.setProperty("display", "none", "important");
+
+  const sidePanel = document.getElementById("sidePanel");
+  if (sidePanel && window.innerWidth <= 900) {
+    sidePanel.classList.remove("open", "active", "show");
+  }
+
+  const gate = document.getElementById("authGateScreen");
+  const appRoot = document.getElementById("appRoot");
+  if (gate) gate.style.setProperty("display", "none", "important");
+  if (appRoot) appRoot.style.setProperty("display", "block", "important");
+
+  const activeView = document.querySelector('[id^="view-"][style*="display: block"], [id^="view-"][style*="display:block"]');
+  const overview = document.getElementById("view-overview");
+  if (!activeView && overview) {
+    overview.style.setProperty("display", "block", "important");
+  }
+  return true;
+}
 
   async function sha256Hex(text) {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
