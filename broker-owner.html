@@ -2793,6 +2793,7 @@
     }
 
     alert("Setup saved! Reloading your broker portal...");
+    localStorage.setItem("broker_session", JSON.stringify({ id: broker.id, broker_id: broker.id, name: brandName, brand_name: brandName, logo_url: logoUrl }));
     window.location.href = `${window.location.pathname}?broker=${encodeURIComponent(broker.id)}`;
   });
 })();
