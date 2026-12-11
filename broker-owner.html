@@ -4362,6 +4362,43 @@ if (typeof loadDB === "function" && typeof saveDB === "function") {
   }, true);
 })();
 </script>
+  <script>
+(() => {
+  if (window.__metroWorkspaceVisibleFix) return;
+  window.__metroWorkspaceVisibleFix = true;
+
+  function showWorkspaceContent() {
+    const appRoot = document.getElementById("appRoot");
+    if (appRoot) {
+      appRoot.style.setProperty("display", "block", "important");
+      appRoot.style.setProperty("visibility", "visible", "important");
+      appRoot.style.setProperty("opacity", "1", "important");
+    }
+
+    const views = [...document.querySelectorAll('[id^="view-"], [data-view], .view-panel, .tab-pane')];
+    if (views.length > 0) {
+      const hasVisible = views.some((el) => getComputedStyle(el).display !== "none");
+      if (!hasVisible) {
+        const first = document.getElementById("view-overview") || views[0];
+        first.hidden = false;
+        first.classList.remove("hidden", "d-none");
+        first.style.setProperty("display", "block", "important");
+        first.style.setProperty("visibility", "visible", "important");
+        first.style.setProperty("opacity", "1", "important");
+      }
+    }
+  }
+
+  ["DOMContentLoaded", "load"].forEach((evt) => {
+    window.addEventListener(evt, () => {
+      showWorkspaceContent();
+      setTimeout(showWorkspaceContent, 300);
+    });
+  });
+
+  showWorkspaceContent();
+})();
+</script>
 </body>
 </html>
 </body>
