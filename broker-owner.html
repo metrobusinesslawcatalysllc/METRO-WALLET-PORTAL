@@ -3319,18 +3319,87 @@ if (typeof loadDB === "function" && typeof saveDB === "function") {
     });
   }
 
-  function revealDashboardIfAuthenticated() {
+ function revealDashboardIfAuthenticated() {
     const activeUser = readActiveBrokerSession();
-    if (!activeUser || !activeUser.role) return false;
+    if (!activeUser) return false;
 
     try {
       const normalized = {
         ...activeUser,
+        role: activeUser.role || "broker_owner",
         email: activeUser.email ? String(activeUser.email).trim().toLowerCase() : activeUser.email
       };
       const serialized = JSON.stringify(normalized);
       if (!localStorage.getItem("metro_active_user")) localStorage.setItem("metro_active_user", serialized);
       if (!localStorage.getItem("broker_session")) localStorage.setItem("broker_session", serialized);
+
+      const brandText = String(normalized.brand_name || normalized.name || "").trim();
+      if (brandText) {
+        ["uiBrandName", "sideBrandName", "headerBrandName", "topBrandName", "wlBrandName"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = brandText;
+        });
+      }
+
+      const sideUser = document.getElementById("sideUserName");
+      if (sideUser && normalized.email) sideUser.textContent = normalized.email;
+
+      const sideRole = document.getElementById("sideUserRole");
+      if (sideRole && normalized.role) sideRole.textContent = normalized.role;
+
+      const navTitle = document.getElementById("navMenuTitle");
+      if (navTitle) navTitle.textContent = "OWNER COMMAND";
+
+      const navList = document.getElementById("dynamicNavList");
+      if (navList && navList.children.length === 0) {
+        const items = [
+          { label: "Overview", view: "view-overview" },
+          { label: "Trading Desk & P/L", view: "view-trading", badge: "Live" },
+          { label: "Clients & Staff", view: "view-clients" },
+          { label: "Withdraw Requests", view: "view-withdrawals" },
+          { label: "200-Currency FX", view: "view-fx" },
+          { label: "Hangout Chat", view: "view-chat" },
+          { label: "Payment & Wallet", view: "view-payments" },
+          { label: "Brand Settings", view: "view-brand" },
+          { label: "Settings & Logout", action: "logout" }
+        ];
+        items.forEach((item, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = i === 0 ? "nav-item active" : "nav-item";
+          btn.style.cssText =
+            "width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin:4px 0;background:transparent;border:none;border-radius:8px;color:inherit;text-align:left;cursor:pointer;font-size:14px;";
+
+          const span = document.createElement("span");
+          span.textContent = item.label;
+          btn.appendChild(span);
+
+          if (item.badge) {
+            const badge = document.createElement("span");
+            badge.textContent = item.badge;
+            badge.style.cssText =
+              "font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(59,130,246,0.2);color:#93c5fd;";
+            btn.appendChild(badge);
+          }
+
+          btn.addEventListener("click", () => {
+            if (item.action === "logout") {
+              localStorage.removeItem("metro_active_user");
+              localStorage.removeItem("broker_session");
+              location.reload();
+              return;
+            }
+            navList.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            const target = item.view ? document.getElementById(item.view) : null;
+            if (target) {
+              document.querySelectorAll('[id^="view-"]').forEach((v) => v.style.setProperty("display", "none", "important"));
+              target.style.setProperty("display", "block", "important");
+            }
+          });
+          navList.appendChild(btn);
+        });
+      }
     } catch (_) {}
 
     applyBrokerBrandAndLabels(activeUser);
@@ -3428,7 +3497,7 @@ if (typeof loadDB === "function" && typeof saveDB === "function") {
         return false;
       }
 
-      const manager = rows[0];
+      const manager = { ...rows[0], role: rows[0].role || "broker_owner" };
       const brokerId = manager.broker_id || manager.id;
 
       localStorage.setItem("metro_active_user", JSON.stringify(manager));
@@ -3479,7 +3548,9 @@ if (typeof loadDB === "function" && typeof saveDB === "function") {
   function getSessionUser() {
     try {
       const parsed = JSON.parse(localStorage.getItem("metro_active_user") || "null");
-      if (parsed && parsed.role) return parsed;
+      if (parsed && typeof parsed === "object") {
+        return { ...parsed, role: parsed.role || "broker_owner" };
+      }
     } catch (_) {}
     return null;
   }
