@@ -4399,6 +4399,215 @@ if (typeof loadDB === "function" && typeof saveDB === "function") {
   showWorkspaceContent();
 })();
 </script>
+  <script>
+(() => {
+  if (window.__metroSidebarAlwaysOn) return;
+  window.__metroSidebarAlwaysOn = true;
+
+  const NAV_ITEMS = [
+    { key: "overview", label: "Overview", ids: ["view-overview", "overviewView"], kw: ["overview", "command center"] },
+    { key: "trading", label: "Trading Desk & P/L", badge: "Live", ids: ["view-trading", "view-desk", "view-pnl"], kw: ["trading desk", "p/l", "pnl", "balance bridge"] },
+    { key: "clients", label: "Clients & Staff", ids: ["view-clients", "view-staff"], kw: ["clients", "staff", "managers"] },
+    { key: "withdrawals", label: "Withdraw Requests", ids: ["view-withdrawals", "view-withdraw"], kw: ["withdraw", "payout"] },
+    { key: "fx", label: "200-Currency FX", ids: ["view-fx", "view-rates"], kw: ["currency", "fx", "exchangerate"] },
+    { key: "chat", label: "Hangout Chat", ids: ["view-chat", "view-hangout"], kw: ["hangout", "chat", "messages"] },
+    { key: "payments", label: "Payment & Wallet", ids: ["view-payments", "view-wallet"], kw: ["payment", "wallet", "nowpayments", "changelly"] },
+    { key: "brand", label: "Brand Settings", ids: ["view-brand", "view-branding"], kw: ["brand", "logo", "white label"] },
+    { key: "logout", label: "Settings & Logout", ids: ["view-settings"], kw: ["settings", "logout"] }
+  ];
+
+  function findSidebarTarget() {
+    const known = document.getElementById("dynamicNavList");
+    if (known) return { container: known, isList: true };
+
+    const side =
+      document.getElementById("sidePanel") ||
+      document.getElementById("sidebar") ||
+      document.querySelector("aside, .sidebar, .side-panel, [class*='sidebar'], [class*='side-nav'], nav");
+
+    if (!side) return null;
+
+    let created = side.querySelector("#metroForcedSidebarNav");
+    if (!created) {
+      created = document.createElement("div");
+      created.id = "metroForcedSidebarNav";
+      side.appendChild(created);
+    }
+    return { container: created, isList: false };
+  }
+
+  function getHostArea() {
+    return (
+      document.querySelector("main, .main-content, .content-area, #mainContent, #workspaceArea") ||
+      document.getElementById("view-overview")?.parentElement ||
+      document.getElementById("appRoot") ||
+      document.body
+    );
+  }
+
+  function getPanel(item) {
+    const id = `metro-view-${item.key}`;
+    let el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement("section");
+      el.id = id;
+      el.className = "metro-forced-view";
+      el.style.cssText =
+        "padding:20px;margin:12px;border-radius:12px;background:rgba(15,23,42,0.92);border:1px solid rgba(148,163,184,0.25);color:#f8fafc;";
+
+      let sess = {};
+      try {
+        sess = JSON.parse(localStorage.getItem("metro_active_user") || localStorage.getItem("broker_session") || "{}");
+      } catch (_) {}
+
+      const brand = sess.brand_name || sess.name || "Metro Options";
+      const email = sess.email || "";
+
+      if (item.key === "brand") {
+        el.innerHTML = `
+          <h2 style="margin:0 0 8px;font-size:20px;">Brand Settings — ${brand}</h2>
+          <p style="margin:0 0 14px;color:#94a3b8;font-size:13px;">Update your broker workspace name.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;max-width:500px;">
+            <input id="metroBrandInp" type="text" value="${String(brand).replace(/"/g, """)}" style="flex:1;min-width:200px;padding:10px 12px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;" />
+            <button id="metroBrandSaveBtn" type="button" style="padding:10px 16px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">Save Brand</button>
+          </div>
+          <div id="metroBrandStatus" style="margin-top:10px;font-size:13px;color:#34d399;"></div>
+        `;
+        getHostArea().appendChild(el);
+        el.querySelector("#metroBrandSaveBtn")?.addEventListener("click", () => {
+          const val = (el.querySelector("#metroBrandInp")?.value || "").trim();
+          if (!val) return;
+          ["metro_active_user", "broker_session"].forEach((k) => {
+            try {
+              const cur = JSON.parse(localStorage.getItem(k) || "{}");
+              cur.brand_name = val;
+              cur.name = val;
+              localStorage.setItem(k, JSON.stringify(cur));
+            } catch (_) {}
+          });
+          document.querySelectorAll("#uiBrandName,#sideBrandName,#headerBrandName,#topBrandName,#wlBrandName").forEach((b) => {
+            b.textContent = val;
+          });
+          const st = el.querySelector("#metroBrandStatus");
+          if (st) st.textContent = `Saved: ${val}`;
+        });
+      } else if (item.key === "logout") {
+        el.innerHTML = `
+          <h2 style="margin:0 0 8px;font-size:20px;">Settings & Logout</h2>
+          <p style="margin:0 0 14px;color:#cbd5e1;font-size:14px;">Signed in as <strong>${email}</strong> (${sess.role || "broker_owner"}).</p>
+          <button id="metroSignOutBtn" type="button" style="padding:10px 16px;border-radius:8px;border:none;background:#dc2626;color:#fff;font-weight:600;cursor:pointer;">Log Out</button>
+        `;
+        getHostArea().appendChild(el);
+        el.querySelector("#metroSignOutBtn")?.addEventListener("click", () => {
+          ["metro_active_user", "broker_session", "activeBrokerId"].forEach((k) => localStorage.removeItem(k));
+          location.reload();
+        });
+      } else {
+        el.innerHTML = `
+          <h2 style="margin:0 0 8px;font-size:20px;">${item.label}</h2>
+          <p style="margin:0 0 12px;color:#94a3b8;font-size:13px;">Workspace: <strong>${brand}</strong> • User: <strong>${email}</strong></p>
+          <div style="padding:14px;border-radius:8px;background:rgba(30,41,59,0.75);border:1px solid rgba(148,163,184,0.18);font-size:13px;color:#e2e8f0;">
+            ${item.label} is active for <strong>${brand}</strong>.
+          </div>
+        `;
+        getHostArea().appendChild(el);
+      }
+    }
+    return el;
+  }
+
+  function openItem(item) {
+    ["switchTab", "openTab", "showView", "selectNav", "navigateTo", "setActiveSection"].forEach((fn) => {
+      try { if (typeof window[fn] === "function") window[fn](item.key, item.label); } catch (_) {}
+    });
+
+    document.querySelectorAll('[id^="view-"], [id^="metro-view-"], .metro-forced-view').forEach((v) => {
+      v.style.setProperty("display", "none", "important");
+    });
+
+    let matched = null;
+    for (const id of item.ids || []) {
+      const found = document.getElementById(id);
+      if (found) { matched = found; break; }
+    }
+    if (!matched) {
+      matched = [...document.querySelectorAll("section, [data-view], [data-tab], [data-section], .tab-pane, .view-panel")].find((el) => {
+        if (["authGateScreen", "welcomeSplash", "sidePanel", "sidebar"].includes(el.id)) return false;
+        const txt = `${el.id || ""} ${el.dataset?.view || ""} ${el.dataset?.tab || ""} ${(el.querySelector("h1,h2,h3")?.textContent || "")}`.toLowerCase();
+        return (item.kw || []).some((k) => txt.includes(k));
+      }) || null;
+    }
+
+    if (matched) {
+      matched.hidden = false;
+      matched.classList.remove("hidden", "d-none");
+      matched.style.setProperty("display", "block", "important");
+    } else {
+      getPanel(item).style.setProperty("display", "block", "important");
+    }
+  }
+
+  function renderSidebarNow() {
+    const hasSession = !!(localStorage.getItem("metro_active_user") || localStorage.getItem("broker_session"));
+    if (!hasSession) return;
+
+    const target = findSidebarTarget();
+    if (!target) return;
+
+    const { container } = target;
+    container.style.setProperty("display", "block", "important");
+    container.style.setProperty("visibility", "visible", "important");
+    container.style.setProperty("opacity", "1", "important");
+
+    if (container.parentElement) {
+      container.parentElement.style.setProperty("display", "block", "important");
+      container.parentElement.style.setProperty("visibility", "visible", "important");
+      container.parentElement.style.setProperty("opacity", "1", "important");
+    }
+
+    if (container.children.length === 0) {
+      NAV_ITEMS.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = idx === 0 ? "nav-item active" : "nav-item";
+        btn.style.cssText =
+          "width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin:4px 0;background:rgba(30,41,59,0.55);border:1px solid rgba(148,163,184,0.14);border-radius:8px;color:#f8fafc;text-align:left;cursor:pointer;font-size:14px;";
+
+        const span = document.createElement("span");
+        span.textContent = item.label;
+        btn.appendChild(span);
+
+        if (item.badge) {
+          const badge = document.createElement("span");
+          badge.textContent = item.badge;
+          badge.style.cssText =
+            "font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(59,130,246,0.25);color:#93c5fd;";
+          btn.appendChild(badge);
+        }
+
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          container.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          openItem(item);
+        });
+
+        container.appendChild(btn);
+      });
+    }
+  }
+
+  ["DOMContentLoaded", "load"].forEach((ev) => {
+    window.addEventListener(ev, () => {
+      renderSidebarNow();
+      setTimeout(renderSidebarNow, 250);
+      setTimeout(renderSidebarNow, 800);
+    });
+  });
+
+  renderSidebarNow();
+})();
+</script>
 </body>
 </html>
 </body>
