@@ -3420,6 +3420,202 @@ if (typeof loadDB === "function" && typeof saveDB === "function") {
     if (!activeView && overview) {
       overview.style.setProperty("display", "block", "important");
     }
+   try {
+      const rawSession = localStorage.getItem("metro_active_user") || localStorage.getItem("broker_session");
+      if (rawSession) {
+        const sess = JSON.parse(rawSession);
+        if (sess && typeof sess === "object") {
+          if (!sess.role) sess.role = "broker_owner";
+          if (sess.email) sess.email = String(sess.email).trim().toLowerCase();
+          const synced = JSON.stringify(sess);
+          localStorage.setItem("metro_active_user", synced);
+          localStorage.setItem("broker_session", synced);
+
+          const brandText = String(sess.brand_name || sess.name || "").trim();
+          if (brandText) {
+            ["uiBrandName", "sideBrandName", "headerBrandName", "topBrandName", "wlBrandName"].forEach((id) => {
+              const el = document.getElementById(id);
+              if (el) el.textContent = brandText;
+            });
+          }
+
+          const sideUser = document.getElementById("sideUserName");
+          if (sideUser && sess.email) sideUser.textContent = sess.email;
+
+          const sideRole = document.getElementById("sideUserRole");
+          if (sideRole && sess.role) sideRole.textContent = sess.role;
+
+          const navTitle = document.getElementById("navMenuTitle");
+          if (navTitle) navTitle.textContent = "OWNER COMMAND";
+
+          let navList = document.getElementById("dynamicNavList");
+          const sideContainer = document.getElementById("sidePanel") || document.querySelector("aside, nav");
+          if (!navList && sideContainer) {
+            navList = document.createElement("div");
+            navList.id = "dynamicNavList";
+            navList.className = "nav-list";
+            sideContainer.appendChild(navList);
+          }
+
+          if (navList) {
+            const items = [
+              { key: "overview", label: "Overview", viewIds: ["view-overview", "overviewView"], keywords: ["overview", "command center", "scope"] },
+              { key: "trading", label: "Trading Desk & P/L", badge: "Live", viewIds: ["view-trading", "view-desk", "view-pnl"], keywords: ["trading desk", "p/l", "pnl", "balance bridge", "trades"] },
+              { key: "clients", label: "Clients & Staff", viewIds: ["view-clients", "view-staff"], keywords: ["clients", "staff", "managers"] },
+              { key: "withdrawals", label: "Withdraw Requests", viewIds: ["view-withdrawals", "view-withdraw"], keywords: ["withdraw", "withdrawal", "payout"] },
+              { key: "fx", label: "200-Currency FX", viewIds: ["view-fx", "view-rates"], keywords: ["currency", "fx", "exchangerate", "rates"] },
+              { key: "chat", label: "Hangout Chat", viewIds: ["view-chat", "view-hangout"], keywords: ["hangout", "chat", "messages"] },
+              { key: "payments", label: "Payment & Wallet", viewIds: ["view-payments", "view-wallet"], keywords: ["payment", "wallet", "nowpayments", "changelly"] },
+              { key: "brand", label: "Brand Settings", viewIds: ["view-brand", "view-branding"], keywords: ["brand", "logo", "white label"] },
+              { key: "logout", label: "Settings & Logout", viewIds: ["view-settings"], keywords: ["settings", "logout"] }
+            ];
+
+            const host =
+              document.querySelector("main, .main-content, .content-area, #mainContent, #workspaceArea") ||
+              document.getElementById("view-overview")?.parentElement ||
+              document.getElementById("appRoot") ||
+              document.body;
+
+            function getOrCreatePanel(entry) {
+              const id = `metro-panel-${entry.key}`;
+              let panel = document.getElementById(id);
+              if (!panel) {
+                panel = document.createElement("section");
+                panel.id = id;
+                panel.className = "metro-dynamic-view";
+                panel.style.cssText =
+                  "padding:20px;margin:12px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.22);color:#f8fafc;";
+                const bName = sess.brand_name || sess.name || "o'Trader";
+                const uEmail = sess.email || "georgerobinson8809@gmail.com";
+
+                if (entry.key === "brand") {
+                  panel.innerHTML = `
+                    <h2 style="margin:0 0 8px;font-size:20px;">Brand Settings — ${bName}</h2>
+                    <p style="margin:0 0 16px;color:#94a3b8;font-size:13px;">Update your broker brand name and save to your session.</p>
+                    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:520px;">
+                      <input id="metroBrandNameInput" type="text" value="${bName.replace(/"/g, """)}" style="flex:1;min-width:220px;padding:10px 12px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;" />
+                      <button id="metroSaveBrandBtn" type="button" style="padding:10px 16px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">Save Brand</button>
+                    </div>
+                    <div id="metroBrandStatus" style="margin-top:10px;font-size:13px;color:#34d399;"></div>
+                  `;
+                  host.appendChild(panel);
+                  panel.querySelector("#metroSaveBrandBtn")?.addEventListener("click", () => {
+                    const nextBrand = (panel.querySelector("#metroBrandNameInput")?.value || "").trim();
+                    if (!nextBrand) return;
+                    ["metro_active_user", "broker_session"].forEach((k) => {
+                      try {
+                        const cur = JSON.parse(localStorage.getItem(k) || "{}");
+                        cur.brand_name = nextBrand;
+                        cur.name = nextBrand;
+                        localStorage.setItem(k, JSON.stringify(cur));
+                      } catch (_) {}
+                    });
+                    if (typeof applyBrokerBrandAndLabels === "function") {
+                      applyBrokerBrandAndLabels({ ...sess, brand_name: nextBrand, name: nextBrand });
+                    }
+                    const st = panel.querySelector("#metroBrandStatus");
+                    if (st) st.textContent = `Saved brand label: ${nextBrand}`;
+                  });
+                } else if (entry.key === "logout") {
+                  panel.innerHTML = `
+                    <h2 style="margin:0 0 8px;font-size:20px;">Settings & Logout</h2>
+                    <p style="margin:0 0 14px;color:#cbd5e1;font-size:14px;">Signed in as <strong>${uEmail}</strong> (${sess.role}).</p>
+                    <button id="metroConfirmLogoutBtn" type="button" style="padding:10px 16px;border-radius:8px;border:none;background:#dc2626;color:#fff;font-weight:600;cursor:pointer;">Log Out of Portal</button>
+                  `;
+                  host.appendChild(panel);
+                  panel.querySelector("#metroConfirmLogoutBtn")?.addEventListener("click", () => {
+                    ["metro_active_user", "broker_session", "activeBrokerId"].forEach((k) => localStorage.removeItem(k));
+                    location.reload();
+                  });
+                } else {
+                  panel.innerHTML = `
+                    <h2 style="margin:0 0 8px;font-size:20px;">${entry.label}</h2>
+                    <p style="margin:0 0 12px;color:#94a3b8;font-size:13px;">Workspace: <strong>${bName}</strong> • Operator: <strong>${uEmail}</strong></p>
+                    <div style="padding:14px;border-radius:8px;background:rgba(30,41,59,0.7);border:1px solid rgba(148,163,184,0.16);font-size:13px;color:#e2e8f0;">
+                      ${entry.label} is ready for <strong>${bName}</strong>.
+                    </div>
+                  `;
+                  host.appendChild(panel);
+                }
+              }
+              return panel;
+            }
+
+            function openEntry(entry) {
+              ["switchTab", "openTab", "showView", "selectNav", "navigateTo", "setActiveSection"].forEach((fn) => {
+                try {
+                  if (typeof window[fn] === "function") window[fn](entry.key, entry.label);
+                } catch (_) {}
+              });
+
+              document.querySelectorAll('[id^="view-"], [id^="metro-panel-"], .metro-dynamic-view').forEach((el) => {
+                el.style.setProperty("display", "none", "important");
+              });
+
+              let matched = null;
+              for (const vid of entry.viewIds || []) {
+                const found = document.getElementById(vid);
+                if (found) {
+                  matched = found;
+                  break;
+                }
+              }
+
+              if (!matched) {
+                matched = [...document.querySelectorAll("section, [data-view], [data-tab], [data-section], .tab-pane, .view-panel")].find((el) => {
+                  if (el.id === "authGateScreen" || el.id === "welcomeSplash" || el.id === "sidePanel") return false;
+                  const hay = `${el.id || ""} ${el.dataset?.view || ""} ${el.dataset?.tab || ""} ${el.dataset?.section || ""} ${(el.querySelector("h1,h2,h3")?.textContent || "")}`.toLowerCase();
+                  return (entry.keywords || []).some((kw) => hay.includes(kw));
+                }) || null;
+              }
+
+              if (matched) {
+                matched.hidden = false;
+                matched.classList.remove("hidden", "d-none");
+                matched.style.setProperty("display", "block", "important");
+              } else {
+                const p = getOrCreatePanel(entry);
+                p.style.setProperty("display", "block", "important");
+              }
+
+              if (window.innerWidth <= 900 && typeof closeMobileDrawerAndBackdrops === "function") {
+                closeMobileDrawerAndBackdrops();
+              }
+            }
+
+            navList.innerHTML = "";
+            items.forEach((item, idx) => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = idx === 0 ? "nav-item active" : "nav-item";
+              btn.style.cssText =
+                "width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin:4px 0;background:transparent;border:none;border-radius:8px;color:inherit;text-align:left;cursor:pointer;font-size:14px;";
+
+              const lbl = document.createElement("span");
+              lbl.textContent = item.label;
+              btn.appendChild(lbl);
+
+              if (item.badge) {
+                const badge = document.createElement("span");
+                badge.textContent = item.badge;
+                badge.style.cssText =
+                  "font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(59,130,246,0.2);color:#93c5fd;";
+                btn.appendChild(badge);
+              }
+
+              btn.addEventListener("click", (e) => {
+                e.preventDefault();
+                navList.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                openEntry(item);
+              });
+
+              navList.appendChild(btn);
+            });
+          }
+        }
+      }
+    } catch (_) {}
     return true;
   }
 
