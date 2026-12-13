@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Metro Options — Brand Trading & Client Portal</title>
+  <title>Metro Options — Brand Trading & Trader or Investor Dashboard</title>
   <style>
     :root {
       --bg: #070b14;
@@ -18,6 +18,7 @@
       --crimson: #e11d48;
       --green: #10b981;
       --red: #ef4444;
+      --cta-mint: #14b8a6;
       --ambient-1: rgba(225, 29, 72, 0.2);
       --ambient-2: rgba(245, 158, 11, 0.2);
       --ambient-3: rgba(37, 99, 235, 0.24);
@@ -53,7 +54,6 @@
       --ambient-3: rgba(14, 165, 233, 0.16);
     }
 
-    /* Theme 4: Glamorous Red & Blue Theme */
     body.theme-glamour {
       --bg: #070919;
       --panel: linear-gradient(145deg, rgba(28, 10, 36, 0.92), rgba(10, 24, 62, 0.94));
@@ -70,7 +70,6 @@
       --ambient-3: rgba(225, 29, 72, 0.28);
     }
 
-    /* Theme 5: Emerald Sovereign Hybrid */
     body.theme-emerald {
       --bg: #041311;
       --panel: linear-gradient(145deg, rgba(6, 36, 31, 0.93), rgba(9, 25, 42, 0.94));
@@ -86,7 +85,6 @@
       --ambient-3: rgba(234, 179, 8, 0.18);
     }
 
-    /* Theme 6: Royal Amethyst Gold Hybrid */
     body.theme-amethyst {
       --bg: #0d071a;
       --panel: linear-gradient(145deg, rgba(34, 14, 64, 0.93), rgba(16, 15, 46, 0.95));
@@ -102,7 +100,6 @@
       --ambient-3: rgba(245, 158, 11, 0.22);
     }
 
-    /* Theme 7: Cyber Crimson Neon Hybrid */
     body.theme-crimson {
       --bg: #12050c;
       --panel: linear-gradient(145deg, rgba(52, 11, 25, 0.94), rgba(18, 12, 36, 0.95));
@@ -136,10 +133,7 @@
     }
 
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-
-    html {
-      font-size: 16px;
-    }
+    html { font-size: 16px; }
 
     body {
       margin: 0;
@@ -153,7 +147,6 @@
       position: relative;
     }
 
-    /* Bold Architectural Interior Overlay */
     body::before {
       content: "";
       position: fixed;
@@ -172,7 +165,6 @@
       z-index: 1;
     }
 
-    /* Pop Alert Toast */
     #popAlertToast {
       position: fixed;
       right: 18px;
@@ -189,7 +181,6 @@
       font-size: 0.78rem;
     }
 
-    /* App Welcome Splash Screen */
     #welcomeSplash {
       position: fixed;
       inset: 0;
@@ -224,12 +215,7 @@
       overflow: hidden;
       animation: pulseScale 1.4s ease-in-out infinite alternate;
     }
-
-    .splash-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .splash-logo img { width: 100%; height: 100%; object-fit: cover; }
 
     @keyframes pulseScale {
       from { transform: scale(0.97); }
@@ -246,10 +232,8 @@
       border-right-color: var(--accent);
       animation: spin 0.85s linear infinite;
     }
-
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* 3-Minute Idle Screen Lock Modal */
     #idleLockModal {
       position: fixed;
       inset: 0;
@@ -262,58 +246,192 @@
       backdrop-filter: blur(16px);
     }
 
-    /* Login / Sign Up / Forgot Gate */
     #authGateScreen {
       position: fixed;
       inset: 0;
       z-index: 100;
       display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      overflow-y: auto;
+      padding: 20px 16px 40px;
       background:
-        radial-gradient(circle at 18% 20%, var(--ambient-1), transparent 45%),
-        radial-gradient(circle at 82% 25%, var(--ambient-2), transparent 45%),
-        linear-gradient(150deg, #050811 0%, #091226 55%, #120816 100%);
-      backdrop-filter: blur(18px);
-    }
-
-    .auth-card {
-      width: 100%;
-      max-width: 470px;
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid rgba(251, 191, 36, 0.38);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        radial-gradient(circle at 18% 15%, rgba(124, 58, 237, 0.34), transparent 45%),
+        radial-gradient(circle at 82% 20%, rgba(14, 165, 233, 0.26), transparent 46%),
+        linear-gradient(165deg, #0b0720 0%, #0d1b38 58%, #0a2433 100%);
       color: #f8fafc;
     }
 
-    .auth-mode-tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 14px;
-      background: rgba(9, 14, 26, 0.9);
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
+    .gate-container {
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
     }
 
-    .auth-tab-btn {
-      flex: 1;
+    .gate-utility-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .icon-circle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.72);
+      color: #f8fafc;
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+    .icon-circle-btn:hover { border-color: var(--accent); }
+
+    .dropdown-popover {
+      position: absolute;
+      top: 48px;
+      right: 0;
+      min-width: 215px;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
+      z-index: 120;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .dropdown-popover.open { display: flex; }
+
+    .pop-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 10px;
       border: none;
       background: transparent;
-      color: #94a3b8;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 7px 8px;
-      border-radius: 7px;
+      color: #e2e8f0;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: left;
       cursor: pointer;
     }
+    .pop-option:hover { background: rgba(56, 189, 248, 0.14); }
+    .pop-option.active { background: rgba(20, 184, 166, 0.22); color: #5eead4; }
 
-    .auth-tab-btn.active {
-      background: #2563eb;
+    .gate-hero {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .gate-hero h1 {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      line-height: 1.15;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+    .gate-hero p {
+      margin: 8px 0 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .live-desk-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    .promo-banner-card {
+      background: rgba(30, 34, 66, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      padding: 15px 16px;
+      backdrop-filter: blur(12px);
+    }
+
+    .live-desk-tile {
+      width: 96px;
+      border-radius: 16px;
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      background: linear-gradient(145deg, #4f46e5, #0d9488);
       color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 8px;
+      cursor: pointer;
+      box-shadow: 0 12px 26px rgba(13, 148, 136, 0.28);
+    }
+    .live-desk-tile:hover { filter: brightness(1.08); }
+
+    .auth-card {
+      width: 100%;
+      background: rgba(24, 29, 54, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 18px;
+      padding: 22px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      color: #f8fafc;
+      backdrop-filter: blur(14px);
+    }
+
+    .btn-mint {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #14b8a6, #2dd4bf);
+      color: #042f2e;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-mint:hover { filter: brightness(1.06); }
+
+    .info-feature-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      background: rgba(24, 29, 54, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .info-icon-box {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: rgba(51, 65, 85, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+    }
+
+    .risk-box {
+      margin-top: 16px;
+      padding: 14px 4px 4px;
+      font-size: 0.78rem;
+      line-height: 1.52;
+      color: #38bdf8;
     }
 
     .qf-btn {
@@ -331,6 +449,7 @@
     /* Protected App Shell */
     #appRoot { display: none; min-height: 100vh; flex-direction: column; }
 
+    /* Clean Topbar without Overview summary chips */
     .topbar {
       position: sticky; top: 0; z-index: 60; min-height: 62px; padding: 8px 18px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
@@ -345,18 +464,18 @@
       border: 1px solid var(--border); background: var(--panel-alt);
       color: var(--text); font-size: 16px; cursor: pointer;
     }
-    .brand-logo {
-      width: 36px; height: 36px; border-radius: 9px; object-fit: cover;
+    .brand-logo, .user-avatar-img {
+      width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
       border: 1px solid var(--border); display: none;
     }
-    .brand-fallback {
-      width: 36px; height: 36px; border-radius: 9px;
+    .brand-fallback, .user-avatar-fallback {
+      width: 38px; height: 38px; border-radius: 50%;
       background: linear-gradient(135deg, var(--crimson), #d97706);
-      color: #fff; font-weight: 800; font-size: 16px;
+      color: #fff; font-weight: 800; font-size: 15px;
       display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
+      overflow: hidden; flex-shrink: 0;
     }
-    .brand-fallback img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-fallback img, .user-avatar-fallback img { width: 100%; height: 100%; object-fit: cover; }
     .brand-name { font-size: 0.95rem; font-weight: 800; color: var(--gold); line-height: 1.1; }
     .brand-role { font-size: 0.68rem; color: var(--accent); font-weight: 700; text-transform: uppercase; }
 
@@ -370,37 +489,10 @@
       font-size: 0.72rem; font-weight: 700; padding: 6px 11px; border-radius: 6px; cursor: pointer;
     }
     .theme-btn.active { background: #2563eb; color: #fff; }
-    .theme-btn[data-theme="glamour"].active {
-      background: linear-gradient(135deg, #e11d48, #2563eb);
-      color: #fff;
-    }
-    .theme-btn[data-theme="emerald"].active {
-      background: linear-gradient(135deg, #059669, #0284c7);
-      color: #fff;
-    }
-    .theme-btn[data-theme="amethyst"].active {
-      background: linear-gradient(135deg, #9333ea, #d97706);
-      color: #fff;
-    }
-    .theme-btn[data-theme="crimson"].active {
-      background: linear-gradient(135deg, #e11d48, #ea580c);
-      color: #fff;
-    }
-
-    .equity-chip, .flag-chip {
-      padding: 6px 11px; border-radius: 8px;
-      background: var(--panel-alt); border: 1px solid var(--border);
-      font-size: 0.75rem; font-weight: 700;
-    }
-    .equity-chip strong { color: var(--green); font-family: monospace; }
-
-    .greeting-strip {
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 10px; padding: 10px 16px; margin-bottom: 14px;
-      border-radius: 12px;
-      background: linear-gradient(90deg, rgba(37, 99, 235, 0.18), rgba(245, 158, 11, 0.16));
-      border: 1px solid var(--border); font-size: 0.82rem;
-    }
+    .theme-btn[data-theme="glamour"].active { background: linear-gradient(135deg, #e11d48, #2563eb); color: #fff; }
+    .theme-btn[data-theme="emerald"].active { background: linear-gradient(135deg, #059669, #0284c7); color: #fff; }
+    .theme-btn[data-theme="amethyst"].active { background: linear-gradient(135deg, #9333ea, #d97706); color: #fff; }
+    .theme-btn[data-theme="crimson"].active { background: linear-gradient(135deg, #e11d48, #ea580c); color: #fff; }
 
     .app-shell {
       flex: 1; display: grid; grid-template-columns: 245px 1fr;
@@ -466,6 +558,13 @@
     .kpi-card { background: var(--panel-alt); border: 1px solid var(--border-soft); border-radius: 12px; padding: 13px 14px; }
     .kpi-label { font-size: 0.66rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
     .kpi-value { font-size: 1.12rem; font-weight: 800; margin-top: 4px; font-family: monospace; color: var(--text); }
+
+    .overview-meta-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      padding: 10px 12px; border-radius: 10px;
+      background: var(--panel-alt); border: 1px solid var(--border-soft);
+      margin-bottom: 14px; font-size: 0.75rem;
+    }
 
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
     .desk-split { display: grid; grid-template-columns: 1.85fr 1fr; gap: 16px; }
@@ -559,6 +658,28 @@
       font-size: 0.68rem; color: var(--muted); margin-bottom: 4px; gap: 8px; flex-wrap: wrap;
     }
 
+    .portal-social-footer {
+      margin-top: 24px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border-soft);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+    }
+    .social-links-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .social-pill-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 11px; border-radius: 8px;
+      background: var(--panel-alt); border: 1px solid var(--border);
+      color: var(--accent); text-decoration: none; font-weight: 700; font-size: 0.74rem;
+    }
+    .social-pill-link:hover { border-color: var(--gold); color: var(--gold); }
+
     @media (max-width: 900px) {
       .desk-split { grid-template-columns: 1fr; }
       .app-shell { grid-template-columns: 1fr; }
@@ -610,87 +731,183 @@
 
   <!-- LOGIN / SIGN UP / FORGOT PASSWORD GATE -->
   <div id="authGateScreen">
-    <div class="auth-card">
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-        <div class="brand-fallback" id="gateLogoFallback" style="width:44px;height:44px;font-size:20px;border-radius:11px;">M</div>
+    <div class="gate-container">
+      <div class="gate-utility-bar">
+        <button type="button" class="icon-circle-btn" id="gateThemeBtn" title="Theme Mode" onclick="toggleGatePopover('theme')">◐</button>
+        <button type="button" class="icon-circle-btn" id="gateLangBtn" title="Language" onclick="toggleGatePopover('lang')">文/A</button>
+
+        <div class="dropdown-popover" id="gateThemePopover">
+          <button type="button" class="pop-option active" data-mode="auto" onclick="setGateColorMode('auto')"><span>● Auto</span><span class="chk">✓</span></button>
+          <button type="button" class="pop-option" data-mode="light" onclick="setGateColorMode('light')"><span>☀ Light</span><span class="chk"></span></button>
+          <button type="button" class="pop-option" data-mode="dark" onclick="setGateColorMode('dark')"><span>☾ Dark</span><span class="chk"></span></button>
+        </div>
+
+        <div class="dropdown-popover" id="gateLangPopover" style="max-height:310px;overflow-y:auto;">
+          <button type="button" class="pop-option active" data-lang="en" onclick="setPortalLanguage('en')"><span>English</span><span class="chk">✓</span></button>
+          <button type="button" class="pop-option" data-lang="ru" onclick="setPortalLanguage('ru')"><span>Русский (Russian)</span><span class="chk"></span></button>
+          <button type="button" class="pop-option" data-lang="es" onclick="setPortalLanguage('es')"><span>Español (Spanish)</span><span class="chk"></span></button>
+          <button type="button" class="pop-option" data-lang="th" onclick="setPortalLanguage('th')"><span>ภาษาไทย (Thai)</span><span class="chk"></span></button>
+          <button type="button" class="pop-option" data-lang="ar" onclick="setPortalLanguage('ar')"><span>العربية (Arabic)</span><span class="chk"></span></button>
+          <button type="button" class="pop-option" data-lang="vi" onclick="setPortalLanguage('vi')"><span>Tiếng Việt (Vietnamese)</span><span class="chk"></span></button>
+          <button type="button" class="pop-option" data-lang="fr" onclick="setPortalLanguage('fr')"><span>Français (French)</span><span class="chk"></span></button>
+          <button type="button" class="pop-option" data-lang="de" onclick="setPortalLanguage('de')"><span>Deutsch (German)</span><span class="chk"></span></button>
+        </div>
+      </div>
+
+      <div class="gate-hero">
+        <div class="brand-fallback" id="gateLogoFallback" style="width:48px;height:48px;font-size:20px;border-radius:12px;margin:0 auto 10px;">M</div>
+        <h1 id="gateBrandTitle">METRO OPTIONS</h1>
+        <p id="gateTagline">By Your Side in Every Trade</p>
+      </div>
+
+      <div class="live-desk-row">
+        <div class="promo-banner-card">
+          <div style="font-size:1.05rem;font-weight:800;color:#fff;" id="promoStartTitle">Start trading now!</div>
+          <div style="font-size:0.84rem;color:#cbd5e1;margin-top:6px;line-height:1.45;" id="promoStartBody">
+            Start trading on a live account in under a minute and get ready for an exciting trading experience.
+          </div>
+        </div>
+        <button type="button" class="live-desk-tile" onclick="openLiveDeskFromGate()">
+          <span style="font-size:1.45rem;">🎧</span>
+          <span style="font-size:0.68rem;font-weight:900;letter-spacing:0.06em;">LIVE DESK</span>
+        </button>
+      </div>
+
+      <div class="auth-card">
+        <form id="clientSignupForm">
+          <div style="text-align:center;font-size:0.88rem;color:#e2e8f0;margin-bottom:16px;">
+            <span id="alreadyAccText">Already have an account with</span> <strong id="signupBrandSpan">Metro Options</strong>?
+            <button type="button" onclick="setAuthMode('login')" style="background:none;border:none;color:#38bdf8;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;font-size:0.88rem;">Login</button>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <input type="text" id="suNameInp" value="" placeholder="Full Name" required />
+          </div>
+          <div style="margin-bottom:12px;">
+            <input type="email" id="suEmailInp" value="" placeholder="E-mail" required />
+          </div>
+          <div style="margin-bottom:12px;position:relative;">
+            <input type="password" id="suPassInp" value="" placeholder="Password (min 6 chars)" minlength="6" required />
+          </div>
+          <div style="margin-bottom:12px;">
+            <select id="suRoleSel" aria-label="Account Role">
+              <option value="client" selected>Account Role: Trader / Investor</option>
+              <option value="admin_manager">Account Role: Admin Manager</option>
+              <option value="sub_admin">Account Role: Sub Admin</option>
+            </select>
+          </div>
+          <div style="margin-bottom:14px;">
+            <input type="text" id="suMgrTagInp" value="" placeholder="Manager Tag (e.g. mgr_a)" />
+          </div>
+
+          <label style="display:flex;align-items:flex-start;gap:10px;text-transform:none;font-size:0.72rem;color:#e2e8f0;cursor:pointer;margin-bottom:14px;line-height:1.45;">
+            <input type="checkbox" id="suAgreeChk" checked required style="width:18px;height:18px;margin-top:2px;flex-shrink:0;" />
+            <span>
+              I AGREE WITH <strong style="color:#60a5fa;text-decoration:underline;">TERMS AND CONDITIONS</strong> &
+              <strong style="color:#60a5fa;text-decoration:underline;">PRIVACY POLICY</strong>. AGREEMENTS ARE LEGALLY BINDING BETWEEN THE FINANCIAL BROKER AND ME. I HAVE READ AND UNDERSTOOD THE
+              <strong style="color:#60a5fa;text-decoration:underline;">FULL RISK WARNING</strong> AND
+              <strong style="color:#60a5fa;text-decoration:underline;">AML POLICY</strong> DOCUMENTS.
+            </span>
+          </label>
+
+          <p style="font-size:0.74rem;color:#cbd5e1;line-height:1.48;margin:0 0 10px;">
+            By continuing you agree that we may contact you about your application and we may share your personal data with an identity verification service provider to verify your account and comply with our regulatory obligations. We will use your contact details you provided to send you marketing communication about our products and services. You can opt out from receiving these communications at any time. Please see our <span style="color:#60a5fa;text-decoration:underline;">Privacy Policy</span> for more information.
+          </p>
+          <p style="font-size:0.74rem;color:#cbd5e1;margin:0 0 14px;">This site is protected by reCAPTCHA.</p>
+
+          <button type="submit" class="btn-mint" id="startTradingBtn">Start trading</button>
+          <div id="signupMsg" class="status-line"></div>
+        </form>
+
+        <form id="brandLoginForm" style="display:none;">
+          <div style="margin-bottom:12px;">
+            <input type="email" id="loginEmailInp" value="" placeholder="E-mail" required autocomplete="off" />
+          </div>
+          <div style="margin-bottom:12px;position:relative;">
+            <input type="password" id="loginPassInp" value="" placeholder="Password" required autocomplete="new-password" style="padding-right:42px;" />
+            <button type="button" onclick="togglePasswordVisibility('loginPassInp', this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#fde68a;font-size:1rem;cursor:pointer;">🙈</button>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;font-size:0.82rem;">
+            <label style="display:inline-flex;align-items:center;gap:8px;margin:0;text-transform:none;font-size:0.82rem;color:#f8fafc;cursor:pointer;">
+              <input type="checkbox" id="rememberMeChk" checked style="width:16px;height:16px;accent-color:#8b5cf6;" />
+              <span>Remember me</span>
+            </label>
+            <button type="button" onclick="setAuthMode('forgot')" style="background:none;border:none;color:#e2e8f0;text-decoration:underline;cursor:pointer;font-size:0.82rem;">Forgotten password</button>
+          </div>
+
+          <button type="submit" class="btn-mint" id="logMeInBtn">Log me in</button>
+          <div id="loginErrorMsg" class="error-line"></div>
+
+          <div style="text-align:center;font-size:0.84rem;color:#e2e8f0;margin-top:16px;">
+            Don't have an account?
+            <button type="button" onclick="setAuthMode('signup')" style="background:none;border:none;color:#2dd4bf;font-weight:700;text-decoration:underline;cursor:pointer;font-size:0.84rem;">Create account now</button>
+          </div>
+        </form>
+
+        <form id="forgotPassForm" style="display:none;">
+          <div style="margin-bottom:10px;">
+            <label for="fpEmailInp">Registered Email</label>
+            <input type="email" id="fpEmailInp" value="" placeholder="Enter account email" required />
+          </div>
+          <div style="margin-bottom:10px;">
+            <label for="fpNewPassInp">New Password (min 6 chars)</label>
+            <input type="password" id="fpNewPassInp" value="" placeholder="Enter new password" minlength="6" required />
+          </div>
+          <div style="margin-bottom:10px;">
+            <label for="fpConfirmPassInp">Confirm New Password</label>
+            <input type="password" id="fpConfirmPassInp" value="" placeholder="Confirm new password" minlength="6" required />
+          </div>
+          <button type="submit" class="btn-mint" style="margin-top:4px;">Reset Password & Sync</button>
+          <div id="forgotMsg" class="status-line"></div>
+          <div id="forgotErr" class="error-line"></div>
+          <div style="text-align:center;margin-top:12px;">
+            <button type="button" onclick="setAuthMode('login')" style="background:none;border:none;color:#38bdf8;text-decoration:underline;cursor:pointer;font-size:0.8rem;">Back to Login</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="info-feature-card">
+        <div class="info-icon-box">🔒</div>
         <div>
-          <div style="font-size:1.12rem;font-weight:800;color:#fbbf24;" id="gateBrandTitle">Metro Options</div>
-          <div style="font-size:0.75rem;color:#94a3b8;" id="gateWorkspaceSubtitle">Metro Options Workspace • Portal Access</div>
+          <div style="font-size:0.95rem;font-weight:800;color:#fff;">Fund Security</div>
+          <p style="margin:6px 0 0;font-size:0.82rem;line-height:1.48;color:#cbd5e1;">
+            Metro Options is regulated and all company funds are segregated from trader and investor capital, offering you greater protection and compensatory coverage up to 20,000 USD!
+          </p>
         </div>
       </div>
 
-      <div class="auth-mode-tabs">
-        <button type="button" class="auth-tab-btn active" id="modeTabLogin" onclick="setAuthMode('login')">Sign In</button>
-        <button type="button" class="auth-tab-btn" id="modeTabSignup" onclick="setAuthMode('signup')">Client Sign Up</button>
-        <button type="button" class="auth-tab-btn" id="modeTabForgot" onclick="setAuthMode('forgot')">Forgot Password</button>
+      <div class="info-feature-card">
+        <div class="info-icon-box">📊</div>
+        <div>
+          <div style="font-size:0.95rem;font-weight:800;color:#fff;">Spreads From 0.0 Pips and Transparent Execution</div>
+          <p style="margin:6px 0 0;font-size:0.82rem;line-height:1.48;color:#cbd5e1;">
+            Our narrow spread conditions give you the necessary edge when executing your trading strategy. Review live execution feeds or test our environment directly on the trading desk!
+          </p>
+        </div>
       </div>
 
-      <!-- SIGN IN FORM (ALWAYS BLANK ON LOAD) -->
-      <form id="brandLoginForm">
-        <div style="margin-bottom:12px;">
-          <label for="loginEmailInp">Account Email</label>
-          <input type="email" id="loginEmailInp" value="" placeholder="Enter your email" required autocomplete="off" />
+      <div class="info-feature-card">
+        <div class="info-icon-box">✉️</div>
+        <div>
+          <div style="font-size:0.95rem;font-weight:800;color:#fff;">High Quality Customer Support</div>
+          <p style="margin:6px 0 0;font-size:0.82rem;line-height:1.48;color:#cbd5e1;">
+            Our customer service team is trained to be both knowledgeable and empathetic. It is part of our company's philosophy to listen to your needs and act in good faith to build long-term relationships with our traders and investors.
+          </p>
         </div>
-        <div style="margin-bottom:12px;">
-          <label for="loginPassInp">Password</label>
-          <input type="password" id="loginPassInp" value="" placeholder="Enter your password" required autocomplete="new-password" />
-        </div>
-        <button type="submit" class="btn btn-blue" style="width:100%;margin-top:4px;padding:11px;">
-          Enter Portal
-        </button>
-        <div id="loginErrorMsg" class="error-line"></div>
-      </form>
+      </div>
 
-      <!-- CLIENT SHORT SIGN-UP FORM -->
-      <form id="clientSignupForm" style="display:none;">
-        <div style="margin-bottom:10px;">
-          <label for="suNameInp">Full Name</label>
-          <input type="text" id="suNameInp" value="" placeholder="Your full name" required />
+      <div class="info-feature-card" style="padding:14px 16px;">
+        <div style="font-size:0.82rem;line-height:1.5;color:#e2e8f0;">
+          If you need help, just contact our customer support at
+          <a href="mailto:support@metrooptions.com" style="color:#38bdf8;font-weight:700;text-decoration:none;">support@metrooptions.com</a>
+          or via <button type="button" onclick="openLiveDeskFromGate()" style="background:none;border:none;color:#38bdf8;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;font-size:0.82rem;">live chat inside your portal</button>.
         </div>
-        <div style="margin-bottom:10px;">
-          <label for="suEmailInp">Email Address</label>
-          <input type="email" id="suEmailInp" value="" placeholder="you@example.com" required />
-        </div>
-        <div style="margin-bottom:10px;">
-          <label for="suPassInp">Password (min 6 chars)</label>
-          <input type="password" id="suPassInp" value="" placeholder="Create password" minlength="6" required />
-        </div>
-        <div class="form-grid" style="margin-bottom:10px;">
-          <div>
-            <label for="suMgrTagInp">Admin Manager Tag</label>
-            <input type="text" id="suMgrTagInp" value="" placeholder="e.g. mgr_a" />
-          </div>
-          <div>
-            <label for="suTargetInp">Investment Target ($)</label>
-            <input type="number" id="suTargetInp" value="" placeholder="e.g. 5000" min="100" step="50" />
-          </div>
-        </div>
-        <button type="submit" class="btn btn-green" style="width:100%;margin-top:4px;padding:11px;">
-          Create Client Account
-        </button>
-        <div id="signupMsg" class="status-line"></div>
-      </form>
+      </div>
 
-      <!-- FORGOT PASSWORD RECOVERY FORM -->
-      <form id="forgotPassForm" style="display:none;">
-        <div style="margin-bottom:10px;">
-          <label for="fpEmailInp">Registered Email</label>
-          <input type="email" id="fpEmailInp" value="" placeholder="Enter account email" required />
-        </div>
-        <div style="margin-bottom:10px;">
-          <label for="fpNewPassInp">New Password (min 6 chars)</label>
-          <input type="password" id="fpNewPassInp" value="" placeholder="Enter new password" minlength="6" required />
-        </div>
-        <div style="margin-bottom:10px;">
-          <label for="fpConfirmPassInp">Confirm New Password</label>
-          <input type="password" id="fpConfirmPassInp" value="" placeholder="Confirm new password" minlength="6" required />
-        </div>
-        <button type="submit" class="btn" style="width:100%;margin-top:4px;padding:11px;">
-          Reset Password & Sync
-        </button>
-        <div id="forgotMsg" class="status-line"></div>
-        <div id="forgotErr" class="error-line"></div>
-      </form>
+      <div class="risk-box">
+        Trading of foreign exchange on margin carries a high level of risk and may not be suitable for all investors. The high degree of leverage can work against you as well as for you. Before deciding to trade foreign exchange, you should carefully consider your investment objectives, level of experience, and risk appetite. The possibility that you could sustain a loss of some or all of your initial investment exists, therefore you should not invest money that you cannot afford to lose. You should be aware of all the risks associated with foreign exchange trading and seek advice from an independent financial advisor if you have any doubts.
+      </div>
     </div>
   </div>
 
@@ -703,21 +920,14 @@
         <div id="wlLogoFallback" class="brand-fallback">M</div>
         <div>
           <div class="brand-name" id="wlBrandName">Metro Options</div>
-          <div class="brand-role" id="topRoleBadge">PORTAL</div>
+          <div class="brand-role" id="topRoleBadge">TRADER OR INVESTOR DASHBOARD</div>
         </div>
       </div>
 
       <div class="topbar-right">
-        <div class="flag-chip" id="topCountryBadge" title="Detected Login Country">🌐 Detecting...</div>
-        <div class="flag-chip" id="topDateTimeBadge" style="font-family:monospace;">--/--/---- --:--:--</div>
-        <div class="flag-chip" style="display:inline-flex;align-items:center;gap:5px;padding:4px 8px;" title="Text Size Adjustment">
-          <span>Text</span>
-          <button type="button" class="qf-btn" style="padding:2px 6px;" onclick="adjustFontSize(-1)">A-</button>
-          <span id="topFontSizeLabel" style="font-family:monospace;font-size:0.7rem;">100%</span>
-          <button type="button" class="qf-btn" style="padding:2px 6px;" onclick="adjustFontSize(1)">A+</button>
-        </div>
-        <div class="equity-chip">Capital: <strong id="balDisp">$0.00</strong></div>
-
+        <img id="topUserAvatarImg" class="user-avatar-img" alt="Profile Photo" />
+        <div id="topUserAvatarFallback" class="user-avatar-fallback">U</div>
+        <span id="topUserNameBadge" style="font-size:0.8rem;font-weight:700;">-</span>
         <button type="button" class="btn btn-green" style="margin-top:0;padding:6px 12px;font-size:0.75rem;" onclick="toggleDepositBrowserPortal(true)">
           Deposit Portal
         </button>
@@ -732,25 +942,22 @@
         </div>
 
         <div class="side-status-box">
-          <div><strong style="color:var(--gold);" id="sideBrandName">Metro Options</strong></div>
-          <div style="margin-top:4px;color:#4ade80;">Supabase & P&L Bridge Live</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <img id="sideUserAvatarImg" class="user-avatar-img" style="width:32px;height:32px;" alt="Sidebar Avatar" />
+            <div id="sideUserAvatarFallback" class="user-avatar-fallback" style="width:32px;height:32px;font-size:0.75rem;">U</div>
+            <div>
+              <div><strong style="color:var(--gold);" id="sideBrandName">Metro Options</strong></div>
+              <div style="font-size:0.68rem;">User: <strong id="sideUserName" style="color:var(--text);">-</strong></div>
+            </div>
+          </div>
+          <div style="color:#4ade80;">Supabase & P&L Bridge Live</div>
           <div style="margin-top:4px;font-size:0.68rem;color:var(--accent);">Auto-Lock: 3m • Auto-Logout: 5m</div>
-          <div style="margin-top:6px;font-size:0.68rem;">User: <strong id="sideUserName" style="color:var(--text);">-</strong></div>
-          <div style="font-size:0.68rem;">Role: <span id="sideUserRole">-</span></div>
+          <div style="margin-top:4px;font-size:0.68rem;">Role: <span id="sideUserRole">-</span></div>
           <div style="font-size:0.68rem;" id="sideScopeLine"></div>
         </div>
       </aside>
 
       <main class="main-panel">
-        <!-- TIME-BASED GREETING & LIVE DATE/TIME BANNER -->
-        <div class="greeting-strip" id="dashboardGreetingStrip">
-          <div>
-            <strong id="greetingHeadline" style="color:var(--gold);font-size:0.88rem;">Good evening!</strong>
-            <span id="greetingSubtext" style="color:var(--muted);margin-left:6px;">Metro Options Workspace</span>
-          </div>
-          <div id="greetingClock" style="font-family:monospace;font-size:0.76rem;color:var(--accent);font-weight:700;"></div>
-        </div>
-
         <!-- EMBEDDED IN-DASHBOARD BROWSER PORTAL FOR DEPOSIT LINKS -->
         <div id="depositBrowserPanel">
           <div class="browser-bar">
@@ -782,16 +989,24 @@
           </div>
         </div>
 
-        <!-- ================= STAFF / OWNER VIEWS ================= -->
+        <!-- STAFF / OWNER OVERVIEW VIEW (Summary & Scope live inside Overview) -->
         <section class="tab-view" id="view-overview">
           <div class="panel-card">
             <div class="panel-head">
               <div>
-                <h1 id="ovTitle">Brokerage Command Center</h1>
-                <p class="sub">Workspace summary & trading portal scoped inside Overview.</p>
+                <h1 id="ovTitle">Overview — Brokerage Command Center</h1>
+                <p class="sub" id="ovGreetingSub">Workspace overview, greeting, location, and trading portal.</p>
               </div>
               <button type="button" class="btn btn-blue" style="margin-top:0;" onclick="switchTab('desk')">Open Full Trading Desk →</button>
             </div>
+
+            <div class="overview-meta-strip">
+              <strong id="ovGreetingHeadline" style="color:var(--gold);">Good evening!</strong>
+              <span class="badge" id="ovCountryBadge">🌐 Detecting...</span>
+              <span class="badge badge-gold" id="ovClockBadge" style="font-family:monospace;">--/--/---- --:--:--</span>
+              <span class="badge" style="color:var(--green);" id="ovCapitalBadge">Capital: $0.00</span>
+            </div>
+
             <div class="kpi-grid">
               <div class="kpi-card">
                 <div class="kpi-label">Scope</div>
@@ -852,10 +1067,10 @@
           </div>
 
           <div class="panel-card">
-            <h3>Register & Link Client</h3>
+            <h3>Register & Link Trader / Investor</h3>
             <div class="form-grid">
               <div>
-                <label>Client ID</label>
+                <label>Trader / Investor ID</label>
                 <input id="newCliIdInput" type="text" placeholder="Auto if blank" />
               </div>
               <div>
@@ -863,15 +1078,15 @@
                 <select id="newCliMgrSelect"></select>
               </div>
               <div>
-                <label>Client Full Name</label>
+                <label>Full Name</label>
                 <input id="newCliNameInput" type="text" placeholder="e.g. David Cole" />
               </div>
               <div>
-                <label>Client Email</label>
+                <label>Email</label>
                 <input id="newCliEmailInput" type="email" placeholder="client@metrooptions.com" />
               </div>
               <div>
-                <label>Client Password (min 6 chars)</label>
+                <label>Password (min 6 chars)</label>
                 <input id="newCliPasswordInput" type="password" placeholder="••••••" />
               </div>
               <div>
@@ -883,14 +1098,14 @@
                 <input id="newCliTargetInput" type="number" step="50" value="5000" />
               </div>
             </div>
-            <button type="button" class="btn btn-green" onclick="registerNewClient()">Register & Link Client</button>
+            <button type="button" class="btn btn-green" onclick="registerNewClient()">Register & Link Trader / Investor</button>
             <div id="ownerClientStatus" class="status-line"></div>
           </div>
 
           <div class="panel-card">
             <div class="panel-head">
               <div>
-                <h3>Linked Clients, Targets, Credentials & Live Capital</h3>
+                <h3>Linked Traders & Investors, Targets, Credentials & Live Capital</h3>
                 <p class="sub">Includes detected country flag, active password, investment target, and bridged live capital.</p>
               </div>
               <select id="filterMgrSelect" style="width:auto;" onchange="renderDirectoryTables()">
@@ -901,7 +1116,7 @@
               <table>
                 <thead>
                   <tr>
-                    <th>Client</th>
+                    <th>Trader / Investor</th>
                     <th>Country</th>
                     <th>Manager</th>
                     <th>Password</th>
@@ -922,8 +1137,8 @@
           <div class="panel-card">
             <div class="panel-head">
               <div>
-                <h2>Client Withdrawal Requests</h2>
-                <p class="sub">Approve or reject withdrawal requests submitted by clients in your scope.</p>
+                <h2>Trader / Investor Withdrawal Requests</h2>
+                <p class="sub">Approve or reject withdrawal requests submitted by traders or investors in your scope.</p>
               </div>
             </div>
             <div class="table-wrap">
@@ -931,7 +1146,7 @@
                 <thead>
                   <tr>
                     <th>Request ID</th>
-                    <th>Client</th>
+                    <th>Trader / Investor</th>
                     <th>Manager</th>
                     <th>Amount</th>
                     <th>Method / Destination</th>
@@ -1047,16 +1262,23 @@
           </div>
         </section>
 
-        <!-- ================= CLIENT TRADING DASHBOARD ================= -->
+        <!-- TRADER OR INVESTOR DASHBOARD VIEW -->
         <section class="tab-view" id="view-client-home">
           <div class="panel-card" style="padding:14px 16px;">
+            <div class="overview-meta-strip">
+              <strong id="cliOverviewGreeting" style="color:var(--gold);">Good evening!</strong>
+              <span class="badge" id="cliOverviewCountry">🌐 Detecting...</span>
+              <span class="badge badge-gold" id="cliOverviewClock" style="font-family:monospace;">--/--/---- --:--:--</span>
+              <span class="badge badge-ok">Trader or Investor Dashboard</span>
+            </div>
+
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
               <div>
                 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                   <span class="badge badge-gold" id="cliActiveAssetBadge">EUR/USD • FX</span>
                   <span style="font-size:0.74rem;color:var(--muted);" id="cliMgrAssignmentText">Manager: -</span>
                 </div>
-                <h1 id="cliWelcomeTitle" style="margin-top:4px;">Client Account</h1>
+                <h1 id="cliWelcomeTitle" style="margin-top:4px;">Trader or Investor Dashboard</h1>
               </div>
 
               <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
@@ -1171,7 +1393,7 @@
           </div>
         </section>
 
-        <!-- CLIENT WITHDRAW REQUEST TAB -->
+        <!-- WITHDRAW REQUEST TAB -->
         <section class="tab-view" id="view-client-withdraw">
           <div class="two-col">
             <div class="panel-card">
@@ -1250,12 +1472,12 @@
           </div>
         </section>
 
-        <!-- UPGRADED HANGOUT CHAT -->
+        <!-- HANGOUT CHAT -->
         <section class="tab-view" id="view-hangout">
           <div class="panel-card">
             <div class="panel-head">
               <div>
-                <h2>Hangout Room — Admin Manager, Sub Admin & Client</h2>
+                <h2>Hangout Room — Admin Manager, Sub Admin & Trader / Investor</h2>
                 <p class="sub">Live chat with voice notes, files/images, sound & pop alerts, and automatic polling.</p>
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -1286,11 +1508,39 @@
           </div>
         </section>
 
-        <!-- SETTINGS TAB (7 GLAMOROUS HYBRID THEMES + TEXT SIZE + CHANGE PASSWORD + SIGN OUT) -->
+        <!-- SETTINGS TAB -->
         <section class="tab-view" id="view-settings">
+          <!-- Profile Name & Photo Card (Available to Trader/Investor & All Users) -->
           <div class="panel-card" style="margin-bottom:16px;">
-            <h2>Portal Theme Switcher (7 Hybrid Themes)</h2>
-            <p class="sub">Choose your preferred workspace appearance across all 7 glamorous hybrid themes.</p>
+            <h2>Change Profile Name & Photo</h2>
+            <p class="sub">Update your display name and profile picture across your header, sidebar, and Hangout chat.</p>
+
+            <div class="form-grid" style="margin-top:14px;align-items:end;">
+              <div>
+                <label>Display Full Name</label>
+                <input type="text" id="profileDisplayNameInp" placeholder="Enter your display name" />
+              </div>
+              <div>
+                <button type="button" class="btn btn-green" style="margin-top:0;" onclick="saveProfileName()">Save Name</button>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--border-soft);">
+              <img id="settingsAvatarPreviewImg" class="user-avatar-img" style="width:52px;height:52px;" alt="Profile Picture Preview" />
+              <div id="settingsAvatarPreviewFallback" class="user-avatar-fallback" style="width:52px;height:52px;font-size:1.1rem;">U</div>
+              <label class="btn btn-blue" style="margin-top:0;cursor:pointer;">
+                UPLOAD PHOTO
+                <input type="file" id="profilePhotoFileInp" accept="image/*" style="display:none;" onchange="handleProfilePhotoUpload(event)" />
+              </label>
+              <button type="button" class="btn btn-ghost" style="margin-top:0;" onclick="resetProfilePhoto()">Reset</button>
+            </div>
+            <div id="profileUpdateMsg" class="status-line"></div>
+          </div>
+
+          <!-- Theme & Text Size Card -->
+          <div class="panel-card" style="margin-bottom:16px;">
+            <h2>Portal Theme Switcher (7 Hybrid Themes) & Text Size</h2>
+            <p class="sub">Choose your preferred workspace theme and scale text size smoothly.</p>
             <div class="theme-switch" title="Theme" style="margin-top:12px;">
               <button type="button" class="theme-btn" data-theme="light" onclick="applyTheme('light')">✨ Pearl White</button>
               <button type="button" class="theme-btn" data-theme="dim" onclick="applyTheme('dim')">🌌 Sapphire Dim</button>
@@ -1300,12 +1550,8 @@
               <button type="button" class="theme-btn" data-theme="amethyst" onclick="applyTheme('amethyst')">👑 Amethyst Gold</button>
               <button type="button" class="theme-btn" data-theme="crimson" onclick="applyTheme('crimson')">🔥 Cyber Crimson</button>
             </div>
-          </div>
 
-          <div class="panel-card" style="margin-bottom:16px;">
-            <h2>Text Size Adjustments</h2>
-            <p class="sub">Scale interface typography smoothly across desktop and mobile viewports.</p>
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-soft);">
               <button type="button" class="btn btn-ghost" style="margin-top:0;" onclick="setFontScale(88)">Compact (88%)</button>
               <button type="button" class="btn btn-ghost" style="margin-top:0;" onclick="setFontScale(100)">Standard (100%)</button>
               <button type="button" class="btn btn-ghost" style="margin-top:0;" onclick="setFontScale(112)">Comfort (112%)</button>
@@ -1315,10 +1561,11 @@
             </div>
           </div>
 
-          <div class="two-col">
-            <div class="panel-card">
+          <!-- Password & Session Card -->
+          <div class="two-col" style="margin-bottom:16px;">
+            <div class="panel-card" style="margin-bottom:0;">
               <h2>Change Password</h2>
-              <p class="sub">Updates your account password and syncs client password changes to Broker Owner & Admin Manager.</p>
+              <p class="sub">Updates your account password and syncs changes across your profile.</p>
               <div style="margin-top:12px;margin-bottom:10px;">
                 <label>Current Password</label>
                 <input type="password" id="chgCurPassInp" placeholder="Enter current password" />
@@ -1336,7 +1583,7 @@
               <div id="chgPassErr" class="error-line"></div>
             </div>
 
-            <div class="panel-card">
+            <div class="panel-card" style="margin-bottom:0;">
               <h2>Session & Sign Out</h2>
               <p class="sub">Signed in as <strong id="settingsUserDisp">-</strong> (<span id="settingsRoleDisp">-</span>).</p>
               <p class="sub" style="margin-top:6px;">Locks after 3 minutes of inactivity and automatically logs out after 5 minutes.</p>
@@ -1344,7 +1591,39 @@
               <button type="button" class="btn btn-red" style="margin-top:12px;" onclick="logoutSession()">Sign Out of Portal</button>
             </div>
           </div>
+
+          <!-- Broker Owner Social Media Links at Bottom of Settings -->
+          <div class="panel-card" id="ownerSocialSettingsCard" style="display:none;margin-bottom:0;">
+            <h2>Broker Owner Social Media Links</h2>
+            <p class="sub">Add your official Facebook, Instagram, X, and TikTok links displayed at the bottom of the portal.</p>
+            <div class="form-grid" style="margin-top:12px;">
+              <div>
+                <label>Facebook URL</label>
+                <input type="url" id="socFacebookInp" placeholder="https://facebook.com/yourpage" />
+              </div>
+              <div>
+                <label>Instagram URL</label>
+                <input type="url" id="socInstagramInp" placeholder="https://instagram.com/yourhandle" />
+              </div>
+              <div>
+                <label>X (Twitter) URL</label>
+                <input type="url" id="socXInp" placeholder="https://x.com/yourhandle" />
+              </div>
+              <div>
+                <label>TikTok URL</label>
+                <input type="url" id="socTiktokInp" placeholder="https://tiktok.com/@yourhandle" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-green" onclick="saveSocialMediaLinks()">Save Social Media Links</button>
+            <div id="socialLinksMsg" class="status-line"></div>
+          </div>
         </section>
+
+        <!-- BOTTOM SOCIAL MEDIA LINKS BAR (Visible when Broker Owner configures links) -->
+        <footer class="portal-social-footer" id="portalSocialFooter">
+          <span style="color:var(--muted);font-weight:700;" id="socialFooterBrandLabel">Connect with Metro Options:</span>
+          <div class="social-links-row" id="portalSocialLinksRow"></div>
+        </footer>
       </main>
     </div>
   </div>
@@ -1362,13 +1641,26 @@
     const STORAGE_KEY = "metro_brand_final_db_v2";
     const SESSION_KEY = "metro_brand_final_session_v2";
     const THEME_KEY = "metro_portal_theme_v1";
+    const GATE_MODE_KEY = "metro_gate_color_mode_v1";
+    const LANG_KEY = "metro_portal_lang_v1";
     const BG_KEY = "metro_custom_bg_v1";
     const FX_CACHE_KEY = "metro_fx_200_rates_v1";
     const FONT_SCALE_KEY = "metro_portal_font_scale_v1";
     const syncChannel = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("metro_broker_sync_v1") : null;
 
-    const IDLE_LOCK_MS = 3 * 60 * 1000;   // 3 minutes
-    const AUTO_LOGOUT_MS = 5 * 60 * 1000; // 5 minutes
+    const I18N = {
+      en: { tagline: "By Your Side in Every Trade", startTitle: "Start trading now!", startBody: "Start trading on a live account in under a minute and get ready for an exciting trading experience.", startBtn: "Start trading", loginBtn: "Log me in" },
+      ru: { tagline: "Рядом с вами в каждой сделке", startTitle: "Начните торговать сейчас!", startBody: "Откройте торговый счёт менее чем за минуту и начните работу на терминале.", startBtn: "Начать торговлю", loginBtn: "Войти" },
+      es: { tagline: "A tu lado en cada operación", startTitle: "¡Empieza a operar ahora!", startBody: "Abre una cuenta en menos de un minuto y prepárate para operar en vivo.", startBtn: "Empezar a operar", loginBtn: "Iniciar sesión" },
+      th: { tagline: "เคียงข้างคุณในทุกการเทรด", startTitle: "เริ่มเทรดเลยตอนนี้!", startBody: "เริ่มเทรดบนบัญชีจริงได้ในเวลาไม่ถึงนาทีบนโต๊ะเทรดของเรา", startBtn: "เริ่มเทรด", loginBtn: "เข้าสู่ระบบ" },
+      ar: { tagline: "بجانبك في كل صفقة", startTitle: "ابدأ التداول الآن!", startBody: "ابدأ التداول على حساب حقيقي في أقل من دقيقة واستعد لتجربة تداول مميزة.", startBtn: "ابدأ التداول", loginBtn: "تسجيل الدخول" },
+      vi: { tagline: "Đồng hành cùng bạn trong mọi giao dịch", startTitle: "Bắt đầu giao dịch ngay!", startBody: "Mở tài khoản giao dịch chỉ trong chưa đầy một phút trên bàn giao dịch.", startBtn: "Bắt đầu giao dịch", loginBtn: "Đăng nhập" },
+      fr: { tagline: "À vos côtés dans chaque trade", startTitle: "Commencez à trader maintenant !", startBody: "Ouvrez un compte en moins d'une minute et accédez au desk de trading.", startBtn: "Commencer à trader", loginBtn: "Connexion" },
+      de: { tagline: "Bei jedem Trade an Ihrer Seite", startTitle: "Jetzt mit dem Trading starten!", startBody: "Starten Sie in unter einer Minute mit einem Konto direkt am Trading-Desk.", startBtn: "Trading starten", loginBtn: "Anmelden" }
+    };
+
+    const IDLE_LOCK_MS = 3 * 60 * 1000;
+    const AUTO_LOGOUT_MS = 5 * 60 * 1000;
     let lastActiveTs = Date.now();
     let isSessionLocked = false;
     let sessionMonitorTimer = null;
@@ -1418,6 +1710,263 @@
     let audioChunks = [];
     let detectedCountry = { code: "", name: "Global" };
 
+    function getUserAvatarData(userObj) {
+      if (!userObj) return "";
+      const db = loadDB();
+      if (userObj.role === "client") {
+        const c = db.clients.find((x) => x.id === userObj.id);
+        return (c && c.avatarUrl) || userObj.avatarUrl || "";
+      }
+      const u = db.users.find((x) => x.id === userObj.id);
+      return (u && u.avatarUrl) || userObj.avatarUrl || "";
+    }
+
+    function renderAllUserAvatars() {
+      if (!currentUser) return;
+      const avatarUrl = getUserAvatarData(currentUser);
+      const initial = (currentUser.name || "U").charAt(0).toUpperCase();
+
+      const targets = [
+        { img: "topUserAvatarImg", fb: "topUserAvatarFallback" },
+        { img: "sideUserAvatarImg", fb: "sideUserAvatarFallback" },
+        { img: "settingsAvatarPreviewImg", fb: "settingsAvatarPreviewFallback" }
+      ];
+
+      targets.forEach(({ img, fb }) => {
+        const imgEl = document.getElementById(img);
+        const fbEl = document.getElementById(fb);
+        if (!imgEl || !fbEl) return;
+        if (avatarUrl) {
+          imgEl.src = avatarUrl;
+          imgEl.style.display = "block";
+          fbEl.style.display = "none";
+        } else {
+          imgEl.style.display = "none";
+          fbEl.style.display = "flex";
+          fbEl.textContent = initial;
+        }
+      });
+
+      const nameBadge = document.getElementById("topUserNameBadge");
+      if (nameBadge) nameBadge.textContent = currentUser.name;
+      const sideName = document.getElementById("sideUserName");
+      if (sideName) sideName.textContent = currentUser.name;
+      const setDisp = document.getElementById("settingsUserDisp");
+      if (setDisp) setDisp.textContent = currentUser.name;
+      const nameInp = document.getElementById("profileDisplayNameInp");
+      if (nameInp && document.activeElement !== nameInp) nameInp.value = currentUser.name;
+    }
+
+    function saveProfileName() {
+      if (!currentUser) return;
+      const newName = (document.getElementById("profileDisplayNameInp")?.value || "").trim();
+      const msgEl = document.getElementById("profileUpdateMsg");
+      if (!newName) {
+        if (msgEl) msgEl.textContent = "Please enter a valid display name.";
+        return;
+      }
+
+      const db = loadDB();
+      if (currentUser.role === "client") {
+        const cli = db.clients.find((c) => c.id === currentUser.id);
+        if (cli) cli.name = newName;
+      } else {
+        const usr = db.users.find((u) => u.id === currentUser.id);
+        if (usr) usr.name = newName;
+      }
+
+      currentUser.name = newName;
+      saveDB(db);
+      persistCurrentSession();
+      renderAllUserAvatars();
+      updateClockAndGreeting();
+      if (currentUser.role === "client") renderClientDashboard();
+      else refreshStaffMetricsAndDesk();
+      if (msgEl) msgEl.textContent = `Display name updated to "${newName}".`;
+    }
+
+    function handleProfilePhotoUpload(ev) {
+      const file = ev.target.files?.[0];
+      if (!file || !currentUser) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = String(e.target.result || "");
+        const db = loadDB();
+        if (currentUser.role === "client") {
+          const cli = db.clients.find((c) => c.id === currentUser.id);
+          if (cli) cli.avatarUrl = dataUrl;
+        } else {
+          const usr = db.users.find((u) => u.id === currentUser.id);
+          if (usr) usr.avatarUrl = dataUrl;
+        }
+        currentUser.avatarUrl = dataUrl;
+        saveDB(db);
+        persistCurrentSession();
+        renderAllUserAvatars();
+        renderHangoutChat();
+        const msgEl = document.getElementById("profileUpdateMsg");
+        if (msgEl) msgEl.textContent = "Profile picture uploaded and saved.";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetProfilePhoto() {
+      if (!currentUser) return;
+      const db = loadDB();
+      if (currentUser.role === "client") {
+        const cli = db.clients.find((c) => c.id === currentUser.id);
+        if (cli) delete cli.avatarUrl;
+      } else {
+        const usr = db.users.find((u) => u.id === currentUser.id);
+        if (usr) delete usr.avatarUrl;
+      }
+      delete currentUser.avatarUrl;
+      const fileInp = document.getElementById("profilePhotoFileInp");
+      if (fileInp) fileInp.value = "";
+      saveDB(db);
+      persistCurrentSession();
+      renderAllUserAvatars();
+      renderHangoutChat();
+      const msgEl = document.getElementById("profileUpdateMsg");
+      if (msgEl) msgEl.textContent = "Profile picture reset.";
+    }
+
+    function renderSocialMediaFooter(db) {
+      const footer = document.getElementById("portalSocialFooter");
+      const row = document.getElementById("portalSocialLinksRow");
+      const lbl = document.getElementById("socialFooterBrandLabel");
+      if (!footer || !row) return;
+
+      const brand = db?.brand || {};
+      const socials = brand.socials || {};
+      if (lbl) lbl.textContent = `Connect with ${brand.name || "Metro Options"}:`;
+
+      const items = [
+        { key: "facebook", label: "Facebook", icon: "📘" },
+        { key: "instagram", label: "Instagram", icon: "📸" },
+        { key: "x", label: "X", icon: "𝕏" },
+        { key: "tiktok", label: "TikTok", icon: "🎵" }
+      ].filter((it) => String(socials[it.key] || "").trim().length > 0);
+
+      if (!items.length) {
+        footer.style.display = "none";
+        row.innerHTML = "";
+        return;
+      }
+
+      row.innerHTML = items.map((it) => {
+        const href = String(socials[it.key]).trim();
+        const safeHref = /^https?:\/\//i.test(href) ? href : `https://${href}`;
+        return `<a href="${safeHref}" target="_blank" rel="noopener noreferrer" class="social-pill-link"><span>${it.icon}</span><span>${it.label}</span></a>`;
+      }).join("");
+      footer.style.display = "flex";
+    }
+
+    function saveSocialMediaLinks() {
+      const isOwner = currentUser && (currentUser.role === "owner" || currentUser.role === "super_master");
+      if (!isOwner) return;
+      const db = loadDB();
+      db.brand.socials = {
+        facebook: (document.getElementById("socFacebookInp")?.value || "").trim(),
+        instagram: (document.getElementById("socInstagramInp")?.value || "").trim(),
+        x: (document.getElementById("socXInp")?.value || "").trim(),
+        tiktok: (document.getElementById("socTiktokInp")?.value || "").trim()
+      };
+      saveDB(db);
+      renderSocialMediaFooter(db);
+      const msgEl = document.getElementById("socialLinksMsg");
+      if (msgEl) msgEl.textContent = "Social media links saved and displayed at the bottom of the portal.";
+    }
+
+    function persistCurrentSession() {
+      if (!currentUser) return;
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        localStorage.setItem("metro_active_user", JSON.stringify(currentUser));
+        localStorage.setItem("broker_session", JSON.stringify(currentUser));
+      } catch (_e) {}
+    }
+
+    /* ================= GATE POPOVERS, AUTO/LIGHT/DARK & LANGUAGE ================= */
+    function toggleGatePopover(which) {
+      const tPop = document.getElementById("gateThemePopover");
+      const lPop = document.getElementById("gateLangPopover");
+      if (which === "theme") {
+        tPop.classList.toggle("open");
+        lPop.classList.remove("open");
+      } else {
+        lPop.classList.toggle("open");
+        tPop.classList.remove("open");
+      }
+    }
+
+    function setGateColorMode(mode) {
+      localStorage.setItem(GATE_MODE_KEY, mode);
+      document.querySelectorAll("#gateThemePopover .pop-option").forEach((btn) => {
+        const isSel = btn.getAttribute("data-mode") === mode;
+        btn.classList.toggle("active", isSel);
+        btn.querySelector(".chk").textContent = isSel ? "✓" : "";
+      });
+      if (mode === "light") {
+        applyTheme("light");
+      } else if (mode === "dark") {
+        applyTheme("dark");
+      } else {
+        const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+        applyTheme(prefersLight ? "light" : "dark");
+      }
+      document.getElementById("gateThemePopover")?.classList.remove("open");
+    }
+
+    function setPortalLanguage(lang) {
+      const code = I18N[lang] ? lang : "en";
+      localStorage.setItem(LANG_KEY, code);
+      document.documentElement.lang = code;
+      document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+
+      document.querySelectorAll("#gateLangPopover .pop-option").forEach((btn) => {
+        const isSel = btn.getAttribute("data-lang") === code;
+        btn.classList.toggle("active", isSel);
+        btn.querySelector(".chk").textContent = isSel ? "✓" : "";
+      });
+
+      const pack = I18N[code];
+      const tagEl = document.getElementById("gateTagline");
+      const stTitle = document.getElementById("promoStartTitle");
+      const stBody = document.getElementById("promoStartBody");
+      const stBtn = document.getElementById("startTradingBtn");
+      const lgBtn = document.getElementById("logMeInBtn");
+      if (tagEl) tagEl.textContent = pack.tagline;
+      if (stTitle) stTitle.textContent = pack.startTitle;
+      if (stBody) stBody.textContent = pack.startBody;
+      if (stBtn) stBtn.textContent = pack.startBtn;
+      if (lgBtn) lgBtn.textContent = pack.loginBtn;
+      document.getElementById("gateLangPopover")?.classList.remove("open");
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      if (inp.type === "password") {
+        inp.type = "text";
+        if (btn) btn.textContent = "👁️";
+      } else {
+        inp.type = "password";
+        if (btn) btn.textContent = "🙈";
+      }
+    }
+
+    function openLiveDeskFromGate() {
+      const saved = readSavedSession();
+      if (saved) {
+        activateSession(saved);
+        switchTab("hangout");
+        return;
+      }
+      setAuthMode("login");
+      showPopAlert("Live Desk", "Sign in to open the live Hangout Room and trading desk.");
+    }
+
     /* ================= TEXT SIZE ADJUSTMENT ================= */
     function getSavedFontScale() {
       const v = parseInt(localStorage.getItem(FONT_SCALE_KEY) || "100", 10);
@@ -1428,16 +1977,10 @@
       const clean = Math.max(85, Math.min(130, parseInt(pct, 10) || 100));
       localStorage.setItem(FONT_SCALE_KEY, String(clean));
       document.documentElement.style.fontSize = `${(16 * clean) / 100}px`;
-      const topLbl = document.getElementById("topFontSizeLabel");
       const badge = document.getElementById("settingsFontScaleBadge");
       const slider = document.getElementById("fontScaleRange");
-      if (topLbl) topLbl.textContent = `${clean}%`;
       if (badge) badge.textContent = `${clean}%`;
       if (slider) slider.value = String(clean);
-    }
-
-    function adjustFontSize(deltaStep) {
-      setFontScale(getSavedFontScale() + deltaStep * 5);
     }
 
     /* ================= 3-MIN LOCK & 5-MIN AUTO-LOGOUT ================= */
@@ -1576,11 +2119,12 @@
     }
 
     function applyDetectedCountryToSession() {
-      const flag = getFlagEmoji(detectedCountry.code);
-      const badge = document.getElementById("topCountryBadge");
-      if (badge) {
-        badge.textContent = `${flag} ${detectedCountry.code || "INTL"} • ${detectedCountry.name}`;
-      }
+      const label = `${getFlagEmoji(detectedCountry.code)} ${detectedCountry.code || "INTL"} • ${detectedCountry.name}`;
+      const ovBadge = document.getElementById("ovCountryBadge");
+      const cliBadge = document.getElementById("cliOverviewCountry");
+      if (ovBadge) ovBadge.textContent = label;
+      if (cliBadge) cliBadge.textContent = label;
+
       if (currentUser && currentUser.role === "client") {
         const db = loadDB();
         const cli = db.clients.find((c) => c.id === currentUser.id);
@@ -1644,16 +2188,14 @@
       const db = loadDB();
       const brandName = db.brand?.name || currentUser?.brand_name || "Metro Options";
       const now = new Date();
-      const greeting = getTimeGreeting();
-      const namePart = currentUser ? `, ${currentUser.name}` : "";
-      const hl = document.getElementById("greetingHeadline");
-      if (hl) hl.textContent = `${greeting}${namePart}!`;
-      const sub = document.getElementById("greetingSubtext");
-      if (sub) sub.textContent = `${brandName} Workspace`;
-      const clk = document.getElementById("greetingClock");
-      if (clk) clk.textContent = now.toLocaleString();
-      const topDt = document.getElementById("topDateTimeBadge");
-      if (topDt) topDt.textContent = now.toLocaleString();
+      const greeting = `${getTimeGreeting()}${currentUser ? `, ${currentUser.name}` : ""}!`;
+      const nowStr = now.toLocaleString();
+
+      if (document.getElementById("ovGreetingHeadline")) document.getElementById("ovGreetingHeadline").textContent = greeting;
+      if (document.getElementById("ovGreetingSub")) document.getElementById("ovGreetingSub").textContent = `${brandName} Overview & Trading Portal`;
+      if (document.getElementById("ovClockBadge")) document.getElementById("ovClockBadge").textContent = nowStr;
+      if (document.getElementById("cliOverviewGreeting")) document.getElementById("cliOverviewGreeting").textContent = greeting;
+      if (document.getElementById("cliOverviewClock")) document.getElementById("cliOverviewClock").textContent = nowStr;
     }
 
     function getActiveBrandId() {
@@ -1672,6 +2214,12 @@
       b.changellyUrl = LOCKED_CHANGELLY_URL;
       b.depositAsset = b.depositAsset || "USDT (TRC20)";
       b.depositAddress = String(b.depositAddress || "").trim();
+      b.socials = {
+        facebook: String(b.socials?.facebook || "").trim(),
+        instagram: String(b.socials?.instagram || "").trim(),
+        x: String(b.socials?.x || "").trim(),
+        tiktok: String(b.socials?.tiktok || "").trim()
+      };
       return b;
     }
 
@@ -1694,7 +2242,8 @@
           nowPaymentsUrl: LOCKED_NOWPAYMENTS_URL,
           depositAsset: "USDT (TRC20)",
           depositAddress: "",
-          changellyUrl: LOCKED_CHANGELLY_URL
+          changellyUrl: LOCKED_CHANGELLY_URL,
+          socials: { facebook: "", instagram: "", x: "", tiktok: "" }
         }),
         users: [
           { id: "own_01", role: "owner", name: "Brokerage Owner", email: "owner@metrooptions.com", password: "Owner2026!", manager_id: "ALL" },
@@ -1824,6 +2373,7 @@
         });
         saveDB(db);
         syncSplashAndGateBrand(db.brand);
+        renderSocialMediaFooter(db);
         if (currentUser && currentUser.role !== "client") {
           updateTopHeader(db);
           loadOwnerForms();
@@ -1835,11 +2385,12 @@
     function syncSplashAndGateBrand(brand) {
       const name = brand?.name || "Metro Options";
       const initial = (name || "M").charAt(0).toUpperCase();
-      document.title = `${name} — Brand Trading & Client Portal`;
+      document.title = `${name} — Brand Trading & Trader or Investor Dashboard`;
       document.getElementById("splashBrandTitle").textContent = name;
       document.getElementById("splashWorkspaceSubtitle").textContent = `${name} Workspace • Launching trading engine & workspace...`;
-      document.getElementById("gateBrandTitle").textContent = name;
-      document.getElementById("gateWorkspaceSubtitle").textContent = `${name} Workspace • Portal Access`;
+      document.getElementById("gateBrandTitle").textContent = name.toUpperCase();
+      const suSpan = document.getElementById("signupBrandSpan");
+      if (suSpan) suSpan.textContent = name;
 
       const splashLogo = document.getElementById("splashLogoGlyph");
       const gateLogo = document.getElementById("gateLogoFallback");
@@ -1853,9 +2404,6 @@
     }
 
     function setAuthMode(mode) {
-      ["login", "signup", "forgot"].forEach((m) => {
-        document.getElementById("modeTab" + m.charAt(0).toUpperCase() + m.slice(1)).classList.toggle("active", m === mode);
-      });
       document.getElementById("brandLoginForm").style.display = mode === "login" ? "block" : "none";
       document.getElementById("clientSignupForm").style.display = mode === "signup" ? "block" : "none";
       document.getElementById("forgotPassForm").style.display = mode === "forgot" ? "block" : "none";
@@ -1961,13 +2509,13 @@
       const db = loadDB();
       const staff = db.users.find((u) => u.email.toLowerCase() === email && u.password === pass);
       if (staff) {
-        activateSession({ id: staff.id, role: staff.role, name: staff.name, email: staff.email, manager_id: staff.manager_id });
+        activateSession({ id: staff.id, role: staff.role, name: staff.name, email: staff.email, manager_id: staff.manager_id, avatarUrl: staff.avatarUrl || "" });
         return;
       }
 
       const cli = db.clients.find((c) => c.email.toLowerCase() === email && c.password === pass);
       if (cli) {
-        activateSession({ id: cli.id, role: "client", name: cli.name, email: cli.email, manager_id: cli.manager_id });
+        activateSession({ id: cli.id, role: "client", name: cli.name, email: cli.email, manager_id: cli.manager_id, avatarUrl: cli.avatarUrl || "" });
         return;
       }
 
@@ -1979,15 +2527,30 @@
       const name = (document.getElementById("suNameInp").value || "").trim();
       const email = (document.getElementById("suEmailInp").value || "").trim().toLowerCase();
       const password = document.getElementById("suPassInp").value || "";
+      const roleChoice = document.getElementById("suRoleSel")?.value || "client";
       const mgrTag = (document.getElementById("suMgrTagInp").value || "").trim() || "mgr_a";
-      const target = parseFloat(document.getElementById("suTargetInp").value) || 5000;
+      const agreed = document.getElementById("suAgreeChk")?.checked;
 
+      if (!agreed) {
+        document.getElementById("signupMsg").textContent = "Please accept the Terms & Conditions and Privacy Policy.";
+        return;
+      }
       if (!name || !email || password.length < 6) {
         document.getElementById("signupMsg").textContent = "Complete name, email, and password (min 6 chars).";
         return;
       }
 
       const db = loadDB();
+      if (roleChoice === "admin_manager" || roleChoice === "sub_admin") {
+        const staffId = (roleChoice === "admin_manager" ? "mgr_" : "sub_") + Math.random().toString(36).slice(2, 6);
+        const scopedMgr = roleChoice === "admin_manager" ? staffId : mgrTag;
+        db.users.push({ id: staffId, role: roleChoice, name, email, password, manager_id: scopedMgr });
+        saveDB(db);
+        document.getElementById("signupMsg").textContent = "Account created! Signing in...";
+        activateSession({ id: staffId, role: roleChoice, name, email, manager_id: scopedMgr });
+        return;
+      }
+
       if (db.clients.some((c) => c.email.toLowerCase() === email)) {
         document.getElementById("signupMsg").textContent = "An account with this email already exists.";
         return;
@@ -2001,7 +2564,7 @@
         password,
         manager_id: mgrTag,
         balance: 0,
-        target,
+        target: 5000,
         countryCode: detectedCountry.code || "",
         countryName: detectedCountry.name || "Global",
         bias: 0,
@@ -2096,10 +2659,11 @@
       };
       currentUser = normalized;
       window.currentUser = normalized;
+      const remember = document.getElementById("rememberMeChk")?.checked !== false;
       try {
-        localStorage.setItem(SESSION_KEY, JSON.stringify(normalized));
-        localStorage.setItem("metro_active_user", JSON.stringify(normalized));
-        localStorage.setItem("broker_session", JSON.stringify(normalized));
+        if (remember) {
+          persistCurrentSession();
+        }
         if (normalized.broker_id || normalized.id) {
           localStorage.setItem("activeBrokerId", normalized.broker_id || normalized.id);
         }
@@ -2143,14 +2707,18 @@
       initFxConverter();
       const db = loadDB();
       updateTopHeader(db);
-      document.getElementById("settingsUserDisp").textContent = currentUser.name;
-      document.getElementById("settingsRoleDisp").textContent = currentUser.role;
+      renderAllUserAvatars();
+      renderSocialMediaFooter(db);
+
+      const isOwner = currentUser.role === "owner" || currentUser.role === "super_master";
+      document.getElementById("ownerSocialSettingsCard").style.display = isOwner ? "block" : "none";
+      document.getElementById("settingsRoleDisp").textContent = currentUser.role === "client" ? "Trader / Investor" : currentUser.role;
 
       const navList = document.getElementById("dynamicNavList");
       if (currentUser.role === "client") {
-        document.getElementById("navMenuTitle").textContent = "Trading Terminal";
+        document.getElementById("navMenuTitle").textContent = "Trader or Investor Dashboard";
         navList.innerHTML = `
-          <button type="button" class="nav-item active" data-tab="client-home"><span>Portfolio & Target</span><span class="badge">Live</span></button>
+          <button type="button" class="nav-item active" data-tab="client-home"><span>Trader or Investor Dashboard</span><span class="badge">Live</span></button>
           <button type="button" class="nav-item" data-tab="client-withdraw"><span>Request Withdraw</span></button>
           <button type="button" class="nav-item" data-tab="fx"><span>Currency FX</span></button>
           <button type="button" class="nav-item" data-tab="hangout"><span>Hangout Chat</span></button>
@@ -2160,12 +2728,11 @@
         switchTab("client-home");
         renderClientDashboard();
       } else {
-        const isOwner = currentUser.role === "owner" || currentUser.role === "super_master";
         document.getElementById("navMenuTitle").textContent = isOwner ? "Owner Command" : "Staff Desk";
         let html = `
           <button type="button" class="nav-item active" data-tab="overview"><span>Overview</span></button>
           <button type="button" class="nav-item" data-tab="desk"><span>Trading Desk & P/L</span><span class="badge">Live</span></button>
-          <button type="button" class="nav-item" data-tab="clients"><span>Clients & Staff</span></button>
+          <button type="button" class="nav-item" data-tab="clients"><span>Traders & Staff</span></button>
           <button type="button" class="nav-item" data-tab="withdraws-staff"><span>Withdraw Requests</span></button>
           <button type="button" class="nav-item" data-tab="fx"><span>Currency FX</span></button>
           <button type="button" class="nav-item" data-tab="hangout"><span>Hangout Chat</span></button>
@@ -2265,6 +2832,8 @@
       } else if (tab === "settings") {
         applyTheme();
         setFontScale(getSavedFontScale());
+        renderAllUserAvatars();
+        loadOwnerForms();
       }
     }
 
@@ -2278,12 +2847,12 @@
         super_master: "Super Master",
         admin_manager: `Admin Manager (${currentUser.manager_id})`,
         sub_admin: `Sub Admin (${currentUser.manager_id})`,
-        client: "Client Terminal"
+        client: "Trader or Investor Dashboard"
       };
       const brandName = db.brand.name || currentUser.brand_name || "Metro Options";
       document.getElementById("wlBrandName").textContent = brandName;
       document.getElementById("wlBrandName").style.color = db.brand.accentColor || "#fbbf24";
-      document.getElementById("topRoleBadge").textContent = roleMap[currentUser.role] || currentUser.role;
+      document.getElementById("topRoleBadge").textContent = (roleMap[currentUser.role] || currentUser.role).toUpperCase();
       document.getElementById("sideBrandName").textContent = brandName;
       document.getElementById("sideUserName").textContent = currentUser.name;
       document.getElementById("sideUserRole").textContent = roleMap[currentUser.role] || currentUser.role;
@@ -2380,17 +2949,17 @@
           <div class="panel-head">
             <div>
               <h2>Trading Desk, Investment Target & Profit/Falling Bridge</h2>
-              <p class="sub">Adjust profit growth or falling drawdown, set client investment targets, and place trades.</p>
+              <p class="sub">Adjust profit growth or falling drawdown, set investment targets, and place trades.</p>
             </div>
             <div style="min-width:250px;">
-              <label>Target Client</label>
+              <label>Target Trader / Investor</label>
               <select id="${prefix}_targetClient" onchange="refreshStaffMetricsAndDesk()"></select>
             </div>
           </div>
 
           <div class="kpi-grid">
             <div class="kpi-card">
-              <div class="kpi-label">Client Base Balance</div>
+              <div class="kpi-label">Base Balance</div>
               <div class="kpi-value" id="${prefix}_kpiBase">$0.00</div>
             </div>
             <div class="kpi-card">
@@ -2398,7 +2967,7 @@
               <div class="kpi-value" id="${prefix}_kpiPnl">$0.00</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Client Live Capital</div>
+              <div class="kpi-label">Live Capital</div>
               <div class="kpi-value" id="${prefix}_kpiCap" style="color:var(--green);">$0.00</div>
             </div>
             <div class="kpi-card">
@@ -2448,7 +3017,7 @@
             </div>
 
             <div class="panel-card" style="margin-bottom:0;">
-              <h3>Place Trade for Client</h3>
+              <h3>Place Trade</h3>
               <div style="margin-bottom:10px;">
                 <label>Symbol</label>
                 <select id="${prefix}_tradeSym">${symOpts}</select>
@@ -2466,12 +3035,12 @@
           </div>
 
           <div style="margin-top:16px;" class="table-wrap">
-            <h3>Active Client Trades</h3>
+            <h3>Active Trades</h3>
             <table>
               <thead>
                 <tr>
                   <th>Ticket</th>
-                  <th>Client</th>
+                  <th>Trader / Investor</th>
                   <th>Symbol</th>
                   <th>Side</th>
                   <th>Lots</th>
@@ -2601,8 +3170,9 @@
       const openPos = db.positions.filter((p) => allowedIds.has(p.clientId));
       const pendingWd = db.withdrawals.filter((w) => allowedIds.has(w.clientId) && w.status === "PENDING").length;
       const totalCap = clients.reduce((sum, c) => sum + getClientLiveCapital(db, c), 0);
+      const capText = `Capital: $${totalCap.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-      document.getElementById("balDisp").textContent = `$${totalCap.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      if (document.getElementById("ovCapitalBadge")) document.getElementById("ovCapitalBadge").textContent = capText;
       const isOwner = currentUser.role === "owner" || currentUser.role === "super_master";
       if (document.getElementById("ovScopeVal")) document.getElementById("ovScopeVal").textContent = isOwner ? "ALL BRAND" : currentUser.manager_id;
       if (document.getElementById("ovClientCount")) document.getElementById("ovClientCount").textContent = String(clients.length);
@@ -2693,7 +3263,7 @@
       const balance = parseFloat(document.getElementById("newCliStartBalInput").value) || 0;
       const target = parseFloat(document.getElementById("newCliTargetInput").value) || 5000;
       if (!name || !email || password.length < 6) {
-        document.getElementById("ownerClientStatus").textContent = "Enter client name, email, and password (min 6 chars).";
+        document.getElementById("ownerClientStatus").textContent = "Enter name, email, and password (min 6 chars).";
         return;
       }
       db.clients.push({
@@ -2705,7 +3275,7 @@
       document.getElementById("newCliNameInput").value = "";
       document.getElementById("newCliEmailInput").value = "";
       document.getElementById("newCliPasswordInput").value = "";
-      document.getElementById("ownerClientStatus").textContent = `Linked client ${name} (${id}) to ${manager_id}.`;
+      document.getElementById("ownerClientStatus").textContent = `Linked ${name} (${id}) to ${manager_id}.`;
       populateDeskClients();
       populateHangoutFilter();
       renderDirectoryTables();
@@ -2768,7 +3338,7 @@
       const investSum = trades.reduce((s, t) => s + Number(t.lots) * 1000, 0);
       const pct = investSum > 0 ? ((bridgedPnl / investSum) * 100).toFixed(2) : "0.00";
 
-      document.getElementById("cliWelcomeTitle").textContent = `${cli.name} — Trading Terminal`;
+      document.getElementById("cliWelcomeTitle").textContent = `${cli.name} — Trader or Investor Dashboard`;
       document.getElementById("cliMgrAssignmentText").textContent = `Manager: ${mgr ? mgr.name : cli.manager_id} (${cli.id})`;
       document.getElementById("cliBaseBalVal").textContent = `$${Number(cli.balance).toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
 
@@ -2777,7 +3347,6 @@
       flEl.style.color = bridgedPnl >= 0 ? "#10b981" : "#ef4444";
 
       document.getElementById("cliTotalEqVal").textContent = `$${liveCapital.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
-      document.getElementById("balDisp").textContent = `$${liveCapital.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
       document.getElementById("cliTargetDisp").textContent = `$${target.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
       document.getElementById("cliTargetPctDisp").textContent = `${targetPct.toFixed(1)}%`;
       document.getElementById("cliTargetBar").style.width = `${targetPct.toFixed(1)}%`;
@@ -2980,7 +3549,7 @@
       sel.style.display = "inline-block";
       const db = loadDB();
       const clients = getAccessibleClients(db, currentUser);
-      sel.innerHTML = `<option value="ALL">All Clients in Scope</option>` +
+      sel.innerHTML = `<option value="ALL">All Traders & Investors in Scope</option>` +
         clients.map((c) => `<option value="${c.id}">${c.name} (${c.id})</option>`).join("");
     }
 
@@ -3048,8 +3617,12 @@
               owner: "Owner",
               admin_manager: "Admin Manager",
               sub_admin: "Sub Admin",
-              client: "Client"
+              client: "Trader / Investor"
             }[m.senderRole] || m.senderRole;
+
+            const avatarThumb = m.senderAvatar
+              ? `<img src="${m.senderAvatar}" alt="${m.senderName}" style="width:20px;height:20px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:5px;" />`
+              : "";
 
             let mediaHtml = "";
             if (m.attachment && m.attachment.dataUrl) {
@@ -3065,7 +3638,7 @@
             return `
               <div class="chat-msg">
                 <div class="chat-meta">
-                  <span><strong style="color:var(--gold);">${m.senderName}</strong> <span class="badge">${roleTag}</span> • Thread: <code>${m.clientId}</code></span>
+                  <span>${avatarThumb}<strong style="color:var(--gold);">${m.senderName}</strong> <span class="badge">${roleTag}</span> • Thread: <code>${m.clientId}</code></span>
                   <span>${m.time}</span>
                 </div>
                 <div>${m.text || ""}</div>
@@ -3096,6 +3669,7 @@
         clientId: threadClientId,
         senderName: currentUser.name,
         senderRole: currentUser.role,
+        senderAvatar: getUserAvatarData(currentUser),
         text,
         attachment: pendingAttachment,
         time: new Date().toLocaleString()
@@ -3121,6 +3695,11 @@
       document.getElementById("boEmailInp").value = currentUser.email;
       document.getElementById("bo-logo-url").value = db.brand.logoUrl || "";
       document.getElementById("boColorInp").value = db.brand.accentColor || "#38bdf8";
+
+      if (document.getElementById("socFacebookInp")) document.getElementById("socFacebookInp").value = db.brand.socials?.facebook || "";
+      if (document.getElementById("socInstagramInp")) document.getElementById("socInstagramInp").value = db.brand.socials?.instagram || "";
+      if (document.getElementById("socXInp")) document.getElementById("socXInp").value = db.brand.socials?.x || "";
+      if (document.getElementById("socTiktokInp")) document.getElementById("socTiktokInp").value = db.brand.socials?.tiktok || "";
 
       const npEl = document.getElementById("metro-broker-np-input");
       const chEl = document.getElementById("metro-cfg-changelly");
@@ -3150,7 +3729,10 @@
         currentUser.email = ownerRec.email;
       }
       saveDB(db);
+      persistCurrentSession();
       updateTopHeader(db);
+      renderAllUserAvatars();
+      renderSocialMediaFooter(db);
       updateClockAndGreeting();
       await syncBrandWalletToSupabase(getActiveBrandId(), db.brand.depositAsset, db.brand.depositAddress, db.brand.name, db.brand.logoUrl);
       document.getElementById("boMsg").textContent = "Brand settings saved & synced.";
@@ -3303,6 +3885,8 @@
         if (currentUser) {
           const db = loadDB();
           updateTopHeader(db);
+          renderAllUserAvatars();
+          renderSocialMediaFooter(db);
           syncDepositBrowserMeta();
           if (currentUser.role === "client") renderClientDashboard();
           else refreshStaffMetricsAndDesk();
@@ -3317,6 +3901,8 @@
       } else if (ev.data.type === "db_updated" && currentUser) {
         const db = loadDB();
         updateTopHeader(db);
+        renderAllUserAvatars();
+        renderSocialMediaFooter(db);
         syncDepositBrowserMeta();
         if (currentUser.role === "client") renderClientDashboard();
         else refreshStaffMetricsAndDesk();
@@ -3324,13 +3910,15 @@
     });
 
     (function initAppBoot() {
-      applyTheme();
+      setGateColorMode(localStorage.getItem(GATE_MODE_KEY) || "auto");
+      setPortalLanguage(localStorage.getItem(LANG_KEY) || "en");
       setFontScale(getSavedFontScale());
       initBackgroundChanger();
       updateClockAndGreeting();
       detectClientCountry();
       const db = loadDB();
       syncSplashAndGateBrand(db.brand);
+      renderSocialMediaFooter(db);
 
       runWelcomeSplash(() => {
         const saved = readSavedSession();
@@ -3338,7 +3926,7 @@
           activateSession(saved);
           return;
         }
-        document.getElementById("authGateScreen").style.display = "flex";
+        document.getElementById("authGateScreen").style.display = "block";
       });
     })();
   </script>
