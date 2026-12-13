@@ -38,6 +38,41 @@
       --muted: #475569;
     }
 
+    /* Glamorous Red & Blue Theme */
+    body.theme-glamour {
+      --bg: #070919;
+      --panel: linear-gradient(145deg, rgba(28, 10, 36, 0.92), rgba(10, 24, 62, 0.94));
+      --panel-alt: rgba(11, 15, 42, 0.96);
+      --border: rgba(244, 63, 94, 0.55);
+      --border-soft: rgba(59, 130, 246, 0.35);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #60a5fa;
+      --gold: #fb7185;
+      --crimson: #f43f5e;
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(244, 63, 94, 0.34), transparent 44%),
+        radial-gradient(circle at 88% 18%, rgba(37, 99, 235, 0.38), transparent 46%),
+        radial-gradient(circle at 50% 90%, rgba(225, 29, 72, 0.26), transparent 52%);
+    }
+
+    body.theme-glamour .topbar {
+      background: linear-gradient(90deg, rgba(35, 9, 34, 0.96), rgba(9, 23, 58, 0.96));
+      border-bottom: 1px solid rgba(244, 63, 94, 0.5);
+      box-shadow: 0 8px 28px rgba(37, 99, 235, 0.22);
+    }
+
+    body.theme-glamour .nav-item.active {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.42), rgba(37, 99, 235, 0.42));
+      border-color: rgba(96, 165, 250, 0.7);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(244, 63, 94, 0.25);
+    }
+
+    body.theme-glamour .panel-card {
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.55), 0 0 18px rgba(59, 130, 246, 0.14);
+    }
+
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
 
     body {
@@ -219,14 +254,18 @@
 
     .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .theme-switch {
-      display: inline-flex; background: var(--panel-alt);
-      border: 1px solid var(--border-soft); border-radius: 8px; padding: 2px; gap: 2px;
+      display: inline-flex; flex-wrap: wrap; background: var(--panel-alt);
+      border: 1px solid var(--border-soft); border-radius: 8px; padding: 3px; gap: 4px;
     }
     .theme-btn {
       border: none; background: transparent; color: var(--muted);
-      font-size: 11px; font-weight: 700; padding: 5px 8px; border-radius: 6px; cursor: pointer;
+      font-size: 11.5px; font-weight: 700; padding: 6px 11px; border-radius: 6px; cursor: pointer;
     }
     .theme-btn.active { background: #2563eb; color: #fff; }
+    .theme-btn[data-theme="glamour"].active {
+      background: linear-gradient(135deg, #e11d48, #2563eb);
+      color: #fff;
+    }
 
     .equity-chip, .flag-chip {
       padding: 6px 11px; border-radius: 8px;
@@ -323,6 +362,13 @@
       color: var(--text); font-size: 13px;
     }
 
+    input[readonly].locked-field {
+      opacity: 0.78;
+      cursor: not-allowed;
+      border-color: rgba(251, 191, 36, 0.35);
+      font-family: monospace;
+    }
+
     .btn {
       margin-top: 12px; padding: 9px 15px; border-radius: 8px;
       border: 1px solid rgba(253, 224, 71, 0.35);
@@ -364,24 +410,18 @@
       width: 0%; transition: width 0.25s ease;
     }
 
-    /* In-Dashboard Deposit Browser Portal Frame */
+    /* In-Dashboard Deposit Browser Portal Frame (Clean Header: No URL Bar / No Open Tab Button) */
     #depositBrowserPanel {
       display: none; margin-bottom: 16px;
       border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 14px;
       overflow: hidden; background: var(--panel-alt);
     }
     .browser-bar {
-      display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px;
       background: rgba(2, 6, 23, 0.92); border-bottom: 1px solid var(--border-soft); flex-wrap: wrap;
     }
     .browser-dots { display: flex; gap: 5px; }
     .browser-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-    .browser-url-box {
-      flex: 1; min-width: 180px; background: rgba(15, 23, 42, 0.9);
-      border: 1px solid var(--border-soft); border-radius: 6px; padding: 5px 10px;
-      font-size: 12px; color: var(--accent); font-family: monospace;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
     .browser-frame-wrap { width: 100%; height: 420px; background: #0b1120; }
     .browser-frame-wrap iframe { width: 100%; height: 100%; border: none; background: #fff; }
 
@@ -535,13 +575,6 @@
       <div class="topbar-right">
         <div class="flag-chip" id="topCountryBadge" title="Detected Login Country">🌐 Detecting...</div>
         <div class="flag-chip" id="topDateTimeBadge" style="font-family:monospace;">--/--/---- --:--:--</div>
-
-        <div class="theme-switch" title="Theme">
-          <button type="button" class="theme-btn" data-theme="light" onclick="applyTheme('light')">White</button>
-          <button type="button" class="theme-btn" data-theme="dim" onclick="applyTheme('dim')">Dim</button>
-          <button type="button" class="theme-btn active" data-theme="dark" onclick="applyTheme('dark')">Black</button>
-        </div>
-
         <div class="equity-chip">Capital: <strong id="balDisp">$0.00</strong></div>
 
         <button type="button" class="btn btn-green" style="margin-top:0;padding:6px 12px;font-size:12px;" onclick="toggleDepositBrowserPortal(true)">
@@ -559,7 +592,7 @@
 
         <div class="side-status-box">
           <div><strong style="color:var(--gold);" id="sideBrandName">Metro Options</strong></div>
-          <div style="margin-top:4px;color:#4ade80;">P&L ↔ Balance Bridge Live</div>
+          <div style="margin-top:4px;color:#4ade80;">Supabase & P&L Bridge Live</div>
           <div style="margin-top:6px;font-size:10.5px;">User: <strong id="sideUserName" style="color:var(--text);">-</strong></div>
           <div style="font-size:10.5px;">Role: <span id="sideUserRole">-</span></div>
           <div style="font-size:10.5px;" id="sideScopeLine"></div>
@@ -576,29 +609,29 @@
           <div id="greetingClock" style="font-family:monospace;font-size:12px;color:var(--accent);font-weight:700;"></div>
         </div>
 
-        <!-- EMBEDDED IN-DASHBOARD BROWSER PORTAL FOR DEPOSIT LINKS -->
+        <!-- EMBEDDED IN-DASHBOARD BROWSER PORTAL FOR DEPOSIT LINKS (URL & OPEN TAB REMOVED) -->
         <div id="depositBrowserPanel">
           <div class="browser-bar">
-            <div class="browser-dots">
-              <span style="background:#ef4444;"></span>
-              <span style="background:#f59e0b;"></span>
-              <span style="background:#10b981;"></span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="browser-dots">
+                <span style="background:#ef4444;"></span>
+                <span style="background:#f59e0b;"></span>
+                <span style="background:#10b981;"></span>
+              </div>
+              <button type="button" class="btn btn-ghost" style="margin-top:0;padding:4px 9px;font-size:11px;" onclick="reloadDepositBrowser()">↻ Reload</button>
             </div>
-            <button type="button" class="btn btn-ghost" style="margin-top:0;padding:4px 9px;font-size:11px;" onclick="reloadDepositBrowser()">↻ Reload</button>
-            <div class="browser-url-box" id="depositBrowserUrlDisp">https://changelly.com/?ref_id=WiInkZbl2lfYDpcH</div>
-            <a id="depositBrowserExtLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-blue" style="margin-top:0;padding:4px 10px;font-size:11px;text-decoration:none;">Open Tab ↗</a>
             <button type="button" class="btn btn-red" style="margin-top:0;padding:4px 9px;font-size:11px;" onclick="toggleDepositBrowserPortal(false)">Close Portal ×</button>
           </div>
 
           <div style="padding:10px 14px;background:rgba(15,23,42,0.85);border-bottom:1px solid var(--border-soft);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:12px;">
             <div>
-              Broker Deposit Wallet (<strong id="portalWalletAsset" style="color:var(--gold);">USDT (TRC20)</strong>):
+              Brand Deposit Wallet (<strong id="portalWalletAsset" style="color:var(--gold);">USDT (TRC20)</strong>):
               <code id="portalWalletAddr" style="color:var(--accent);margin-left:4px;">Not configured yet</code>
               <button type="button" class="qf-btn" style="margin-left:8px;" onclick="copyPortalWallet()">Copy Address</button>
             </div>
             <div style="display:flex;gap:8px;">
               <button type="button" class="qf-btn" onclick="switchBrowserTarget('changelly')">Deposit / Buy Crypto</button>
-              <button type="button" class="qf-btn" onclick="switchBrowserTarget('nowpayments')">Payment Link</button>
+              <button type="button" class="qf-btn" onclick="switchBrowserTarget('nowpayments')">NOWPayments POS</button>
             </div>
           </div>
 
@@ -608,14 +641,15 @@
         </div>
 
         <!-- ================= STAFF / OWNER VIEWS ================= -->
+        <!-- OVERVIEW PORTAL: SUMMARY + EMBEDDED TRADING WORKSPACE ONLY INSIDE OVERVIEW -->
         <section class="tab-view" id="view-overview">
           <div class="panel-card">
             <div class="panel-head">
               <div>
                 <h1 id="ovTitle">Brokerage Command Center</h1>
-                <p class="sub">Trades placed for a client bridge live P&L directly into that client's capital counter.</p>
+                <p class="sub">Workspace summary & trading portal scoped inside Overview.</p>
               </div>
-              <button type="button" class="btn btn-blue" style="margin-top:0;" onclick="switchTab('desk')">Open Trading Desk →</button>
+              <button type="button" class="btn btn-blue" style="margin-top:0;" onclick="switchTab('desk')">Open Full Trading Desk →</button>
             </div>
             <div class="kpi-grid">
               <div class="kpi-card">
@@ -636,6 +670,9 @@
               </div>
             </div>
           </div>
+
+          <!-- Trading Portal strictly scoped inside Overview -->
+          <div id="ovTradingPortalMount"></div>
         </section>
 
         <section class="tab-view" id="view-desk">
@@ -771,21 +808,30 @@
         <section class="tab-view" id="view-payments">
           <div class="two-col">
             <div class="panel-card">
-              <h3>NOWPayments Deposit Portal URL</h3>
-              <p class="sub">Loads inside the in-dashboard browser portal when needed.</p>
-              <a href="https://account.nowpayments.io/create-account?link_id=4022971624" target="_blank" rel="noopener noreferrer"
-                 style="display:inline-block;margin:10px 0 12px;padding:9px 14px;border-radius:8px;background:#00c26f;color:#07121c;font-weight:700;font-size:12px;text-decoration:none;">
-                Register on NOWPayments & Get Link ↗
-              </a>
-              <label>NOWPayments Payment Link</label>
-              <input id="metro-broker-np-input" type="url" placeholder="https://nowpayments.io/payment/?iid=..." />
-              <button id="metro-broker-np-save" class="btn" type="button">Save Payment Link</button>
-              <div id="metro-broker-np-status" class="status-line"></div>
+              <h3>Locked Master Payment & Affiliate Links</h3>
+              <p class="sub">NOWPayments POS Terminal and Changelly Affiliate Link are locked for all brands.</p>
+
+              <div style="margin-top:12px;">
+                <label>Locked NOWPayments POS Terminal</label>
+                <input id="metro-broker-np-input" class="locked-field" type="url" readonly value="https://nowpayments.io/pos-terminal/brokerpayment" />
+              </div>
+
+              <div style="margin-top:10px;">
+                <label>Locked Changelly Affiliate Link (Ref: WiInkZbl2lfYDpcH)</label>
+                <input id="metro-cfg-changelly" class="locked-field" type="text" readonly value="https://changelly.com/?ref_id=WiInkZbl2lfYDpcH" />
+              </div>
+
+              <div id="metro-broker-np-status" class="status-line">Master links locked & active.</div>
             </div>
 
             <div class="panel-card">
-              <h3>Broker Deposit Wallet & Exchange Portal URL</h3>
+              <h3>Per-Brand Manual Receiving Wallet</h3>
+              <p class="sub">Each brand owner manually enters, saves, and syncs their own receiving wallet address.</p>
               <div class="form-grid" style="margin-top:10px;">
+                <div>
+                  <label>Brand Scope</label>
+                  <input id="metro-cfg-brand-id" type="text" readonly class="locked-field" value="brk-metro-options" />
+                </div>
                 <div>
                   <label>Asset / Network</label>
                   <select id="metro-cfg-asset">
@@ -795,16 +841,12 @@
                     <option value="Ethereum (ETH)">Ethereum (ETH)</option>
                   </select>
                 </div>
-                <div>
-                  <label>Broker Receiving Wallet Address</label>
-                  <input id="metro-cfg-address" type="text" placeholder="Paste broker receiving wallet address..." />
-                </div>
-                <div>
-                  <label>Exchange / Deposit Portal URL</label>
-                  <input id="metro-cfg-changelly" type="text" value="https://changelly.com/?ref_id=WiInkZbl2lfYDpcH" />
+                <div style="grid-column:1 / -1;">
+                  <label>Manual Receiving Wallet Address</label>
+                  <input id="metro-cfg-address" type="text" placeholder="Enter or paste this brand's receiving wallet address..." />
                 </div>
               </div>
-              <button id="metro-save-wallet-btn" class="btn btn-green" type="button">Save & Push to Client Portal</button>
+              <button id="metro-save-wallet-btn" class="btn btn-green" type="button">Save & Sync Brand Wallet</button>
               <div id="metro-owner-wallet-status" class="status-line" style="color:#fde68a;">Ready</div>
             </div>
           </div>
@@ -1105,8 +1147,19 @@
           </div>
         </section>
 
-        <!-- SETTINGS TAB (CHANGE PASSWORD + SIGN OUT) -->
+        <!-- SETTINGS TAB (THEME SWITCHER + RED & BLUE GLAMOUR + CHANGE PASSWORD + SIGN OUT) -->
         <section class="tab-view" id="view-settings">
+          <div class="panel-card" style="margin-bottom:16px;">
+            <h2>Portal Theme Switcher</h2>
+            <p class="sub">Choose your preferred workspace appearance, including the Red & Blue Glamorous theme.</p>
+            <div class="theme-switch" title="Theme" style="margin-top:12px;">
+              <button type="button" class="theme-btn" data-theme="light" onclick="applyTheme('light')">White</button>
+              <button type="button" class="theme-btn" data-theme="dim" onclick="applyTheme('dim')">Dim</button>
+              <button type="button" class="theme-btn active" data-theme="dark" onclick="applyTheme('dark')">Black</button>
+              <button type="button" class="theme-btn" data-theme="glamour" onclick="applyTheme('glamour')">✨ Red & Blue Glamour</button>
+            </div>
+          </div>
+
           <div class="two-col">
             <div class="panel-card">
               <h2>Change Password</h2>
@@ -1141,12 +1194,21 @@
   </div>
 
   <script>
+    const SUPABASE_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
+    window.SUPABASE_URL = SUPABASE_URL;
+    window.SUPABASE_KEY = SUPABASE_KEY;
+
+    const LOCKED_NOWPAYMENTS_URL = "https://nowpayments.io/pos-terminal/brokerpayment";
+    const LOCKED_CHANGELLY_URL = "https://changelly.com/?ref_id=WiInkZbl2lfYDpcH";
+
     const BRAND_ID = "brk-metro-options";
     const STORAGE_KEY = "metro_brand_final_db_v2";
     const SESSION_KEY = "metro_brand_final_session_v2";
     const THEME_KEY = "metro_portal_theme_v1";
     const BG_KEY = "metro_custom_bg_v1";
     const FX_CACHE_KEY = "metro_fx_200_rates_v1";
+    const syncChannel = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("metro_broker_sync_v1") : null;
 
     const CURRENCY_200 = [
       "USD","EUR","GBP","JPY","CAD","AUD","CHF","CNY","INR","NGN","ZAR","KES","GHS","AED","SAR","BRL","MXN","KRW","SGD","HKD",
@@ -1310,23 +1372,46 @@
       if (topDt) topDt.textContent = now.toLocaleString();
     }
 
+    function getActiveBrandId() {
+      const paramBroker = new URLSearchParams(window.location.search).get("broker");
+      return (
+        (currentUser && (currentUser.broker_id || currentUser.brand_id)) ||
+        paramBroker ||
+        localStorage.getItem("activeBrokerId") ||
+        BRAND_ID
+      );
+    }
+
+    function enforceLockedBrandLinks(brandObj) {
+      const b = brandObj || {};
+      b.nowPaymentsUrl = LOCKED_NOWPAYMENTS_URL;
+      b.changellyUrl = LOCKED_CHANGELLY_URL;
+      b.depositAsset = b.depositAsset || "USDT (TRC20)";
+      b.depositAddress = String(b.depositAddress || "").trim();
+      return b;
+    }
+
     function loadDB() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          parsed.brand = enforceLockedBrandLinks(parsed.brand);
+          return parsed;
+        }
       } catch (_e) {}
 
       const seed = {
-        brand: {
+        brand: enforceLockedBrandLinks({
           id: BRAND_ID,
           name: "Metro Options",
           logoUrl: "",
           accentColor: "#38bdf8",
-          nowPaymentsUrl: "https://nowpayments.io",
+          nowPaymentsUrl: LOCKED_NOWPAYMENTS_URL,
           depositAsset: "USDT (TRC20)",
           depositAddress: "",
-          changellyUrl: "https://changelly.com/?ref_id=WiInkZbl2lfYDpcH"
-        },
+          changellyUrl: LOCKED_CHANGELLY_URL
+        }),
         users: [
           { id: "own_01", role: "owner", name: "Brokerage Owner", email: "owner@metrooptions.com", password: "Owner2026!", manager_id: "ALL" },
           { id: "mgr_a", role: "admin_manager", name: "Admin Manager A", email: "mgra@metrooptions.com", password: "MgrA2026!", manager_id: "mgr_a" },
@@ -1351,7 +1436,115 @@
     }
 
     function saveDB(db) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (_e) {}
+      try {
+        db.brand = enforceLockedBrandLinks(db.brand);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        syncChannel?.postMessage({ type: "db_updated", ts: Date.now() });
+      } catch (_e) {}
+    }
+
+    async function sha256Hex(plain) {
+      const clean = String(plain ?? "");
+      if (window.crypto?.subtle && window.isSecureContext) {
+        const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(clean));
+        return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+      function rotR(n, b) { return (n >>> b) | (n << (32 - b)); }
+      const k = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      const bytes = new TextEncoder().encode(clean);
+      const bitLen = bytes.length * 8;
+      const msg = new Uint8Array(((bytes.length + 9 + 63) >> 6) << 6);
+      msg.set(bytes);
+      msg[bytes.length] = 0x80;
+      const dv = new DataView(msg.buffer);
+      dv.setUint32(msg.length - 4, bitLen >>> 0, false);
+      let [h0,h1,h2,h3,h4,h5,h6,h7] = [
+        0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19
+      ];
+      for (let off = 0; off < msg.length; off += 64) {
+        const w = new Uint32Array(64);
+        for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
+        for (let i = 16; i < 64; i++) {
+          const s0 = rotR(w[i-15],7) ^ rotR(w[i-15],18) ^ (w[i-15]>>>3);
+          const s1 = rotR(w[i-2],17) ^ rotR(w[i-2],19) ^ (w[i-2]>>>10);
+          w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
+        }
+        let [a,b,c,d,e,f,g,h] = [h0,h1,h2,h3,h4,h5,h6,h7];
+        for (let i = 0; i < 64; i++) {
+          const S1 = rotR(e,6) ^ rotR(e,11) ^ rotR(e,25);
+          const ch = (e & f) ^ (~e & g);
+          const temp1 = (h + S1 + ch + k[i] + w[i]) >>> 0;
+          const S0 = rotR(a,2) ^ rotR(a,13) ^ rotR(a,22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const temp2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + temp1) >>> 0;
+          d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+        }
+        h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0;
+        h4=(h4+e)>>>0; h5=(h5+f)>>>0; h6=(h6+g)>>>0; h7=(h7+h)>>>0;
+      }
+      return [h0,h1,h2,h3,h4,h5,h6,h7].map((x) => x.toString(16).padStart(8, "0")).join("");
+    }
+
+    async function syncBrandWalletToSupabase(brandId, asset, address, brandName, logoUrl) {
+      try {
+        const bId = brandId || getActiveBrandId();
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/managers?id=eq.${encodeURIComponent(bId)}`, {
+          method: "PATCH",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": "application/json",
+            "Prefer": "return=representation"
+          },
+          body: JSON.stringify({
+            deposit_asset: asset,
+            deposit_address: address,
+            ...(brandName ? { brand_name: brandName, name: brandName } : {}),
+            ...(logoUrl !== undefined ? { logo_url: logoUrl || null } : {})
+          })
+        });
+        return res.ok;
+      } catch (_e) {
+        return false;
+      }
+    }
+
+    async function hydrateBrandFromSupabase() {
+      try {
+        const bId = getActiveBrandId();
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/managers?id=eq.${encodeURIComponent(bId)}&select=*`, {
+          headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` }
+        });
+        if (!res.ok) return;
+        const rows = await res.json();
+        const mgr = Array.isArray(rows) ? rows[0] : null;
+        if (!mgr) return;
+        const db = loadDB();
+        db.brand = enforceLockedBrandLinks({
+          ...db.brand,
+          id: mgr.id || db.brand.id,
+          name: mgr.brand_name || mgr.name || db.brand.name,
+          logoUrl: mgr.logo_url || db.brand.logoUrl || "",
+          depositAsset: mgr.deposit_asset || db.brand.depositAsset || "USDT (TRC20)",
+          depositAddress: mgr.deposit_address || db.brand.depositAddress || ""
+        });
+        saveDB(db);
+        if (currentUser && currentUser.role !== "client") {
+          updateTopHeader(db);
+          loadOwnerForms();
+          syncDepositBrowserMeta();
+        }
+      } catch (_e) {}
     }
 
     function setAuthMode(mode) {
@@ -1393,7 +1586,7 @@
 
     function getAccessibleClients(db, user) {
       if (!user) return [];
-      if (user.role === "owner") return db.clients;
+      if (user.role === "owner" || user.role === "broker_owner" || user.role === "super_master") return db.clients;
       if (user.role === "admin_manager" || user.role === "sub_admin") {
         return db.clients.filter((c) => c.manager_id === user.manager_id);
       }
@@ -1409,7 +1602,7 @@
       document.getElementById("splashLogoGlyph").textContent = (db.brand.name || "M").charAt(0).toUpperCase();
       document.getElementById("splashBrandTitle").textContent = db.brand.name || "Metro Options";
       document.getElementById("splashTimeGreeting").textContent = `${greet} — App Starting`;
-      document.getElementById("splashStatusText").textContent = "Loading live market feed & P&L bridge...";
+      document.getElementById("splashStatusText").textContent = "Loading Supabase session, live feed & workspace...";
 
       const splash = document.getElementById("welcomeSplash");
       splash.style.display = "flex";
@@ -1421,30 +1614,60 @@
           splash.style.display = "none";
           if (typeof afterSplashFn === "function") afterSplashFn();
         }, 320);
-      }, 1000);
+      }, 900);
     }
 
-    document.getElementById("brandLoginForm").addEventListener("submit", (e) => {
+    document.getElementById("brandLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = (document.getElementById("loginEmailInp").value || "").trim().toLowerCase();
       const pass = document.getElementById("loginPassInp").value || "";
-      const db = loadDB();
+      const errEl = document.getElementById("loginErrorMsg");
+      errEl.textContent = "";
 
+      if (!email || !pass) {
+        errEl.textContent = "Please enter both email and password.";
+        return;
+      }
+
+      try {
+        const passwordHash = await sha256Hex(pass);
+        const sbUrl = `${SUPABASE_URL}/rest/v1/managers?email=eq.${encodeURIComponent(email)}&password_hash=eq.${encodeURIComponent(passwordHash)}&status=eq.active&select=*`;
+        const resp = await fetch(sbUrl, {
+          headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` }
+        });
+        if (resp.ok) {
+          const rows = await resp.json();
+          if (Array.isArray(rows) && rows.length > 0) {
+            const mgr = rows[0];
+            const role = mgr.role === "broker_owner" ? "owner" : (mgr.role || "owner");
+            activateSession({
+              id: mgr.id,
+              broker_id: mgr.broker_id || mgr.id,
+              role,
+              name: mgr.brand_name || mgr.name || email,
+              brand_name: mgr.brand_name || mgr.name || "Metro Options",
+              email: (mgr.email || email).toLowerCase(),
+              manager_id: mgr.manager_id || "ALL"
+            });
+            return;
+          }
+        }
+      } catch (_e) {}
+
+      const db = loadDB();
       const staff = db.users.find((u) => u.email.toLowerCase() === email && u.password === pass);
       if (staff) {
-        document.getElementById("loginErrorMsg").textContent = "";
         activateSession({ id: staff.id, role: staff.role, name: staff.name, email: staff.email, manager_id: staff.manager_id });
         return;
       }
 
       const cli = db.clients.find((c) => c.email.toLowerCase() === email && c.password === pass);
       if (cli) {
-        document.getElementById("loginErrorMsg").textContent = "";
         activateSession({ id: cli.id, role: "client", name: cli.name, email: cli.email, manager_id: cli.manager_id });
         return;
       }
 
-      document.getElementById("loginErrorMsg").textContent = "Invalid email or password.";
+      errEl.textContent = "Invalid email or password.";
     });
 
     document.getElementById("clientSignupForm").addEventListener("submit", (e) => {
@@ -1562,17 +1785,38 @@
     }
 
     function activateSession(userObj) {
-      currentUser = userObj;
-      try { localStorage.setItem(SESSION_KEY, JSON.stringify(userObj)); } catch (_e) {}
+      const normalized = {
+        ...userObj,
+        role: userObj.role === "broker_owner" ? "owner" : (userObj.role || "owner"),
+        email: String(userObj.email || "").trim().toLowerCase()
+      };
+      currentUser = normalized;
+      window.currentUser = normalized;
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(normalized));
+        localStorage.setItem("metro_active_user", JSON.stringify(normalized));
+        localStorage.setItem("broker_session", JSON.stringify(normalized));
+        if (normalized.broker_id || normalized.id) {
+          localStorage.setItem("activeBrokerId", normalized.broker_id || normalized.id);
+        }
+        syncChannel?.postMessage({ type: "session_updated", user: normalized });
+      } catch (_e) {}
+
       document.getElementById("authGateScreen").style.display = "none";
       document.getElementById("appRoot").style.display = "flex";
       applyDetectedCountryToSession();
       bootWorkspace();
+      hydrateBrandFromSupabase();
     }
 
     function logoutSession() {
       currentUser = null;
-      try { localStorage.removeItem(SESSION_KEY); } catch (_e) {}
+      window.currentUser = null;
+      try {
+        localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem("metro_active_user");
+        localStorage.removeItem("broker_session");
+      } catch (_e) {}
       document.getElementById("loginEmailInp").value = "";
       document.getElementById("loginPassInp").value = "";
       document.getElementById("appRoot").style.display = "none";
@@ -1605,7 +1849,8 @@
         switchTab("client-home");
         renderClientDashboard();
       } else {
-        document.getElementById("navMenuTitle").textContent = currentUser.role === "owner" ? "Owner Command" : "Staff Desk";
+        const isOwner = currentUser.role === "owner" || currentUser.role === "super_master";
+        document.getElementById("navMenuTitle").textContent = isOwner ? "Owner Command" : "Staff Desk";
         let html = `
           <button type="button" class="nav-item active" data-tab="overview"><span>Overview</span></button>
           <button type="button" class="nav-item" data-tab="desk"><span>Trading Desk & P/L</span><span class="badge">Live</span></button>
@@ -1614,7 +1859,7 @@
           <button type="button" class="nav-item" data-tab="fx"><span>200-Currency FX</span></button>
           <button type="button" class="nav-item" data-tab="hangout"><span>Hangout Chat</span></button>
         `;
-        if (currentUser.role === "owner") {
+        if (isOwner) {
           html += `
             <button type="button" class="nav-item" data-tab="payments"><span>Payment & Wallet</span></button>
             <button type="button" class="nav-item" data-tab="branding"><span>Brand Settings</span></button>
@@ -1622,8 +1867,9 @@
         }
         html += `<button type="button" class="nav-item" data-tab="settings"><span>Settings & Logout</span></button>`;
         navList.innerHTML = html;
-        document.getElementById("staffRegisterCard").style.display = currentUser.role === "owner" ? "block" : "none";
+        document.getElementById("staffRegisterCard").style.display = isOwner ? "block" : "none";
         bindNav();
+        document.getElementById("ovTradingPortalMount").innerHTML = buildOverviewTradingHTML();
         document.getElementById("boDeskMount").innerHTML = buildDeskHTML("bo");
         populateDeskClients();
         renderDirectoryTables();
@@ -1683,7 +1929,11 @@
       });
       document.getElementById("sidePanel")?.classList.remove("open");
 
-      if (tab === "desk") {
+      if (tab === "overview") {
+        const sym = document.getElementById("ov_chartSym")?.value || "EURUSD";
+        mountTV("ov_tvBox", getInstrumentBySym(sym).tv);
+        refreshStaffMetricsAndDesk();
+      } else if (tab === "desk") {
         const sym = document.getElementById("bo_chartSym")?.value || "EURUSD";
         mountTV("bo_tvBox", getInstrumentBySym(sym).tv);
         refreshStaffMetricsAndDesk();
@@ -1694,11 +1944,15 @@
         renderClientWithdraws();
       } else if (tab === "withdraws-staff") {
         renderStaffWithdraws();
+      } else if (tab === "payments") {
+        loadOwnerForms();
       } else if (tab === "fx") {
         calculateFxConversion();
       } else if (tab === "hangout") {
         populateHangoutFilter();
         renderHangoutChat();
+      } else if (tab === "settings") {
+        applyTheme();
       }
     }
 
@@ -1709,17 +1963,20 @@
     function updateTopHeader(db) {
       const roleMap = {
         owner: "Broker Owner",
+        super_master: "Super Master",
         admin_manager: `Admin Manager (${currentUser.manager_id})`,
         sub_admin: `Sub Admin (${currentUser.manager_id})`,
         client: "Client Terminal"
       };
-      document.getElementById("wlBrandName").textContent = db.brand.name;
+      const brandName = db.brand.name || currentUser.brand_name || "Metro Options";
+      document.getElementById("wlBrandName").textContent = brandName;
       document.getElementById("wlBrandName").style.color = db.brand.accentColor || "#fbbf24";
       document.getElementById("topRoleBadge").textContent = roleMap[currentUser.role] || currentUser.role;
-      document.getElementById("sideBrandName").textContent = db.brand.name;
+      document.getElementById("sideBrandName").textContent = brandName;
       document.getElementById("sideUserName").textContent = currentUser.name;
-      document.getElementById("sideUserRole").textContent = roleMap[currentUser.role];
-      document.getElementById("sideScopeLine").textContent = currentUser.role === "owner" ? "Scope: All Brand Clients" : `Team: ${currentUser.manager_id}`;
+      document.getElementById("sideUserRole").textContent = roleMap[currentUser.role] || currentUser.role;
+      const isOwner = currentUser.role === "owner" || currentUser.role === "super_master";
+      document.getElementById("sideScopeLine").textContent = isOwner ? "Scope: All Brand Clients" : `Team: ${currentUser.manager_id}`;
 
       const logoImg = document.getElementById("wlLogoImg");
       const logoFb = document.getElementById("wlLogoFallback");
@@ -1730,20 +1987,21 @@
       } else {
         logoImg.style.display = "none";
         logoFb.style.display = "flex";
-        logoFb.textContent = (db.brand.name || "M").charAt(0).toUpperCase();
+        logoFb.textContent = (brandName || "M").charAt(0).toUpperCase();
       }
     }
 
-    /* ================= DEPOSIT BROWSER PORTAL ================= */
+    /* ================= DEPOSIT BROWSER PORTAL (NO URL BAR / NO OPEN TAB) ================= */
     function getDepositPortalUrl(db, mode) {
-      if (mode === "nowpayments") return db.brand.nowPaymentsUrl || db.brand.changellyUrl || "https://nowpayments.io";
-      return db.brand.changellyUrl || "https://changelly.com/?ref_id=WiInkZbl2lfYDpcH";
+      db.brand = enforceLockedBrandLinks(db.brand);
+      if (mode === "nowpayments") return LOCKED_NOWPAYMENTS_URL;
+      return LOCKED_CHANGELLY_URL;
     }
 
     function syncDepositBrowserMeta() {
       const db = loadDB();
       document.getElementById("portalWalletAsset").textContent = db.brand.depositAsset || "USDT (TRC20)";
-      document.getElementById("portalWalletAddr").textContent = db.brand.depositAddress || "Set broker wallet in Payment & Wallet";
+      document.getElementById("portalWalletAddr").textContent = db.brand.depositAddress || "Set brand wallet in Payment & Wallet";
     }
 
     function toggleDepositBrowserPortal(open) {
@@ -1755,8 +2013,6 @@
       const db = loadDB();
       const url = getDepositPortalUrl(db, "changelly");
       syncDepositBrowserMeta();
-      document.getElementById("depositBrowserUrlDisp").textContent = url;
-      document.getElementById("depositBrowserExtLink").href = url;
       document.getElementById("depositBrowserIframe").src = url;
       panel.style.display = "block";
     }
@@ -1764,8 +2020,6 @@
     function switchBrowserTarget(mode) {
       const db = loadDB();
       const url = getDepositPortalUrl(db, mode);
-      document.getElementById("depositBrowserUrlDisp").textContent = url;
-      document.getElementById("depositBrowserExtLink").href = url;
       document.getElementById("depositBrowserIframe").src = url;
     }
 
@@ -1778,6 +2032,34 @@
       const addr = document.getElementById("portalWalletAddr").textContent;
       navigator.clipboard?.writeText(addr);
       showPopAlert("Wallet Copied", addr);
+    }
+
+    /* ================= OVERVIEW SCOPED TRADING PORTAL ================= */
+    function buildOverviewTradingHTML() {
+      const symOpts = INSTRUMENTS.map((i) => `<option value="${i.sym}">${i.sym} (${i.kind})</option>`).join("");
+      return `
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2>Overview Live Market & Quick Trade</h2>
+              <p class="sub">Trading portal scoped strictly inside Overview.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <select id="ov_chartSym" style="width:auto;font-weight:700;" onchange="onOverviewChartChange()">${symOpts}</select>
+              <span id="ov_livePx" style="font-family:monospace;font-weight:800;font-size:16px;color:var(--accent);">1.08500</span>
+            </div>
+          </div>
+          <div id="ov_tvBox" style="height:310px;border-radius:10px;overflow:hidden;border:1px solid var(--border-soft);"></div>
+        </div>
+      `;
+    }
+
+    function onOverviewChartChange() {
+      const sym = document.getElementById("ov_chartSym")?.value || "EURUSD";
+      const inst = getInstrumentBySym(sym);
+      const pxEl = document.getElementById("ov_livePx");
+      if (pxEl) pxEl.textContent = deskLivePrices[inst.sym].toFixed(inst.dec);
+      mountTV("ov_tvBox", inst.tv);
     }
 
     /* ================= STAFF / OWNER TRADING DESK & TARGETS ================= */
@@ -2011,10 +2293,17 @@
       const totalCap = clients.reduce((sum, c) => sum + getClientLiveCapital(db, c), 0);
 
       document.getElementById("balDisp").textContent = `$${totalCap.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      if (document.getElementById("ovScopeVal")) document.getElementById("ovScopeVal").textContent = currentUser.role === "owner" ? "ALL BRAND" : currentUser.manager_id;
+      const isOwner = currentUser.role === "owner" || currentUser.role === "super_master";
+      if (document.getElementById("ovScopeVal")) document.getElementById("ovScopeVal").textContent = isOwner ? "ALL BRAND" : currentUser.manager_id;
       if (document.getElementById("ovClientCount")) document.getElementById("ovClientCount").textContent = String(clients.length);
       if (document.getElementById("ovPosCount")) document.getElementById("ovPosCount").textContent = String(openPos.length);
       if (document.getElementById("ovPendingWithdraws")) document.getElementById("ovPendingWithdraws").textContent = String(pendingWd);
+
+      const ovSym = document.getElementById("ov_chartSym")?.value || "EURUSD";
+      const ovInst = getInstrumentBySym(ovSym);
+      if (document.getElementById("ov_livePx")) {
+        document.getElementById("ov_livePx").textContent = deskLivePrices[ovInst.sym].toFixed(ovInst.dec);
+      }
 
       const chartSym = document.getElementById("bo_chartSym")?.value || "EURUSD";
       const chartInst = getInstrumentBySym(chartSym);
@@ -2062,7 +2351,8 @@
 
     /* ================= DIRECTORY & STAFF / CLIENT REGISTRATION ================= */
     function registerStaffMember() {
-      if (currentUser.role !== "owner") return;
+      const isOwner = currentUser.role === "owner" || currentUser.role === "super_master";
+      if (!isOwner) return;
       const db = loadDB();
       const id = (document.getElementById("newStaffId").value || "").trim() || ("staff_" + Math.random().toString(36).slice(2, 6));
       const role = document.getElementById("newStaffRole").value;
@@ -2085,8 +2375,9 @@
 
     function registerNewClient() {
       const db = loadDB();
+      const isOwner = currentUser.role === "owner" || currentUser.role === "super_master";
       const id = (document.getElementById("newCliIdInput").value || "").trim() || ("cli_" + Math.random().toString(36).slice(2, 6));
-      const manager_id = currentUser.role === "owner" ? (document.getElementById("newCliMgrSelect").value || "mgr_a") : currentUser.manager_id;
+      const manager_id = isOwner ? (document.getElementById("newCliMgrSelect").value || "mgr_a") : currentUser.manager_id;
       const name = (document.getElementById("newCliNameInput").value || "").trim();
       const email = (document.getElementById("newCliEmailInput").value || "").trim().toLowerCase();
       const password = document.getElementById("newCliPasswordInput").value || "";
@@ -2113,24 +2404,25 @@
 
     function renderDirectoryTables() {
       const db = loadDB();
+      const isOwner = currentUser.role === "owner" || currentUser.role === "super_master";
       const managers = db.users.filter((u) => u.role === "admin_manager");
       const assignSel = document.getElementById("newCliMgrSelect");
       if (assignSel) {
-        assignSel.innerHTML = currentUser.role === "owner"
+        assignSel.innerHTML = isOwner
           ? managers.map((m) => `<option value="${m.manager_id}">${m.name} (${m.manager_id})</option>`).join("")
           : `<option value="${currentUser.manager_id}">${currentUser.manager_id}</option>`;
       }
 
       const filterSel = document.getElementById("filterMgrSelect");
       let clients = getAccessibleClients(db, currentUser);
-      if (currentUser.role === "owner" && filterSel) {
+      if (isOwner && filterSel) {
         const curVal = filterSel.value || "ALL";
         filterSel.innerHTML = `<option value="ALL">All Managers</option>` + managers.map((m) => `<option value="${m.manager_id}">${m.name}</option>`).join("");
         filterSel.value = curVal;
         if (curVal !== "ALL") clients = clients.filter((c) => c.manager_id === curVal);
       }
 
-      const canSeePass = currentUser.role === "owner" || currentUser.role === "admin_manager";
+      const canSeePass = isOwner || currentUser.role === "admin_manager";
       const tbody = document.getElementById("ownerClientsBody");
       if (!tbody) return;
       tbody.innerHTML = clients.map((c) => {
@@ -2513,22 +2805,28 @@
 
     /* ================= OWNER BRAND, BACKGROUND & PAYMENT PORTAL CONFIG ================= */
     function loadOwnerForms() {
-      if (currentUser.role !== "owner") return;
+      const isOwner = currentUser && (currentUser.role === "owner" || currentUser.role === "super_master");
+      if (!isOwner) return;
       const db = loadDB();
+      db.brand = enforceLockedBrandLinks(db.brand);
+      const activeBrandId = getActiveBrandId();
+
       document.getElementById("boBrandInp").value = db.brand.name;
       document.getElementById("boOwnerNameInp").value = currentUser.name;
       document.getElementById("boEmailInp").value = currentUser.email;
       document.getElementById("bo-logo-url").value = db.brand.logoUrl || "";
       document.getElementById("boColorInp").value = db.brand.accentColor || "#38bdf8";
 
-      document.getElementById("metro-broker-np-input").value = db.brand.nowPaymentsUrl || "";
+      document.getElementById("metro-broker-np-input").value = LOCKED_NOWPAYMENTS_URL;
+      document.getElementById("metro-cfg-changelly").value = LOCKED_CHANGELLY_URL;
+      document.getElementById("metro-cfg-brand-id").value = activeBrandId;
       document.getElementById("metro-cfg-asset").value = db.brand.depositAsset || "USDT (TRC20)";
       document.getElementById("metro-cfg-address").value = db.brand.depositAddress || "";
-      document.getElementById("metro-cfg-changelly").value = db.brand.changellyUrl || "https://changelly.com/?ref_id=WiInkZbl2lfYDpcH";
     }
 
-    function saveBrandSettings() {
-      if (currentUser.role !== "owner") return;
+    async function saveBrandSettings() {
+      const isOwner = currentUser && (currentUser.role === "owner" || currentUser.role === "super_master");
+      if (!isOwner) return;
       const db = loadDB();
       db.brand.name = (document.getElementById("boBrandInp").value || "").trim() || "Metro Options";
       db.brand.logoUrl = (document.getElementById("bo-logo-url").value || "").trim();
@@ -2545,7 +2843,8 @@
       }
       saveDB(db);
       updateTopHeader(db);
-      document.getElementById("boMsg").textContent = "Brand settings saved.";
+      await syncBrandWalletToSupabase(getActiveBrandId(), db.brand.depositAsset, db.brand.depositAddress, db.brand.name, db.brand.logoUrl);
+      document.getElementById("boMsg").textContent = "Brand settings saved & synced.";
     }
 
     function applyPortalBackground(src, label, msgText) {
@@ -2610,22 +2909,21 @@
       applyPortalBackground("", "Default Gradient", "Reset to default background.");
     });
 
-    document.getElementById("metro-broker-np-save")?.addEventListener("click", () => {
+    document.getElementById("metro-save-wallet-btn")?.addEventListener("click", async () => {
       const db = loadDB();
-      db.brand.nowPaymentsUrl = (document.getElementById("metro-broker-np-input").value || "").trim();
+      const asset = document.getElementById("metro-cfg-asset").value;
+      const address = (document.getElementById("metro-cfg-address").value || "").trim();
+      db.brand = enforceLockedBrandLinks({
+        ...db.brand,
+        depositAsset: asset,
+        depositAddress: address
+      });
       saveDB(db);
       syncDepositBrowserMeta();
-      document.getElementById("metro-broker-np-status").textContent = "NOWPayments link saved.";
-    });
-
-    document.getElementById("metro-save-wallet-btn")?.addEventListener("click", () => {
-      const db = loadDB();
-      db.brand.depositAsset = document.getElementById("metro-cfg-asset").value;
-      db.brand.depositAddress = (document.getElementById("metro-cfg-address").value || "").trim();
-      db.brand.changellyUrl = (document.getElementById("metro-cfg-changelly").value || "").trim();
-      saveDB(db);
-      syncDepositBrowserMeta();
-      document.getElementById("metro-owner-wallet-status").textContent = "Broker deposit wallet & portal link updated.";
+      const synced = await syncBrandWalletToSupabase(getActiveBrandId(), asset, address);
+      document.getElementById("metro-owner-wallet-status").textContent = synced
+        ? "Brand receiving wallet saved & synced with Supabase (master links locked)."
+        : "Brand receiving wallet saved locally & synced across tabs (master links locked).";
     });
 
     function mountTV(containerId, tvSymbol) {
@@ -2648,13 +2946,62 @@
     function applyTheme(mode) {
       const chosen = mode || localStorage.getItem(THEME_KEY) || "dark";
       localStorage.setItem(THEME_KEY, chosen);
-      document.body.classList.remove("theme-light", "theme-dim");
+      document.body.classList.remove("theme-light", "theme-dim", "theme-glamour");
       if (chosen === "light") document.body.classList.add("theme-light");
       if (chosen === "dim") document.body.classList.add("theme-dim");
+      if (chosen === "glamour") document.body.classList.add("theme-glamour");
       document.querySelectorAll(".theme-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.getAttribute("data-theme") === chosen);
       });
     }
+
+    function readSavedSession() {
+      const keys = [SESSION_KEY, "metro_active_user", "broker_session"];
+      for (const k of keys) {
+        try {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (parsed && (parsed.id || parsed.email || parsed.broker_id)) {
+            return {
+              ...parsed,
+              id: parsed.id || parsed.broker_id || "own_01",
+              role: parsed.role === "broker_owner" ? "owner" : (parsed.role || "owner"),
+              name: parsed.name || parsed.brand_name || parsed.email || "Broker Owner",
+              email: String(parsed.email || "").trim().toLowerCase(),
+              manager_id: parsed.manager_id || "ALL"
+            };
+          }
+        } catch (_e) {}
+      }
+      return null;
+    }
+
+    window.addEventListener("storage", (e) => {
+      if ([SESSION_KEY, "metro_active_user", "broker_session", STORAGE_KEY, THEME_KEY].includes(e.key)) {
+        applyTheme();
+        if (currentUser) {
+          const db = loadDB();
+          updateTopHeader(db);
+          syncDepositBrowserMeta();
+          if (currentUser.role === "client") renderClientDashboard();
+          else refreshStaffMetricsAndDesk();
+        }
+      }
+    });
+
+    syncChannel?.addEventListener("message", (ev) => {
+      if (!ev?.data) return;
+      if (ev.data.type === "session_updated" && ev.data.user && !currentUser) {
+        activateSession(ev.data.user);
+      } else if (ev.data.type === "db_updated" && currentUser) {
+        const db = loadDB();
+        updateTopHeader(db);
+        syncDepositBrowserMeta();
+        if (currentUser.role === "client") renderClientDashboard();
+        else refreshStaffMetricsAndDesk();
+      }
+    });
 
     (function initAppBoot() {
       applyTheme();
@@ -2665,1950 +3012,166 @@
       document.getElementById("gateBrandTitle").textContent = db.brand.name;
 
       runWelcomeSplash(() => {
-        try {
-          const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-          if (saved && saved.id && saved.role) {
-            activateSession(saved);
-            return;
-          }
-        } catch (_e) {}
+        const saved = readSavedSession();
+        if (saved) {
+          activateSession(saved);
+          return;
+        }
         document.getElementById("authGateScreen").style.display = "flex";
       });
     })();
   </script>
-<script>
-(async function initFirstTimeBrokerSetup() {
-  const SUPABASE_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
 
-  const headers = {
-    "apikey": SUPABASE_PUBLISHABLE_KEY,
-    "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-    "Content-Type": "application/json",
-    "Prefer": "return=representation"
-  };
-
-  const params = new URLSearchParams(window.location.search);
-  const brokerId = (params.get("broker") || "").trim();
-  const token = (params.get("token") || "").trim();
-
-  if (!brokerId || !token) return;
-
-  async function hashPass(text) {
-    const enc = new TextEncoder().encode(text);
-    const buf = await crypto.subtle.digest("SHA-256", enc);
-    return Array.from(new Uint8Array(buf))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
-  }
-
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/managers?id=eq.${encodeURIComponent(brokerId)}&setup_token=eq.${encodeURIComponent(token)}&select=*`,
-    { headers }
-  );
-  const rows = res.ok ? await res.json() : [];
-  const broker = rows[0];
-
-  if (!broker || broker.status !== "pending_setup") return;
-
-  document.body.innerHTML = `
-    <div style="max-width:460px;margin:48px auto;padding:24px;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:sans-serif;border:1px solid #1e293b;">
-      <h2 style="margin-top:0;">Set Up Your Broker Portal</h2>
-      <p style="color:#94a3b8;font-size:14px;">Email: <strong id="ftEmailText"></strong></p>
-      <form id="firstTimeSetupForm" style="display:flex;flex-direction:column;gap:12px;">
-        <label style="font-size:13px;">
-          Brand Name
-          <input id="ftBrandInp" type="text" required
-            style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
-        </label>
-        <label style="font-size:13px;">
-          Logo URL (optional)
-          <input id="ftLogoUrlInp" type="url" placeholder="https://example.com/logo.png"
-            style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
-        </label>
-        <label style="font-size:13px;">
-          Or Upload Logo File (optional)
-          <input id="ftLogoFileInp" type="file" accept="image/*" style="margin-top:6px;color:#cbd5e1;" />
-        </label>
-        <label style="font-size:13px;">
-          Create Password (min 6 chars)
-          <input id="ftPassInp" type="password" required minlength="6" placeholder="Create your password"
-            style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
-        </label>
-        <button type="submit" style="margin-top:6px;padding:12px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">
-          Save & Continue
-        </button>
-      </form>
-      <div id="ftSetupMsg" style="margin-top:10px;font-size:13px;color:#f87171;"></div>
-    </div>
-  `;
-
-  document.getElementById("ftEmailText").textContent = broker.email || "";
-  document.getElementById("ftBrandInp").value = broker.brand_name || broker.name || "";
-
-  let uploadedLogo = "";
-  document.getElementById("ftLogoFileInp").addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      uploadedLogo = String(reader.result || "");
-      document.getElementById("ftLogoUrlInp").value = "";
+  <script>
+  (async function initFirstTimeBrokerSetup() {
+    const headers = {
+      "apikey": SUPABASE_KEY,
+      "Authorization": `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": "application/json",
+      "Prefer": "return=representation"
     };
-    reader.readAsDataURL(file);
-  });
 
-  document.getElementById("firstTimeSetupForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const msgEl = document.getElementById("ftSetupMsg");
-    const brandName = document.getElementById("ftBrandInp").value.trim();
-    const logoUrl = uploadedLogo || document.getElementById("ftLogoUrlInp").value.trim() || null;
-    const password = document.getElementById("ftPassInp").value;
+    const params = new URLSearchParams(window.location.search);
+    const brokerId = (params.get("broker") || "").trim();
+    const token = (params.get("token") || "").trim();
 
-    if (!brandName || password.length < 6) {
-      msgEl.textContent = "Please enter a brand name and a password of at least 6 characters.";
-      return;
-    }
+    if (!brokerId || !token) return;
 
-    const passwordHash = await hashPass(password);
-    const patchRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/managers?id=eq.${encodeURIComponent(broker.id)}&setup_token=eq.${encodeURIComponent(token)}`,
-      {
-        method: "PATCH",
-        headers,
-        body: JSON.stringify({
-          name: brandName,
-          brand_name: brandName,
-          logo_url: logoUrl,
-          password_hash: passwordHash,
-          status: "active",
-          setup_token: null
-        })
-      }
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/managers?id=eq.${encodeURIComponent(brokerId)}&setup_token=eq.${encodeURIComponent(token)}&select=*`,
+      { headers }
     );
+    const rows = res.ok ? await res.json() : [];
+    const broker = rows[0];
 
-    if (!patchRes.ok) {
-      msgEl.textContent = "Could not save your setup. Please try again.";
-      return;
-    }
+    if (!broker || broker.status !== "pending_setup") return;
 
-    alert("Setup saved! Reloading your broker portal...");
-   const ownerObj = { id: broker.id, broker_id: broker.id, role: "owner", name: brandName, brand_name: brandName, email: broker.email, logo_url: logoUrl };
-localStorage.setItem("broker_session", JSON.stringify(ownerObj));
-localStorage.setItem("metro_active_user", JSON.stringify(ownerObj));
-if (typeof loadDB === "function" && typeof saveDB === "function") {
-  const db = loadDB();
-  db.brand = Object.assign(db.brand || {}, { id: broker.id, name: brandName, logoUrl: logoUrl || "" });
-  db.users = [{ id: broker.id, role: "owner", name: brandName, email: broker.email, password: password }];
-  saveDB(db);
-}
-    window.location.href = `${window.location.pathname}?broker=${encodeURIComponent(broker.id)}`;
-  });
-})();
-</script>
-<script>
-(async function initFirstTimeBrokerSetup() {
-  const SUPABASE_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
+    document.body.innerHTML = `
+      <div style="max-width:460px;margin:48px auto;padding:24px;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:sans-serif;border:1px solid #1e293b;">
+        <h2 style="margin-top:0;">Set Up Your Broker Portal</h2>
+        <p style="color:#94a3b8;font-size:14px;">Email: <strong id="ftEmailText"></strong></p>
+        <form id="firstTimeSetupForm" style="display:flex;flex-direction:column;gap:12px;">
+          <label style="font-size:13px;">
+            Brand Name
+            <input id="ftBrandInp" type="text" required
+              style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
+          </label>
+          <label style="font-size:13px;">
+            Logo URL (optional)
+            <input id="ftLogoUrlInp" type="url" placeholder="https://example.com/logo.png"
+              style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
+          </label>
+          <label style="font-size:13px;">
+            Or Upload Logo File (optional)
+            <input id="ftLogoFileInp" type="file" accept="image/*" style="margin-top:6px;color:#cbd5e1;" />
+          </label>
+          <label style="font-size:13px;">
+            Create Password (min 6 chars)
+            <input id="ftPassInp" type="password" required minlength="6" placeholder="Create your password"
+              style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
+          </label>
+          <button type="submit" style="margin-top:6px;padding:12px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">
+            Save & Continue
+          </button>
+        </form>
+        <div id="ftSetupMsg" style="margin-top:10px;font-size:13px;color:#f87171;"></div>
+      </div>
+    `;
 
-  const headers = {
-    "apikey": SUPABASE_PUBLISHABLE_KEY,
-    "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-    "Content-Type": "application/json",
-    "Prefer": "return=representation"
-  };
+    document.getElementById("ftEmailText").textContent = broker.email || "";
+    document.getElementById("ftBrandInp").value = broker.brand_name || broker.name || "";
 
-  const params = new URLSearchParams(window.location.search);
-  const brokerId = (params.get("broker") || "").trim();
-  const token = (params.get("token") || "").trim();
-
-  if (!brokerId || !token) return;
-
-  async function hashPass(text) {
-    const enc = new TextEncoder().encode(text);
-    const buf = await crypto.subtle.digest("SHA-256", enc);
-    return Array.from(new Uint8Array(buf))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
-  }
-
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/managers?id=eq.${encodeURIComponent(brokerId)}&setup_token=eq.${encodeURIComponent(token)}&select=*`,
-    { headers }
-  );
-  const rows = res.ok ? await res.json() : [];
-  const broker = rows[0];
-
-  if (!broker || broker.status !== "pending_setup") return;
-
-  document.body.innerHTML = `
-    <div style="max-width:460px;margin:48px auto;padding:24px;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:sans-serif;border:1px solid #1e293b;">
-      <h2 style="margin-top:0;">Set Up Your Broker Portal</h2>
-      <p style="color:#94a3b8;font-size:14px;">Email: <strong id="ftEmailText"></strong></p>
-      <form id="firstTimeSetupForm" style="display:flex;flex-direction:column;gap:12px;">
-        <label style="font-size:13px;">
-          Brand Name
-          <input id="ftBrandInp" type="text" required
-            style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
-        </label>
-        <label style="font-size:13px;">
-          Logo URL (optional)
-          <input id="ftLogoUrlInp" type="url" placeholder="https://example.com/logo.png"
-            style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
-        </label>
-        <label style="font-size:13px;">
-          Or Upload Logo File (optional)
-          <input id="ftLogoFileInp" type="file" accept="image/*" style="margin-top:6px;color:#cbd5e1;" />
-        </label>
-        <label style="font-size:13px;">
-          Create Password (min 6 chars)
-          <input id="ftPassInp" type="password" required minlength="6" placeholder="Create your password"
-            style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
-        </label>
-        <button type="submit" style="margin-top:6px;padding:12px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">
-          Save & Continue
-        </button>
-      </form>
-      <div id="ftSetupMsg" style="margin-top:10px;font-size:13px;color:#f87171;"></div>
-    </div>
-  `;
-
-  document.getElementById("ftEmailText").textContent = broker.email || "";
-  document.getElementById("ftBrandInp").value = broker.brand_name || broker.name || "";
-
-  let uploadedLogo = "";
-  document.getElementById("ftLogoFileInp").addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      uploadedLogo = String(reader.result || "");
-      document.getElementById("ftLogoUrlInp").value = "";
-    };
-    reader.readAsDataURL(file);
-  });
-
-  document.getElementById("firstTimeSetupForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const msgEl = document.getElementById("ftSetupMsg");
-    const brandName = document.getElementById("ftBrandInp").value.trim();
-    const logoUrl = uploadedLogo || document.getElementById("ftLogoUrlInp").value.trim() || null;
-    const password = document.getElementById("ftPassInp").value;
-
-    if (!brandName || password.length < 6) {
-      msgEl.textContent = "Please enter a brand name and a password of at least 6 characters.";
-      return;
-    }
-
-    const passwordHash = await hashPass(password);
-    const patchRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/managers?id=eq.${encodeURIComponent(broker.id)}&setup_token=eq.${encodeURIComponent(token)}`,
-      {
-        method: "PATCH",
-        headers,
-        body: JSON.stringify({
-          name: brandName,
-          brand_name: brandName,
-          logo_url: logoUrl,
-          password_hash: passwordHash,
-          status: "active",
-          setup_token: null
-        })
-      }
-    );
-
-    if (!patchRes.ok) {
-      msgEl.textContent = "Could not save your setup. Please try again.";
-      return;
-    }
-
-    const updatedRows = await patchRes.json().catch(() => []);
-    const savedManager = (Array.isArray(updatedRows) && updatedRows[0]) || {
-      ...broker,
-      name: brandName,
-      brand_name: brandName,
-      logo_url: logoUrl,
-      password_hash: passwordHash,
-      status: "active",
-      setup_token: null
-    };
-
-    const ownerObj = {
-      ...savedManager,
-      id: broker.id,
-      broker_id: broker.id,
-      role: broker.role || "broker_owner",
-      name: brandName,
-      brand_name: brandName,
-      email: broker.email,
-      logo_url: logoUrl,
-      status: "active"
-    };
-
-    localStorage.setItem("broker_session", JSON.stringify(ownerObj));
-    localStorage.setItem("metro_active_user", JSON.stringify(ownerObj));
-    localStorage.setItem("activeBrokerId", broker.id);
-
-    if (typeof loadDB === "function" && typeof saveDB === "function") {
-      const db = loadDB();
-      db.brand = Object.assign(db.brand || {}, { id: broker.id, name: brandName, logoUrl: logoUrl || "" });
-      db.users = [{ id: broker.id, role: ownerObj.role, name: brandName, email: broker.email, password: password }];
-      saveDB(db);
-    }
-
-    alert("Setup saved! Reloading your broker portal...");
-    window.location.href = `${window.location.pathname}?broker=${encodeURIComponent(broker.id)}`;
-  });
-})();
-</script>
-<script>
-(async function initFirstTimeBrokerSetup() {
-  const SUPABASE_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
-
-  const headers = {
-    "apikey": SUPABASE_PUBLISHABLE_KEY,
-    "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-    "Content-Type": "application/json",
-    "Prefer": "return=representation"
-  };
-
-  const params = new URLSearchParams(window.location.search);
-  const brokerId = (params.get("broker") || "").trim();
-  const token = (params.get("token") || "").trim();
-
-  if (!brokerId || !token) return;
-
-  async function hashPass(text) {
-    const enc = new TextEncoder().encode(text);
-    const buf = await crypto.subtle.digest("SHA-256", enc);
-    return Array.from(new Uint8Array(buf))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
-  }
-
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/managers?id=eq.${encodeURIComponent(brokerId)}&setup_token=eq.${encodeURIComponent(token)}&select=*`,
-    { headers }
-  );
-  const rows = res.ok ? await res.json() : [];
-  const broker = rows[0];
-
-  if (!broker || broker.status !== "pending_setup") return;
-
-  document.body.innerHTML = `
-    <div style="max-width:460px;margin:48px auto;padding:24px;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:sans-serif;border:1px solid #1e293b;">
-      <h2 style="margin-top:0;">Set Up Your Broker Portal</h2>
-      <p style="color:#94a3b8;font-size:14px;">Email: <strong id="ftEmailText"></strong></p>
-      <form id="firstTimeSetupForm" style="display:flex;flex-direction:column;gap:12px;">
-        <label style="font-size:13px;">
-          Brand Name
-          <input id="ftBrandInp" type="text" required
-            style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
-        </label>
-        <label style="font-size:13px;">
-          Logo URL (optional)
-          <input id="ftLogoUrlInp" type="url" placeholder="https://example.com/logo.png"
-            style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
-        </label>
-        <label style="font-size:13px;">
-          Or Upload Logo File (optional)
-          <input id="ftLogoFileInp" type="file" accept="image/*" style="margin-top:6px;color:#cbd5e1;" />
-        </label>
-        <label style="font-size:13px;">
-          Create Password (min 6 chars)
-          <input id="ftPassInp" type="password" required minlength="6" placeholder="Create your password"
-            style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
-        </label>
-        <button type="submit" style="margin-top:6px;padding:12px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">
-          Save & Continue
-        </button>
-      </form>
-      <div id="ftSetupMsg" style="margin-top:10px;font-size:13px;color:#f87171;"></div>
-    </div>
-  `;
-
-  document.getElementById("ftEmailText").textContent = broker.email || "";
-  document.getElementById("ftBrandInp").value = broker.brand_name || broker.name || "";
-
-  let uploadedLogo = "";
-  document.getElementById("ftLogoFileInp").addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      uploadedLogo = String(reader.result || "");
-      document.getElementById("ftLogoUrlInp").value = "";
-    };
-    reader.readAsDataURL(file);
-  });
-
-  document.getElementById("firstTimeSetupForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const msgEl = document.getElementById("ftSetupMsg");
-    const brandName = document.getElementById("ftBrandInp").value.trim();
-    const logoUrl = uploadedLogo || document.getElementById("ftLogoUrlInp").value.trim() || null;
-    const password = document.getElementById("ftPassInp").value;
-
-    if (!brandName || password.length < 6) {
-      msgEl.textContent = "Please enter a brand name and a password of at least 6 characters.";
-      return;
-    }
-
-    const passwordHash = await hashPass(password);
-    const normalizedEmail = String(broker.email || "").trim().toLowerCase();
-
-    const patchRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/managers?id=eq.${encodeURIComponent(broker.id)}&setup_token=eq.${encodeURIComponent(token)}`,
-      {
-        method: "PATCH",
-        headers,
-        body: JSON.stringify({
-          email: normalizedEmail,
-          name: brandName,
-          brand_name: brandName,
-          logo_url: logoUrl,
-          password_hash: passwordHash,
-          status: "active",
-          setup_token: null
-        })
-      }
-    );
-
-    if (!patchRes.ok) {
-      msgEl.textContent = "Could not save your setup. Please try again.";
-      return;
-    }
-
-    const updatedRows = await patchRes.json().catch(() => []);
-    const savedManager = (Array.isArray(updatedRows) && updatedRows[0]) || {
-      ...broker,
-      email: normalizedEmail,
-      name: brandName,
-      brand_name: brandName,
-      logo_url: logoUrl,
-      password_hash: passwordHash,
-      status: "active",
-      setup_token: null
-    };
-
-    const ownerObj = {
-      ...savedManager,
-      id: broker.id,
-      broker_id: broker.broker_id || broker.id,
-      role: broker.role || "broker_owner",
-      name: brandName,
-      brand_name: brandName,
-      email: normalizedEmail,
-      logo_url: logoUrl,
-      status: "active"
-    };
-
-    localStorage.setItem("broker_session", JSON.stringify(ownerObj));
-    localStorage.setItem("metro_active_user", JSON.stringify(ownerObj));
-    localStorage.setItem("activeBrokerId", ownerObj.broker_id);
-
-    if (typeof loadDB === "function" && typeof saveDB === "function") {
-      const db = loadDB();
-      db.brand = Object.assign(db.brand || {}, { id: broker.id, name: brandName, logoUrl: logoUrl || "" });
-      db.users = [{ id: broker.id, role: ownerObj.role, name: brandName, email: normalizedEmail, password: password }];
-      saveDB(db);
-    }
-
-    alert("Setup saved! Reloading your broker portal...");
-    window.location.href = `${window.location.pathname}?broker=${encodeURIComponent(broker.id)}`;
-  });
-})();
-</script>
-<script>
-(() => {
-  const SUPABASE_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
-
-  const ROLE_ROUTES = {
-    super_master: "super-master.html",
-    broker_owner: (id) => `broker-owner.html?broker=${encodeURIComponent(id)}`,
-    admin_manager: (id) => `admin-manager.html?broker=${encodeURIComponent(id)}`,
-    sub_admin: (id) => `sub-admin.html?broker=${encodeURIComponent(id)}`
-  };
-
-// Pure-JS SHA-256 fallback for browsers/contexts where crypto.subtle is unavailable
-  function sha256FallbackHex(str) {
-    function rotr(n, x) { return (x >>> n) | (x << (32 - n)); }
-    const k = [
-      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
-    ];
-    const utf8 = unescape(encodeURIComponent(String(str ?? "")));
-    const len = utf8.length;
-    const words = [];
-    for (let i = 0; i < len; i++) {
-      words[i >> 2] |= utf8.charCodeAt(i) << ((3 - (i & 3)) * 8);
-    }
-    words[len >> 2] |= 0x80 << ((3 - (len & 3)) * 8);
-    words[(((len + 8) >> 6) << 4) + 15] = len * 8;
-
-    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
-    let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
-
-    const w = new Array(64);
-    for (let i = 0; i < words.length; i += 16) {
-      for (let t = 0; t < 16; t++) w[t] = words[i + t] | 0;
-      for (let t = 16; t < 64; t++) {
-        const s0 = rotr(7, w[t - 15]) ^ rotr(18, w[t - 15]) ^ (w[t - 15] >>> 3);
-        const s1 = rotr(17, w[t - 2]) ^ rotr(19, w[t - 2]) ^ (w[t - 2] >>> 10);
-        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
-      }
-      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
-      for (let t = 0; t < 64; t++) {
-        const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
-        const ch = (e & f) ^ (~e & g);
-        const temp1 = (h + S1 + ch + k[t] + w[t]) | 0;
-        const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
-        const maj = (a & b) ^ (a & c) ^ (b & c);
-        const temp2 = (S0 + maj) | 0;
-        h = g; g = f; f = e; e = (d + temp1) | 0;
-        d = c; c = b; b = a; a = (temp1 + temp2) | 0;
-      }
-      h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
-      h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
-    }
-    return [h0, h1, h2, h3, h4, h5, h6, h7]
-      .map((n) => (n >>> 0).toString(16).padStart(8, "0"))
-      .join("");
-  }
-
-  async function sha256Hex(text) {
-    const clean = String(text ?? "");
-    try {
-      if (window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") {
-        const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(clean));
-        return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-      }
-    } catch (_) {}
-    return sha256FallbackHex(clean);
-  }
-
-  function readActiveBrokerSession() {
-    const keys = ["metro_active_user", "broker_session"];
-    for (const k of keys) {
-      try {
-        const raw = localStorage.getItem(k);
-        if (!raw) continue;
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object") return parsed;
-      } catch (_) {}
-    }
-    return null;
-  }
-
-  function applyBrokerBrandAndLabels(activeUser) {
-    if (!activeUser || typeof activeUser !== "object") return;
-    const brandLabel = String(activeUser.brand_name || activeUser.name || "").trim();
-    if (brandLabel) {
-      document.title = `${brandLabel} - Brand Trading & Client Portal`;
-      [
-        "uiBrandName",
-        "sideBrandName",
-        "splashBrandTitle",
-        "gateBrandTitle",
-        "brandTitle",
-        "headerBrandName",
-        "topBrandName",
-        "wlBrandName"
-      ].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = brandLabel;
-      });
-
-      document.querySelectorAll('[id^="wlBrand"]').forEach((el) => {
-        if (el.children.length === 0) el.textContent = brandLabel;
-      });
-
-      document.querySelectorAll("header *, nav *, .topbar *, .brand-name, .portal-title").forEach((el) => {
-        if (el.children.length === 0 && ["Metro Options", "New Broker"].includes((el.textContent || "").trim())) {
-          el.textContent = brandLabel;
-        }
-      });
-
-      const brandInp = document.getElementById("boBrandInp");
-      if (brandInp && !brandInp.value) brandInp.value = brandLabel;
-    }
-
-    const displayEmail = String(activeUser.email || activeUser.name || "").trim();
-    const displayRole = String(activeUser.role || "").trim();
-    document.querySelectorAll("span, div, p, small, label").forEach((el) => {
-      if (el.children.length !== 0) return;
-      const txt = (el.textContent || "").trim();
-      if (/^User:\s*-?$/i.test(txt) && displayEmail) {
-        el.textContent = `User: ${displayEmail}`;
-      } else if (/^Role:\s*-?$/i.test(txt) && displayRole) {
-        el.textContent = `Role: ${displayRole}`;
-      }
-    });
-  }
-
-  function closeMobileDrawerAndBackdrops() {
-    if (window.innerWidth > 900) return;
-    const sidePanel = document.getElementById("sidePanel");
-    if (sidePanel) {
-      sidePanel.classList.remove("open", "active", "show");
-      sidePanel.style.removeProperty("transform");
-    }
-
-    [
-      "sideBackdrop",
-      "sidebarBackdrop",
-      "mobileBackdrop",
-      "drawerOverlay",
-      "navOverlay"
-    ].forEach((id) => {
-      const ov = document.getElementById(id);
-      if (ov) {
-        ov.classList.remove("open", "active", "show");
-        ov.style.setProperty("display", "none", "important");
-        ov.style.setProperty("pointer-events", "none", "important");
-      }
-    });
-
-    document.querySelectorAll(".sidebar-backdrop, .mobile-backdrop, .drawer-backdrop").forEach((ov) => {
-      ov.classList.remove("open", "active", "show");
-      ov.style.setProperty("display", "none", "important");
-      ov.style.setProperty("pointer-events", "none", "important");
-    });
-
-    document.querySelectorAll("[id*='backdrop'], [id*='Backdrop'], [class*='backdrop']").forEach((el) => {
-      el.classList.remove("open", "active", "show");
-      el.style.setProperty("display", "none", "important");
-      el.style.setProperty("pointer-events", "none", "important");
-    });
-  }
-
-  function enforceBrokerOwnerSidebarLock() {
-    const activeUser = readActiveBrokerSession();
-    if (!activeUser || !activeUser.role) return;
-
-    applyBrokerBrandAndLabels(activeUser);
-
-    const roleNorm = String(activeUser.role).trim().toUpperCase().replace(/\s+/g, "_");
-    const isBrokerOwner = roleNorm.includes("BROKER") || roleNorm.includes("OWNER");
-    if (!isBrokerOwner) return;
-
-    document.querySelectorAll(
-      "aside a, aside button, aside li, nav a, nav button, nav li, [id*='side'] a, [id*='side'] button, [id*='side'] li, [id*='nav'] a, [id*='nav'] button, [id*='nav'] li"
-    ).forEach((item) => {
-      if (!(item.textContent || "").trim()) return;
-      item.hidden = false;
-      item.classList.remove("hidden", "d-none", "role-hidden", "restricted", "disabled", "is-hidden");
-      item.style.removeProperty("display");
-      item.style.removeProperty("visibility");
-      item.style.removeProperty("opacity");
-      item.style.removeProperty("pointer-events");
-    });
-
-    document.querySelectorAll("aside *, nav *, [id*='side'] *, [id*='nav'] *").forEach((el) => {
-      if (el.children.length === 0 && /^STAFF DESK$/i.test((el.textContent || "").trim())) {
-        el.textContent = "OWNER COMMAND";
-      }
-    });
-  }
-
- function revealDashboardIfAuthenticated() {
-    const activeUser = readActiveBrokerSession();
-    if (!activeUser) return false;
-
-    try {
-      const normalized = {
-        ...activeUser,
-        role: activeUser.role || "broker_owner",
-        email: activeUser.email ? String(activeUser.email).trim().toLowerCase() : activeUser.email
+    let uploadedLogo = "";
+    document.getElementById("ftLogoFileInp").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedLogo = String(reader.result || "");
+        document.getElementById("ftLogoUrlInp").value = "";
       };
-      const serialized = JSON.stringify(normalized);
-      if (!localStorage.getItem("metro_active_user")) localStorage.setItem("metro_active_user", serialized);
-      if (!localStorage.getItem("broker_session")) localStorage.setItem("broker_session", serialized);
-
-      const brandText = String(normalized.brand_name || normalized.name || "").trim();
-      if (brandText) {
-        ["uiBrandName", "sideBrandName", "headerBrandName", "topBrandName", "wlBrandName"].forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) el.textContent = brandText;
-        });
-      }
-
-      const sideUser = document.getElementById("sideUserName");
-      if (sideUser && normalized.email) sideUser.textContent = normalized.email;
-
-      const sideRole = document.getElementById("sideUserRole");
-      if (sideRole && normalized.role) sideRole.textContent = normalized.role;
-
-      const navTitle = document.getElementById("navMenuTitle");
-      if (navTitle) navTitle.textContent = "OWNER COMMAND";
-
-      const navList = document.getElementById("dynamicNavList");
-      if (navList && navList.children.length === 0) {
-        const items = [
-          { label: "Overview", view: "view-overview" },
-          { label: "Trading Desk & P/L", view: "view-trading", badge: "Live" },
-          { label: "Clients & Staff", view: "view-clients" },
-          { label: "Withdraw Requests", view: "view-withdrawals" },
-          { label: "200-Currency FX", view: "view-fx" },
-          { label: "Hangout Chat", view: "view-chat" },
-          { label: "Payment & Wallet", view: "view-payments" },
-          { label: "Brand Settings", view: "view-brand" },
-          { label: "Settings & Logout", action: "logout" }
-        ];
-        items.forEach((item, i) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = i === 0 ? "nav-item active" : "nav-item";
-          btn.style.cssText =
-            "width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin:4px 0;background:transparent;border:none;border-radius:8px;color:inherit;text-align:left;cursor:pointer;font-size:14px;";
-
-          const span = document.createElement("span");
-          span.textContent = item.label;
-          btn.appendChild(span);
-
-          if (item.badge) {
-            const badge = document.createElement("span");
-            badge.textContent = item.badge;
-            badge.style.cssText =
-              "font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(59,130,246,0.2);color:#93c5fd;";
-            btn.appendChild(badge);
-          }
-
-          btn.addEventListener("click", () => {
-            if (item.action === "logout") {
-              localStorage.removeItem("metro_active_user");
-              localStorage.removeItem("broker_session");
-              location.reload();
-              return;
-            }
-            navList.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
-            btn.classList.add("active");
-            const target = item.view ? document.getElementById(item.view) : null;
-            if (target) {
-              document.querySelectorAll('[id^="view-"]').forEach((v) => v.style.setProperty("display", "none", "important"));
-              target.style.setProperty("display", "block", "important");
-            }
-          });
-          navList.appendChild(btn);
-        });
-      }
-    } catch (_) {}
-
-    applyBrokerBrandAndLabels(activeUser);
-
-    const splash = document.getElementById("welcomeSplash");
-    if (splash) splash.style.setProperty("display", "none", "important");
-
-    closeMobileDrawerAndBackdrops();
-    enforceBrokerOwnerSidebarLock();
-
-    const gate = document.getElementById("authGateScreen");
-    const appRoot = document.getElementById("appRoot");
-    if (gate) gate.style.setProperty("display", "none", "important");
-    if (appRoot) appRoot.style.setProperty("display", "block", "important");
-
-    const activeView = document.querySelector('[id^="view-"][style*="display: block"], [id^="view-"][style*="display:block"]');
-    const overview = document.getElementById("view-overview");
-    if (!activeView && overview) {
-      overview.style.setProperty("display", "block", "important");
-    }
-   try {
-      const rawSession = localStorage.getItem("metro_active_user") || localStorage.getItem("broker_session");
-      if (rawSession) {
-        const sess = JSON.parse(rawSession);
-        if (sess && typeof sess === "object") {
-          if (!sess.role) sess.role = "broker_owner";
-          if (sess.email) sess.email = String(sess.email).trim().toLowerCase();
-          const synced = JSON.stringify(sess);
-          localStorage.setItem("metro_active_user", synced);
-          localStorage.setItem("broker_session", synced);
-
-          const brandText = String(sess.brand_name || sess.name || "").trim();
-          if (brandText) {
-            ["uiBrandName", "sideBrandName", "headerBrandName", "topBrandName", "wlBrandName"].forEach((id) => {
-              const el = document.getElementById(id);
-              if (el) el.textContent = brandText;
-            });
-          }
-
-          const sideUser = document.getElementById("sideUserName");
-          if (sideUser && sess.email) sideUser.textContent = sess.email;
-
-          const sideRole = document.getElementById("sideUserRole");
-          if (sideRole && sess.role) sideRole.textContent = sess.role;
-
-          const navTitle = document.getElementById("navMenuTitle");
-          if (navTitle) navTitle.textContent = "OWNER COMMAND";
-
-          let navList = document.getElementById("dynamicNavList");
-          const sideContainer = document.getElementById("sidePanel") || document.querySelector("aside, nav");
-          if (!navList && sideContainer) {
-            navList = document.createElement("div");
-            navList.id = "dynamicNavList";
-            navList.className = "nav-list";
-            sideContainer.appendChild(navList);
-          }
-
-          if (navList) {
-            const items = [
-              { key: "overview", label: "Overview", viewIds: ["view-overview", "overviewView"], keywords: ["overview", "command center", "scope"] },
-              { key: "trading", label: "Trading Desk & P/L", badge: "Live", viewIds: ["view-trading", "view-desk", "view-pnl"], keywords: ["trading desk", "p/l", "pnl", "balance bridge", "trades"] },
-              { key: "clients", label: "Clients & Staff", viewIds: ["view-clients", "view-staff"], keywords: ["clients", "staff", "managers"] },
-              { key: "withdrawals", label: "Withdraw Requests", viewIds: ["view-withdrawals", "view-withdraw"], keywords: ["withdraw", "withdrawal", "payout"] },
-              { key: "fx", label: "200-Currency FX", viewIds: ["view-fx", "view-rates"], keywords: ["currency", "fx", "exchangerate", "rates"] },
-              { key: "chat", label: "Hangout Chat", viewIds: ["view-chat", "view-hangout"], keywords: ["hangout", "chat", "messages"] },
-              { key: "payments", label: "Payment & Wallet", viewIds: ["view-payments", "view-wallet"], keywords: ["payment", "wallet", "nowpayments", "changelly"] },
-              { key: "brand", label: "Brand Settings", viewIds: ["view-brand", "view-branding"], keywords: ["brand", "logo", "white label"] },
-              { key: "logout", label: "Settings & Logout", viewIds: ["view-settings"], keywords: ["settings", "logout"] }
-            ];
-
-            const host =
-              document.querySelector("main, .main-content, .content-area, #mainContent, #workspaceArea") ||
-              document.getElementById("view-overview")?.parentElement ||
-              document.getElementById("appRoot") ||
-              document.body;
-
-            function getOrCreatePanel(entry) {
-              const id = `metro-panel-${entry.key}`;
-              let panel = document.getElementById(id);
-              if (!panel) {
-                panel = document.createElement("section");
-                panel.id = id;
-                panel.className = "metro-dynamic-view";
-                panel.style.cssText =
-                  "padding:20px;margin:12px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.22);color:#f8fafc;";
-                const bName = sess.brand_name || sess.name || "o'Trader";
-                const uEmail = sess.email || "georgerobinson8809@gmail.com";
-
-                if (entry.key === "brand") {
-                  panel.innerHTML = `
-                    <h2 style="margin:0 0 8px;font-size:20px;">Brand Settings — ${bName}</h2>
-                    <p style="margin:0 0 16px;color:#94a3b8;font-size:13px;">Update your broker brand name and save to your session.</p>
-                    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:520px;">
-                      <input id="metroBrandNameInput" type="text" value="${bName.replace(/"/g, """)}" style="flex:1;min-width:220px;padding:10px 12px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;" />
-                      <button id="metroSaveBrandBtn" type="button" style="padding:10px 16px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">Save Brand</button>
-                    </div>
-                    <div id="metroBrandStatus" style="margin-top:10px;font-size:13px;color:#34d399;"></div>
-                  `;
-                  host.appendChild(panel);
-                  panel.querySelector("#metroSaveBrandBtn")?.addEventListener("click", () => {
-                    const nextBrand = (panel.querySelector("#metroBrandNameInput")?.value || "").trim();
-                    if (!nextBrand) return;
-                    ["metro_active_user", "broker_session"].forEach((k) => {
-                      try {
-                        const cur = JSON.parse(localStorage.getItem(k) || "{}");
-                        cur.brand_name = nextBrand;
-                        cur.name = nextBrand;
-                        localStorage.setItem(k, JSON.stringify(cur));
-                      } catch (_) {}
-                    });
-                    if (typeof applyBrokerBrandAndLabels === "function") {
-                      applyBrokerBrandAndLabels({ ...sess, brand_name: nextBrand, name: nextBrand });
-                    }
-                    const st = panel.querySelector("#metroBrandStatus");
-                    if (st) st.textContent = `Saved brand label: ${nextBrand}`;
-                  });
-                } else if (entry.key === "logout") {
-                  panel.innerHTML = `
-                    <h2 style="margin:0 0 8px;font-size:20px;">Settings & Logout</h2>
-                    <p style="margin:0 0 14px;color:#cbd5e1;font-size:14px;">Signed in as <strong>${uEmail}</strong> (${sess.role}).</p>
-                    <button id="metroConfirmLogoutBtn" type="button" style="padding:10px 16px;border-radius:8px;border:none;background:#dc2626;color:#fff;font-weight:600;cursor:pointer;">Log Out of Portal</button>
-                  `;
-                  host.appendChild(panel);
-                  panel.querySelector("#metroConfirmLogoutBtn")?.addEventListener("click", () => {
-                    ["metro_active_user", "broker_session", "activeBrokerId"].forEach((k) => localStorage.removeItem(k));
-                    location.reload();
-                  });
-                } else {
-                  panel.innerHTML = `
-                    <h2 style="margin:0 0 8px;font-size:20px;">${entry.label}</h2>
-                    <p style="margin:0 0 12px;color:#94a3b8;font-size:13px;">Workspace: <strong>${bName}</strong> • Operator: <strong>${uEmail}</strong></p>
-                    <div style="padding:14px;border-radius:8px;background:rgba(30,41,59,0.7);border:1px solid rgba(148,163,184,0.16);font-size:13px;color:#e2e8f0;">
-                      ${entry.label} is ready for <strong>${bName}</strong>.
-                    </div>
-                  `;
-                  host.appendChild(panel);
-                }
-              }
-              return panel;
-            }
-
-            function openEntry(entry) {
-              ["switchTab", "openTab", "showView", "selectNav", "navigateTo", "setActiveSection"].forEach((fn) => {
-                try {
-                  if (typeof window[fn] === "function") window[fn](entry.key, entry.label);
-                } catch (_) {}
-              });
-
-              document.querySelectorAll('[id^="view-"], [id^="metro-panel-"], .metro-dynamic-view').forEach((el) => {
-                el.style.setProperty("display", "none", "important");
-              });
-
-              let matched = null;
-              for (const vid of entry.viewIds || []) {
-                const found = document.getElementById(vid);
-                if (found) {
-                  matched = found;
-                  break;
-                }
-              }
-
-              if (!matched) {
-                matched = [...document.querySelectorAll("section, [data-view], [data-tab], [data-section], .tab-pane, .view-panel")].find((el) => {
-                  if (el.id === "authGateScreen" || el.id === "welcomeSplash" || el.id === "sidePanel") return false;
-                  const hay = `${el.id || ""} ${el.dataset?.view || ""} ${el.dataset?.tab || ""} ${el.dataset?.section || ""} ${(el.querySelector("h1,h2,h3")?.textContent || "")}`.toLowerCase();
-                  return (entry.keywords || []).some((kw) => hay.includes(kw));
-                }) || null;
-              }
-
-              if (matched) {
-                matched.hidden = false;
-                matched.classList.remove("hidden", "d-none");
-                matched.style.setProperty("display", "block", "important");
-              } else {
-                const p = getOrCreatePanel(entry);
-                p.style.setProperty("display", "block", "important");
-              }
-
-              if (window.innerWidth <= 900 && typeof closeMobileDrawerAndBackdrops === "function") {
-                closeMobileDrawerAndBackdrops();
-              }
-            }
-
-            navList.innerHTML = "";
-            items.forEach((item, idx) => {
-              const btn = document.createElement("button");
-              btn.type = "button";
-              btn.className = idx === 0 ? "nav-item active" : "nav-item";
-              btn.style.cssText =
-                "width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin:4px 0;background:transparent;border:none;border-radius:8px;color:inherit;text-align:left;cursor:pointer;font-size:14px;";
-
-              const lbl = document.createElement("span");
-              lbl.textContent = item.label;
-              btn.appendChild(lbl);
-
-              if (item.badge) {
-                const badge = document.createElement("span");
-                badge.textContent = item.badge;
-                badge.style.cssText =
-                  "font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(59,130,246,0.2);color:#93c5fd;";
-                btn.appendChild(badge);
-              }
-
-              btn.addEventListener("click", (e) => {
-                e.preventDefault();
-                navList.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
-                btn.classList.add("active");
-                openEntry(item);
-              });
-
-              navList.appendChild(btn);
-            });
-          }
-        }
-      }
-    } catch (_) {}
-    return true;
-  }
-
-  ["DOMContentLoaded", "load"].forEach((evt) => {
-    window.addEventListener(evt, () => {
-      revealDashboardIfAuthenticated();
-      setTimeout(enforceBrokerOwnerSidebarLock, 250);
-      setTimeout(enforceBrokerOwnerSidebarLock, 900);
+      reader.readAsDataURL(file);
     });
-  });
 
-  function setStatus(message, isError = false) {
-    const enterBtn = [...document.querySelectorAll("button")].find(
-      (b) => (b.textContent || "").trim().toLowerCase() === "enter portal"
-    );
-    let box = document.getElementById("metroPortalLoginMsg");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "metroPortalLoginMsg";
-      box.style.cssText = "margin-top:10px;font-size:13px;font-weight:600;line-height:1.4;";
-    }
-    const anchor = enterBtn?.parentElement || document.getElementById("loginPassInp")?.parentElement;
-    if (anchor && box.parentElement !== anchor) {
-      anchor.appendChild(box);
-    }
-    box.textContent = message;
-    box.style.color = isError ? "#f87171" : "#34d399";
-  }
+    document.getElementById("firstTimeSetupForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById("ftSetupMsg");
+      const brandName = document.getElementById("ftBrandInp").value.trim();
+      const logoUrl = uploadedLogo || document.getElementById("ftLogoUrlInp").value.trim() || null;
+      const password = document.getElementById("ftPassInp").value;
 
-  async function handlePortalLogin(event) {
-    if (event) {
-      event.preventDefault();
-      event.stopPropagation();
-      if (typeof event.stopImmediatePropagation === "function") {
-        event.stopImmediatePropagation();
+      if (!brandName || password.length < 6) {
+        msgEl.textContent = "Please enter a brand name and a password of at least 6 characters.";
+        return;
       }
-    }
 
-    const emailEl = document.getElementById("loginEmailInp");
-    const passEl = document.getElementById("loginPassInp");
-    const email = (emailEl?.value || "").trim().toLowerCase();
-    const password = passEl?.value || "";
-
-    if (!email || !password) {
-      setStatus("Please enter both email and password.", true);
-      return false;
-    }
-
-    setStatus("Verifying manager credentials with Supabase...");
-
-    try {
       const passwordHash = await sha256Hex(password);
-      const url =
-        `${SUPABASE_URL}/rest/v1/managers` +
-        `?email=eq.${encodeURIComponent(email)}` +
-        `&password_hash=eq.${encodeURIComponent(passwordHash)}` +
-        `&status=eq.active` +
-        `&select=*`;
+      const normalizedEmail = String(broker.email || "").trim().toLowerCase();
 
-      const res = await fetch(url, {
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`
+      const patchRes = await fetch(
+        `${SUPABASE_URL}/rest/v1/managers?id=eq.${encodeURIComponent(broker.id)}&setup_token=eq.${encodeURIComponent(token)}`,
+        {
+          method: "PATCH",
+          headers,
+          body: JSON.stringify({
+            email: normalizedEmail,
+            name: brandName,
+            brand_name: brandName,
+            logo_url: logoUrl,
+            password_hash: passwordHash,
+            status: "active",
+            setup_token: null
+          })
         }
-      });
-
-      if (!res.ok) {
-        setStatus(`Supabase error (${res.status}).`, true);
-        return false;
-      }
-
-      const rows = await res.json();
-      if (!Array.isArray(rows) || rows.length === 0) {
-        setStatus("No active manager matched that email and password.", true);
-        return false;
-      }
-
-      const manager = { ...rows[0], role: rows[0].role || "broker_owner" };
-      const brokerId = manager.broker_id || manager.id;
-
-      localStorage.setItem("metro_active_user", JSON.stringify(manager));
-      localStorage.setItem("broker_session", JSON.stringify(manager));
-      localStorage.setItem("activeBrokerId", brokerId);
-
-      const onBrokerOwner = /broker-owner/i.test(window.location.pathname);
-      const currentParamBroker = new URLSearchParams(window.location.search).get("broker");
-      if (manager.role === "broker_owner" && onBrokerOwner && currentParamBroker === brokerId) {
-        revealDashboardIfAuthenticated();
-        return false;
-      }
-
-      setStatus("Authenticated! Redirecting to dashboard...");
-
-      const target = ROLE_ROUTES[manager.role] || ROLE_ROUTES.broker_owner;
-      window.location.href = typeof target === "function" ? target(brokerId) : target;
-    } catch (err) {
-      setStatus(`Network error: ${err.message}`, true);
-    }
-
-    return false;
-  }
-
-  document.addEventListener(
-    "click",
-    (event) => {
-      const btn = event.target?.closest?.("button, input[type='submit']");
-      if (!btn) return;
-      const label = (btn.textContent || btn.value || "").trim().toLowerCase();
-      if (label === "enter portal") {
-        handlePortalLogin(event);
-      }
-    },
-    true
-  );
-
-  document.addEventListener(
-    "submit",
-    (event) => {
-      if (event.target?.querySelector?.("#loginEmailInp, #loginPassInp")) {
-        handlePortalLogin(event);
-      }
-    },
-    true
-  );
-
-  function getSessionUser() {
-    try {
-      const parsed = JSON.parse(localStorage.getItem("metro_active_user") || "null");
-      if (parsed && typeof parsed === "object") {
-        return { ...parsed, role: parsed.role || "broker_owner" };
-      }
-    } catch (_) {}
-    return null;
-  }
-
-  function syncSessionGlobals() {
-    const u = getSessionUser();
-    if (!u) return;
-    window.currentUser = u;
-    window.activeUser = u;
-    window.sessionUser = u;
-    if (window.state && typeof window.state === "object" && !window.state.user) {
-      window.state.user = u;
-    }
-  }
-
-  function guardNullRoleFunctions() {
-    ["refreshStaffMetricsAndDesk", "renderDashboard", "updateRoleUI", "checkSession"].forEach((fnName) => {
-      const fn = window[fnName];
-      if (typeof fn === "function" && !fn._metroGuarded) {
-        const wrapped = function (...args) {
-          syncSessionGlobals();
-          try {
-            return fn.apply(this, args);
-          } catch (err) {
-            if (/reading 'role'|Cannot read properties of null/i.test(err?.message || "")) {
-              return undefined;
-            }
-            throw err;
-          }
-        };
-        wrapped._metroGuarded = true;
-        window[fnName] = wrapped;
-      }
-    });
-  }
-
-  syncSessionGlobals();
-  guardNullRoleFunctions();
-  revealDashboardIfAuthenticated();
-
-  let _revealTimer = null;
-  const _observer = new MutationObserver(() => {
-    if (_revealTimer) return;
-    _revealTimer = setTimeout(() => {
-      _revealTimer = null;
-      const appRoot = document.getElementById("appRoot");
-      if (!appRoot || appRoot.style.display !== "block") {
-        revealDashboardIfAuthenticated();
-      }
-    }, 150);
-  });
-
-  if (document.body) {
-    _observer.observe(document.body, { childList: true, subtree: true });
-  }
-})();
-</script>
-  <script>
-(() => {
-  if (window.__metroOnceFixInstalled) return;
-  window.__metroOnceFixInstalled = true;
-
-  const SESSION_KEYS = ["metro_active_user", "broker_session"];
-
-  function fallbackSha256(str) {
-    function rotR(n, b) { return (n >>> b) | (n << (32 - b)); }
-    const k = [
-      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
-      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
-      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
-      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
-      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
-      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
-      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
-      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
-    ];
-    const bytes = new TextEncoder().encode(String(str));
-    const bitLen = bytes.length * 8;
-    const msg = new Uint8Array(((bytes.length + 9 + 63) >> 6) << 6);
-    msg.set(bytes);
-    msg[bytes.length] = 0x80;
-    const dv = new DataView(msg.buffer);
-    dv.setUint32(msg.length - 4, bitLen >>> 0, false);
-    let [h0,h1,h2,h3,h4,h5,h6,h7] = [
-      0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19
-    ];
-    for (let off = 0; off < msg.length; off += 64) {
-      const w = new Uint32Array(64);
-      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
-      for (let i = 16; i < 64; i++) {
-        const s0 = rotR(w[i-15],7) ^ rotR(w[i-15],18) ^ (w[i-15]>>>3);
-        const s1 = rotR(w[i-2],17) ^ rotR(w[i-2],19) ^ (w[i-2]>>>10);
-        w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
-      }
-      let [a,b,c,d,e,f,g,h] = [h0,h1,h2,h3,h4,h5,h6,h7];
-      for (let i = 0; i < 64; i++) {
-        const S1 = rotR(e,6) ^ rotR(e,11) ^ rotR(e,25);
-        const ch = (e & f) ^ (~e & g);
-        const temp1 = (h + S1 + ch + k[i] + w[i]) >>> 0;
-        const S0 = rotR(a,2) ^ rotR(a,13) ^ rotR(a,22);
-        const maj = (a & b) ^ (a & c) ^ (b & c);
-        const temp2 = (S0 + maj) >>> 0;
-        h = g; g = f; f = e; e = (d + temp1) >>> 0;
-        d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
-      }
-      h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0;
-      h4=(h4+e)>>>0; h5=(h5+f)>>>0; h6=(h6+g)>>>0; h7=(h7+h)>>>0;
-    }
-    return [h0,h1,h2,h3,h4,h5,h6,h7].map(x => x.toString(16).padStart(8,"0")).join("");
-  }
-
-  async function makeSha256(plain) {
-    if (window.crypto?.subtle && window.isSecureContext) {
-      const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(plain)));
-      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
-    }
-    return fallbackSha256(plain);
-  }
-
-  function normalizeUser(raw) {
-    if (!raw || typeof raw !== "object") return null;
-    const role = String(raw.role || raw.user_role || raw.account_role || "broker_owner").trim() || "broker_owner";
-    const email = String(raw.email || "").trim().toLowerCase();
-    const brand = String(raw.brand_name || raw.name || "o'Trader").trim();
-    return { ...raw, email, role, brand_name: brand, name: raw.name || brand };
-  }
-
-  function readSession() {
-    for (const key of SESSION_KEYS) {
-      try {
-        const txt = localStorage.getItem(key);
-        if (!txt) continue;
-        const parsed = normalizeUser(JSON.parse(txt));
-        if (parsed && (parsed.email || parsed.id || parsed.owner_id)) return parsed;
-      } catch (_) {}
-    }
-    return null;
-  }
-
-  function saveSession(user) {
-    const norm = normalizeUser(user);
-    if (!norm) return null;
-    const serialized = JSON.stringify(norm);
-    SESSION_KEYS.forEach(k => localStorage.setItem(k, serialized));
-    if (norm.broker_id || norm.id) {
-      localStorage.setItem("activeBrokerId", norm.broker_id || norm.id);
-    }
-    window.currentUser = norm;
-    window.activeUser = norm;
-    window.sessionUser = norm;
-    return norm;
-  }
-
-  function applyLabels(user) {
-    if (!user) return;
-    const brand = user.brand_name || user.name || "o'Trader";
-    document.title = `${brand} - Brand Trading & Client Portal`;
-    ["uiBrandName","sideBrandName","splashBrandTitle","gateBrandTitle","brandTitle","headerBrandName","topBrandName","wlBrandName"].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = brand;
-    });
-    const uEl = document.getElementById("sideUserName");
-    if (uEl && user.email) uEl.textContent = user.email;
-    const rEl = document.getElementById("sideUserRole");
-    if (rEl && user.role) rEl.textContent = user.role;
-    const titleEl = document.getElementById("navMenuTitle");
-    if (titleEl) titleEl.textContent = "OWNER COMMAND";
-
-    document.querySelectorAll("*").forEach(el => {
-      if (el.children.length !== 0) return;
-      const t = (el.textContent || "").trim();
-      if (/^User:\s*-?$/i.test(t) && user.email) el.textContent = `User: ${user.email}`;
-      else if (/^Role:\s*-?$/i.test(t) && user.role) el.textContent = `Role: ${user.role}`;
-    });
-  }
-
-  const MENU_ITEMS = [
-    { key: "overview", label: "Overview", ids: ["view-overview","overviewView"], kw: ["overview","command center"] },
-    { key: "trading", label: "Trading Desk & P/L", badge: "Live", ids: ["view-trading","view-desk","view-pnl"], kw: ["trading desk","p/l","pnl","balance bridge"] },
-    { key: "clients", label: "Clients & Staff", ids: ["view-clients","view-staff"], kw: ["clients","staff","managers"] },
-    { key: "withdrawals", label: "Withdraw Requests", ids: ["view-withdrawals","view-withdraw"], kw: ["withdraw","payout"] },
-    { key: "fx", label: "200-Currency FX", ids: ["view-fx","view-rates"], kw: ["currency","fx","exchangerate"] },
-    { key: "chat", label: "Hangout Chat", ids: ["view-chat","view-hangout"], kw: ["hangout","chat","messages"] },
-    { key: "payments", label: "Payment & Wallet", ids: ["view-payments","view-wallet"], kw: ["payment","wallet","nowpayments","changelly"] },
-    { key: "brand", label: "Brand Settings", ids: ["view-brand","view-branding"], kw: ["brand","logo","white label"] },
-    { key: "logout", label: "Settings & Logout", ids: ["view-settings"], kw: ["settings","logout"] }
-  ];
-
-  function getWorkspaceContainer() {
-    return (
-      document.querySelector("main, .main-content, .content-area, #mainContent, #workspaceArea") ||
-      document.getElementById("view-overview")?.parentElement ||
-      document.getElementById("appRoot") ||
-      document.body
-    );
-  }
-
-  function getOrBuildSection(item, user) {
-    const panelId = `metro-section-${item.key}`;
-    let sec = document.getElementById(panelId);
-    if (!sec) {
-      sec = document.createElement("section");
-      sec.id = panelId;
-      sec.className = "metro-section-panel";
-      sec.style.cssText = "padding:20px;margin:12px;border-radius:12px;background:rgba(15,23,42,0.9);border:1px solid rgba(148,163,184,0.22);color:#f8fafc;";
-      const brand = user?.brand_name || user?.name || "o'Trader";
-      const email = user?.email || "";
-
-      if (item.key === "brand") {
-        sec.innerHTML = `
-          <h2 style="margin:0 0 8px;font-size:20px;">Brand Settings — ${brand}</h2>
-          <p style="margin:0 0 14px;color:#94a3b8;font-size:13px;">Update your broker workspace name and save immediately.</p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;max-width:520px;">
-            <input id="metroBrandInput" type="text" value="${brand.replace(/"/g, """)}" style="flex:1;min-width:220px;padding:10px 12px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;" />
-            <button id="metroBrandSave" type="button" style="padding:10px 16px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">Save Brand</button>
-          </div>
-          <div id="metroBrandMsg" style="margin-top:10px;font-size:13px;color:#34d399;"></div>
-        `;
-        getWorkspaceContainer().appendChild(sec);
-        sec.querySelector("#metroBrandSave")?.addEventListener("click", () => {
-          const val = (sec.querySelector("#metroBrandInput")?.value || "").trim();
-          if (!val) return;
-          const updated = saveSession({ ...(readSession() || {}), brand_name: val, name: val });
-          applyLabels(updated);
-          const msg = sec.querySelector("#metroBrandMsg");
-          if (msg) msg.textContent = `Brand updated to ${val}.`;
-        });
-      } else if (item.key === "logout") {
-        sec.innerHTML = `
-          <h2 style="margin:0 0 8px;font-size:20px;">Settings & Logout</h2>
-          <p style="margin:0 0 14px;color:#cbd5e1;font-size:14px;">Signed in as <strong>${email}</strong> (${user?.role || "broker_owner"}).</p>
-          <button id="metroLogoutBtn" type="button" style="padding:10px 16px;border-radius:8px;border:none;background:#dc2626;color:#fff;font-weight:600;cursor:pointer;">Sign Out</button>
-        `;
-        getWorkspaceContainer().appendChild(sec);
-        sec.querySelector("#metroLogoutBtn")?.addEventListener("click", () => {
-          SESSION_KEYS.forEach(k => localStorage.removeItem(k));
-          localStorage.removeItem("activeBrokerId");
-          location.reload();
-        });
-      } else {
-        sec.innerHTML = `
-          <h2 style="margin:0 0 8px;font-size:20px;">${item.label}</h2>
-          <p style="margin:0 0 12px;color:#94a3b8;font-size:13px;">Workspace: <strong>${brand}</strong> • Account: <strong>${email}</strong></p>
-          <div style="padding:14px;border-radius:8px;background:rgba(30,41,59,0.75);border:1px solid rgba(148,163,184,0.16);font-size:13px;color:#e2e8f0;">
-            ${item.label} view is active for <strong>${brand}</strong>.
-          </div>
-        `;
-        getWorkspaceContainer().appendChild(sec);
-      }
-    }
-    return sec;
-  }
-
-  function showSection(item) {
-    const user = readSession();
-    ["switchTab","openTab","showView","selectNav","navigateTo","setActiveSection"].forEach(fn => {
-      try { if (typeof window[fn] === "function") window[fn](item.key, item.label); } catch (_) {}
-    });
-
-    document.querySelectorAll('[id^="view-"], [id^="metro-section-"], .metro-section-panel').forEach(el => {
-      el.style.setProperty("display", "none", "important");
-    });
-
-    let target = null;
-    for (const id of item.ids || []) {
-      const found = document.getElementById(id);
-      if (found) { target = found; break; }
-    }
-    if (!target) {
-      target = [...document.querySelectorAll("section, [data-view], [data-tab], [data-section], .tab-pane, .view-panel")].find(el => {
-        if (["authGateScreen","welcomeSplash","sidePanel"].includes(el.id)) return false;
-        const txt = `${el.id || ""} ${el.dataset?.view || ""} ${el.dataset?.tab || ""} ${(el.querySelector("h1,h2,h3")?.textContent || "")}`.toLowerCase();
-        return (item.kw || []).some(k => txt.includes(k));
-      }) || null;
-    }
-
-    if (target) {
-      target.hidden = false;
-      target.classList.remove("hidden","d-none");
-      target.style.setProperty("display", "block", "important");
-    } else {
-      getOrBuildSection(item, user).style.setProperty("display", "block", "important");
-    }
-
-    if (window.innerWidth <= 900 && typeof closeMobileDrawerAndBackdrops === "function") {
-      closeMobileDrawerAndBackdrops();
-    }
-  }
-
-  function ensureSidebar() {
-    const user = readSession();
-    if (!user) return;
-    saveSession(user);
-    applyLabels(user);
-
-    const side = document.getElementById("sidePanel") || document.querySelector("aside, nav");
-    if (!side) return;
-    let list = document.getElementById("dynamicNavList");
-    if (!list) {
-      list = document.createElement("div");
-      list.id = "dynamicNavList";
-      list.className = "nav-list";
-      side.appendChild(list);
-    }
-    list.style.display = "block";
-    list.style.visibility = "visible";
-    list.style.opacity = "1";
-
-    if (list.children.length === 0) {
-      MENU_ITEMS.forEach((item, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = idx === 0 ? "nav-item active" : "nav-item";
-        btn.style.cssText = "width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin:4px 0;background:transparent;border:none;border-radius:8px;color:inherit;text-align:left;cursor:pointer;font-size:14px;";
-
-        const span = document.createElement("span");
-        span.textContent = item.label;
-        btn.appendChild(span);
-
-        if (item.badge) {
-          const b = document.createElement("span");
-          b.textContent = item.badge;
-          b.style.cssText = "font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(59,130,246,0.2);color:#93c5fd;";
-          btn.appendChild(b);
-        }
-
-        btn.addEventListener("click", (e) => {
-          e.preventDefault();
-          list.querySelectorAll("button").forEach(x => x.classList.remove("active"));
-          btn.classList.add("active");
-          showSection(item);
-        });
-        list.appendChild(btn);
-      });
-    }
-
-    const splash = document.getElementById("welcomeSplash");
-    const gate = document.getElementById("authGateScreen");
-    const appRoot = document.getElementById("appRoot");
-    if (splash) splash.style.setProperty("display", "none", "important");
-    if (gate) gate.style.setProperty("display", "none", "important");
-    if (appRoot) appRoot.style.setProperty("display", "block", "important");
-
-    const anyVisible = [...document.querySelectorAll('[id^="view-"], [id^="metro-section-"]')].some(
-      el => getComputedStyle(el).display !== "none"
-    );
-    if (!anyVisible) showSection(MENU_ITEMS[0]);
-  }
-
-  function showLoginStatus(msg, isErr) {
-    let box = document.getElementById("metroLoginStatus");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "metroLoginStatus";
-      box.style.cssText = "margin-top:8px;font-size:13px;font-weight:600;";
-      const passEl = document.getElementById("loginPassInp");
-      (passEl?.parentElement || document.body).appendChild(box);
-    }
-    box.textContent = msg;
-    box.style.color = isErr ? "#f87171" : "#34d399";
-  }
-
-  async function runLogin(ev) {
-    if (ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      if (typeof ev.stopImmediatePropagation === "function") ev.stopImmediatePropagation();
-    }
-    const email = (document.getElementById("loginEmailInp")?.value || "").trim().toLowerCase();
-    const pass = document.getElementById("loginPassInp")?.value || "";
-    if (!email || !pass) {
-      showLoginStatus("Enter both email and password.", true);
-      return false;
-    }
-
-    const sbUrl = window.SUPABASE_URL;
-    const sbKey = window.SUPABASE_KEY;
-    if (!sbUrl || !sbKey) {
-      showLoginStatus("Missing Supabase configuration on page.", true);
-      return false;
-    }
-
-    showLoginStatus("Signing in...", false);
-    try {
-      const hash = await makeSha256(pass);
-      const res = await fetch(
-        `${sbUrl}/rest/v1/managers?email=eq.${encodeURIComponent(email)}&password_hash=eq.${encodeURIComponent(hash)}&status=eq.active&select=*`,
-        { headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` } }
       );
-      if (!res.ok) {
-        showLoginStatus(`Login request failed (${res.status}).`, true);
-        return false;
+
+      if (!patchRes.ok) {
+        msgEl.textContent = "Could not save your setup. Please try again.";
+        return;
       }
-      const rows = await res.json();
-      if (!Array.isArray(rows) || rows.length === 0) {
-        showLoginStatus("Invalid email or password.", true);
-        return false;
-      }
-      const mgr = saveSession(rows[0]);
-      ensureSidebar();
-      if (!/broker-owner/i.test(window.location.pathname) && window.ROLE_ROUTES) {
-        const brokerId = mgr.broker_id || mgr.id;
-        const route = window.ROLE_ROUTES[mgr.role] || window.ROLE_ROUTES.broker_owner;
-        window.location.href = typeof route === "function" ? route(brokerId) : route;
-      }
-    } catch (err) {
-      showLoginStatus(`Connection error: ${err.message}`, true);
-    }
-    return false;
-  }
 
-  document.addEventListener("click", (e) => {
-    const btn = e.target?.closest?.("button, input[type='submit']");
-    if (btn && (btn.textContent || btn.value || "").trim().toLowerCase() === "enter portal") {
-      runLogin(e);
-    }
-  }, true);
+      const updatedRows = await patchRes.json().catch(() => []);
+      const savedManager = (Array.isArray(updatedRows) && updatedRows[0]) || {
+        ...broker,
+        email: normalizedEmail,
+        name: brandName,
+        brand_name: brandName,
+        logo_url: logoUrl,
+        password_hash: passwordHash,
+        status: "active",
+        setup_token: null
+      };
 
-  document.addEventListener("submit", (e) => {
-    if (e.target?.querySelector?.("#loginEmailInp, #loginPassInp")) {
-      runLogin(e);
-    }
-  }, true);
+      const ownerObj = {
+        ...savedManager,
+        id: broker.id,
+        broker_id: broker.broker_id || broker.id,
+        role: "owner",
+        name: brandName,
+        brand_name: brandName,
+        email: normalizedEmail,
+        logo_url: logoUrl,
+        status: "active"
+      };
 
-  ensureSidebar();
-  window.addEventListener("DOMContentLoaded", ensureSidebar);
-  window.addEventListener("load", () => {
-    ensureSidebar();
-    setTimeout(ensureSidebar, 300);
-  });
-})();
-</script>
-  <script>
-(() => {
-  if (window.__metroCrossDeviceLoginFixed) return;
-  window.__metroCrossDeviceLoginFixed = true;
+      localStorage.setItem("broker_session", JSON.stringify(ownerObj));
+      localStorage.setItem("metro_active_user", JSON.stringify(ownerObj));
+      localStorage.setItem(SESSION_KEY, JSON.stringify(ownerObj));
+      localStorage.setItem("activeBrokerId", ownerObj.broker_id);
 
-  function sha256Fallback(str) {
-    function rotR(n, b) { return (n >>> b) | (n << (32 - b)); }
-    const k = [
-      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
-      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
-      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
-      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
-      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
-      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
-      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
-      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
-    ];
-    const bytes = new TextEncoder().encode(String(str));
-    const bitLen = bytes.length * 8;
-    const msg = new Uint8Array(((bytes.length + 9 + 63) >> 6) << 6);
-    msg.set(bytes);
-    msg[bytes.length] = 0x80;
-    const dv = new DataView(msg.buffer);
-    dv.setUint32(msg.length - 4, bitLen >>> 0, false);
-    let [h0,h1,h2,h3,h4,h5,h6,h7] = [
-      0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19
-    ];
-    for (let off = 0; off < msg.length; off += 64) {
-      const w = new Uint32Array(64);
-      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
-      for (let i = 16; i < 64; i++) {
-        const s0 = rotR(w[i-15],7) ^ rotR(w[i-15],18) ^ (w[i-15]>>>3);
-        const s1 = rotR(w[i-2],17) ^ rotR(w[i-2],19) ^ (w[i-2]>>>10);
-        w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
-      }
-      let [a,b,c,d,e,f,g,h] = [h0,h1,h2,h3,h4,h5,h6,h7];
-      for (let i = 0; i < 64; i++) {
-        const S1 = rotR(e,6) ^ rotR(e,11) ^ rotR(e,25);
-        const ch = (e & f) ^ (~e & g);
-        const temp1 = (h + S1 + ch + k[i] + w[i]) >>> 0;
-        const S0 = rotR(a,2) ^ rotR(a,13) ^ rotR(a,22);
-        const maj = (a & b) ^ (a & c) ^ (b & c);
-        const temp2 = (S0 + maj) >>> 0;
-        h = g; g = f; f = e; e = (d + temp1) >>> 0;
-        d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
-      }
-      h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0;
-      h4=(h4+e)>>>0; h5=(h5+f)>>>0; h6=(h6+g)>>>0; h7=(h7+h)>>>0;
-    }
-    return [h0,h1,h2,h3,h4,h5,h6,h7].map(x => x.toString(16).padStart(8,"0")).join("");
-  }
-
-  async function digestSha256(plain) {
-    if (window.crypto?.subtle && window.isSecureContext) {
-      const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(plain)));
-      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
-    }
-    return sha256Fallback(plain);
-  }
-
-  function getSupabaseConfig() {
-    let url = window.SUPABASE_URL || "";
-    let key = window.SUPABASE_KEY || "";
-    if (!url || !key) {
-      for (const s of document.scripts) {
-        const t = s.textContent || "";
-        if (!url) {
-          const mUrl = t.match(/SUPABASE_URL\s*=\s*["'`](https?:\/\/[^"'`]+)["'`]/);
-          if (mUrl) url = mUrl[1];
-        }
-        if (!key) {
-          const mKey = t.match(/SUPABASE_KEY\s*=\s*["'`]([^"'`]+)["'`]/);
-          if (mKey) key = mKey[1];
-        }
-      }
-    }
-    return { url, key };
-  }
-
-  function setLoginMessage(msg, isError) {
-    let box = document.getElementById("metroCrossLoginMsg");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "metroCrossLoginMsg";
-      box.style.cssText = "margin-top:8px;font-size:13px;font-weight:600;";
-      const passInp = document.getElementById("loginPassInp");
-      (passInp?.parentElement || document.body).appendChild(box);
-    }
-    box.textContent = msg;
-    box.style.color = isError ? "#f87171" : "#34d399";
-  }
-
-  function persistAndOpen(manager) {
-    const normalized = {
-      ...manager,
-      email: String(manager.email || "").trim().toLowerCase(),
-      role: manager.role || "broker_owner"
-    };
-    const raw = JSON.stringify(normalized);
-    localStorage.setItem("metro_active_user", raw);
-    localStorage.setItem("broker_session", raw);
-    if (normalized.broker_id || normalized.id) {
-      localStorage.setItem("activeBrokerId", normalized.broker_id || normalized.id);
-    }
-
-    if (typeof revealDashboardIfAuthenticated === "function") {
-      revealDashboardIfAuthenticated();
-    } else {
-      const gate = document.getElementById("authGateScreen");
-      const appRoot = document.getElementById("appRoot");
-      if (gate) gate.style.setProperty("display", "none", "important");
-      if (appRoot) appRoot.style.setProperty("display", "block", "important");
-    }
-  }
-
-  async function onLoginSubmit(event) {
-    if (event) {
-      event.preventDefault();
-      event.stopPropagation();
-      if (typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
-    }
-
-    const email = (document.getElementById("loginEmailInp")?.value || "").trim().toLowerCase();
-    const password = document.getElementById("loginPassInp")?.value || "";
-    if (!email || !password) {
-      setLoginMessage("Please enter both email and password.", true);
-      return false;
-    }
-
-    const { url, key } = getSupabaseConfig();
-    if (!url || !key) {
-      setLoginMessage("Supabase URL or Key is missing.", true);
-      return false;
-    }
-
-    setLoginMessage("Signing in...", false);
-
-    try {
-      const hash = await digestSha256(password);
-      const endpoint =
-        `${url}/rest/v1/managers` +
-        `?email=eq.${encodeURIComponent(email)}` +
-        `&password_hash=eq.${encodeURIComponent(hash)}` +
-        `&status=eq.active` +
-        `&select=*`;
-
-      const resp = await fetch(endpoint, {
-        headers: { apikey: key, Authorization: `Bearer ${key}` }
+      const db = loadDB();
+      db.brand = enforceLockedBrandLinks({
+        ...(db.brand || {}),
+        id: broker.id,
+        name: brandName,
+        logoUrl: logoUrl || ""
       });
+      db.users = [{ id: broker.id, role: "owner", name: brandName, email: normalizedEmail, password, manager_id: "ALL" }];
+      saveDB(db);
 
-      if (!resp.ok) {
-        setLoginMessage(`Login failed (${resp.status}).`, true);
-        return false;
-      }
-
-      const rows = await resp.json();
-      if (!Array.isArray(rows) || rows.length === 0) {
-        setLoginMessage("Invalid email or password.", true);
-        return false;
-      }
-
-      persistAndOpen(rows[0]);
-    } catch (err) {
-      setLoginMessage(`Network error: ${err.message}`, true);
-    }
-
-    return false;
-  }
-
-  document.addEventListener("click", (e) => {
-    const btn = e.target?.closest?.("button, input[type='submit']");
-    if (btn && (btn.textContent || btn.value || "").trim().toLowerCase() === "enter portal") {
-      onLoginSubmit(e);
-    }
-  }, true);
-
-  document.addEventListener("submit", (e) => {
-    if (e.target?.querySelector?.("#loginEmailInp, #loginPassInp")) {
-      onLoginSubmit(e);
-    }
-  }, true);
-})();
-</script>
-  <script>
-(() => {
-  if (window.__metroWorkspaceVisibleFix) return;
-  window.__metroWorkspaceVisibleFix = true;
-
-  function showWorkspaceContent() {
-    const appRoot = document.getElementById("appRoot");
-    if (appRoot) {
-      appRoot.style.setProperty("display", "block", "important");
-      appRoot.style.setProperty("visibility", "visible", "important");
-      appRoot.style.setProperty("opacity", "1", "important");
-    }
-
-    const views = [...document.querySelectorAll('[id^="view-"], [data-view], .view-panel, .tab-pane')];
-    if (views.length > 0) {
-      const hasVisible = views.some((el) => getComputedStyle(el).display !== "none");
-      if (!hasVisible) {
-        const first = document.getElementById("view-overview") || views[0];
-        first.hidden = false;
-        first.classList.remove("hidden", "d-none");
-        first.style.setProperty("display", "block", "important");
-        first.style.setProperty("visibility", "visible", "important");
-        first.style.setProperty("opacity", "1", "important");
-      }
-    }
-  }
-
-  ["DOMContentLoaded", "load"].forEach((evt) => {
-    window.addEventListener(evt, () => {
-      showWorkspaceContent();
-      setTimeout(showWorkspaceContent, 300);
+      window.location.href = `${window.location.pathname}?broker=${encodeURIComponent(broker.id)}`;
     });
-  });
-
-  showWorkspaceContent();
-})();
-</script>
-  <script>
-(() => {
-  if (window.__metroSidebarAlwaysOn) return;
-  window.__metroSidebarAlwaysOn = true;
-
-  const NAV_ITEMS = [
-    { key: "overview", label: "Overview", ids: ["view-overview", "overviewView"], kw: ["overview", "command center"] },
-    { key: "trading", label: "Trading Desk & P/L", badge: "Live", ids: ["view-trading", "view-desk", "view-pnl"], kw: ["trading desk", "p/l", "pnl", "balance bridge"] },
-    { key: "clients", label: "Clients & Staff", ids: ["view-clients", "view-staff"], kw: ["clients", "staff", "managers"] },
-    { key: "withdrawals", label: "Withdraw Requests", ids: ["view-withdrawals", "view-withdraw"], kw: ["withdraw", "payout"] },
-    { key: "fx", label: "200-Currency FX", ids: ["view-fx", "view-rates"], kw: ["currency", "fx", "exchangerate"] },
-    { key: "chat", label: "Hangout Chat", ids: ["view-chat", "view-hangout"], kw: ["hangout", "chat", "messages"] },
-    { key: "payments", label: "Payment & Wallet", ids: ["view-payments", "view-wallet"], kw: ["payment", "wallet", "nowpayments", "changelly"] },
-    { key: "brand", label: "Brand Settings", ids: ["view-brand", "view-branding"], kw: ["brand", "logo", "white label"] },
-    { key: "logout", label: "Settings & Logout", ids: ["view-settings"], kw: ["settings", "logout"] }
-  ];
-
-  function findSidebarTarget() {
-    const known = document.getElementById("dynamicNavList");
-    if (known) return { container: known, isList: true };
-
-    const side =
-      document.getElementById("sidePanel") ||
-      document.getElementById("sidebar") ||
-      document.querySelector("aside, .sidebar, .side-panel, [class*='sidebar'], [class*='side-nav'], nav");
-
-    if (!side) return null;
-
-    let created = side.querySelector("#metroForcedSidebarNav");
-    if (!created) {
-      created = document.createElement("div");
-      created.id = "metroForcedSidebarNav";
-      side.appendChild(created);
-    }
-    return { container: created, isList: false };
-  }
-
-  function getHostArea() {
-    return (
-      document.querySelector("main, .main-content, .content-area, #mainContent, #workspaceArea") ||
-      document.getElementById("view-overview")?.parentElement ||
-      document.getElementById("appRoot") ||
-      document.body
-    );
-  }
-
-  function getPanel(item) {
-    const id = `metro-view-${item.key}`;
-    let el = document.getElementById(id);
-    if (!el) {
-      el = document.createElement("section");
-      el.id = id;
-      el.className = "metro-forced-view";
-      el.style.cssText =
-        "padding:20px;margin:12px;border-radius:12px;background:rgba(15,23,42,0.92);border:1px solid rgba(148,163,184,0.25);color:#f8fafc;";
-
-      let sess = {};
-      try {
-        sess = JSON.parse(localStorage.getItem("metro_active_user") || localStorage.getItem("broker_session") || "{}");
-      } catch (_) {}
-
-      const brand = sess.brand_name || sess.name || "Metro Options";
-      const email = sess.email || "";
-
-      if (item.key === "brand") {
-        el.innerHTML = `
-          <h2 style="margin:0 0 8px;font-size:20px;">Brand Settings — ${brand}</h2>
-          <p style="margin:0 0 14px;color:#94a3b8;font-size:13px;">Update your broker workspace name.</p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;max-width:500px;">
-            <input id="metroBrandInp" type="text" value="${String(brand).replace(/"/g, """)}" style="flex:1;min-width:200px;padding:10px 12px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;" />
-            <button id="metroBrandSaveBtn" type="button" style="padding:10px 16px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">Save Brand</button>
-          </div>
-          <div id="metroBrandStatus" style="margin-top:10px;font-size:13px;color:#34d399;"></div>
-        `;
-        getHostArea().appendChild(el);
-        el.querySelector("#metroBrandSaveBtn")?.addEventListener("click", () => {
-          const val = (el.querySelector("#metroBrandInp")?.value || "").trim();
-          if (!val) return;
-          ["metro_active_user", "broker_session"].forEach((k) => {
-            try {
-              const cur = JSON.parse(localStorage.getItem(k) || "{}");
-              cur.brand_name = val;
-              cur.name = val;
-              localStorage.setItem(k, JSON.stringify(cur));
-            } catch (_) {}
-          });
-          document.querySelectorAll("#uiBrandName,#sideBrandName,#headerBrandName,#topBrandName,#wlBrandName").forEach((b) => {
-            b.textContent = val;
-          });
-          const st = el.querySelector("#metroBrandStatus");
-          if (st) st.textContent = `Saved: ${val}`;
-        });
-      } else if (item.key === "logout") {
-        el.innerHTML = `
-          <h2 style="margin:0 0 8px;font-size:20px;">Settings & Logout</h2>
-          <p style="margin:0 0 14px;color:#cbd5e1;font-size:14px;">Signed in as <strong>${email}</strong> (${sess.role || "broker_owner"}).</p>
-          <button id="metroSignOutBtn" type="button" style="padding:10px 16px;border-radius:8px;border:none;background:#dc2626;color:#fff;font-weight:600;cursor:pointer;">Log Out</button>
-        `;
-        getHostArea().appendChild(el);
-        el.querySelector("#metroSignOutBtn")?.addEventListener("click", () => {
-          ["metro_active_user", "broker_session", "activeBrokerId"].forEach((k) => localStorage.removeItem(k));
-          location.reload();
-        });
-      } else {
-        el.innerHTML = `
-          <h2 style="margin:0 0 8px;font-size:20px;">${item.label}</h2>
-          <p style="margin:0 0 12px;color:#94a3b8;font-size:13px;">Workspace: <strong>${brand}</strong> • User: <strong>${email}</strong></p>
-          <div style="padding:14px;border-radius:8px;background:rgba(30,41,59,0.75);border:1px solid rgba(148,163,184,0.18);font-size:13px;color:#e2e8f0;">
-            ${item.label} is active for <strong>${brand}</strong>.
-          </div>
-        `;
-        getHostArea().appendChild(el);
-      }
-    }
-    return el;
-  }
-
-  function openItem(item) {
-    ["switchTab", "openTab", "showView", "selectNav", "navigateTo", "setActiveSection"].forEach((fn) => {
-      try { if (typeof window[fn] === "function") window[fn](item.key, item.label); } catch (_) {}
-    });
-
-    document.querySelectorAll('[id^="view-"], [id^="metro-view-"], .metro-forced-view').forEach((v) => {
-      v.style.setProperty("display", "none", "important");
-    });
-
-    let matched = null;
-    for (const id of item.ids || []) {
-      const found = document.getElementById(id);
-      if (found) { matched = found; break; }
-    }
-    if (!matched) {
-      matched = [...document.querySelectorAll("section, [data-view], [data-tab], [data-section], .tab-pane, .view-panel")].find((el) => {
-        if (["authGateScreen", "welcomeSplash", "sidePanel", "sidebar"].includes(el.id)) return false;
-        const txt = `${el.id || ""} ${el.dataset?.view || ""} ${el.dataset?.tab || ""} ${(el.querySelector("h1,h2,h3")?.textContent || "")}`.toLowerCase();
-        return (item.kw || []).some((k) => txt.includes(k));
-      }) || null;
-    }
-
-    if (matched) {
-      matched.hidden = false;
-      matched.classList.remove("hidden", "d-none");
-      matched.style.setProperty("display", "block", "important");
-    } else {
-      getPanel(item).style.setProperty("display", "block", "important");
-    }
-  }
-
-  function renderSidebarNow() {
-    const hasSession = !!(localStorage.getItem("metro_active_user") || localStorage.getItem("broker_session"));
-    if (!hasSession) return;
-
-    const target = findSidebarTarget();
-    if (!target) return;
-
-    const { container } = target;
-    container.style.setProperty("display", "block", "important");
-    container.style.setProperty("visibility", "visible", "important");
-    container.style.setProperty("opacity", "1", "important");
-
-    if (container.parentElement) {
-      container.parentElement.style.setProperty("display", "block", "important");
-      container.parentElement.style.setProperty("visibility", "visible", "important");
-      container.parentElement.style.setProperty("opacity", "1", "important");
-    }
-
-    if (container.children.length === 0) {
-      NAV_ITEMS.forEach((item, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = idx === 0 ? "nav-item active" : "nav-item";
-        btn.style.cssText =
-          "width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin:4px 0;background:rgba(30,41,59,0.55);border:1px solid rgba(148,163,184,0.14);border-radius:8px;color:#f8fafc;text-align:left;cursor:pointer;font-size:14px;";
-
-        const span = document.createElement("span");
-        span.textContent = item.label;
-        btn.appendChild(span);
-
-        if (item.badge) {
-          const badge = document.createElement("span");
-          badge.textContent = item.badge;
-          badge.style.cssText =
-            "font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(59,130,246,0.25);color:#93c5fd;";
-          btn.appendChild(badge);
-        }
-
-        btn.addEventListener("click", (e) => {
-          e.preventDefault();
-          container.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          openItem(item);
-        });
-
-        container.appendChild(btn);
-      });
-    }
-  }
-
-  ["DOMContentLoaded", "load"].forEach((ev) => {
-    window.addEventListener(ev, () => {
-      renderSidebarNow();
-      setTimeout(renderSidebarNow, 250);
-      setTimeout(renderSidebarNow, 800);
-    });
-  });
-
-  renderSidebarNow();
-})();
-</script>
-</body>
-</html>
+  })();
+  </script>
 </body>
 </html>
