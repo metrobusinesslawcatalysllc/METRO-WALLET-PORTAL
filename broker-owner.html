@@ -806,8 +806,9 @@
         </section>
 
         <section class="tab-view" id="view-payments">
-          <div class="two-col">
-            <div class="panel-card">
+          <div class="two-col" style="grid-template-columns: 1fr;">
+            <!-- Hidden in broker owner portal so master POS & affiliate links are not exposed -->
+            <div class="panel-card" id="masterLockedLinksCard" style="display:none;">
               <h3>Locked Master Payment & Affiliate Links</h3>
               <p class="sub">NOWPayments POS Terminal and Changelly Affiliate Link are locked for all brands.</p>
 
@@ -1104,10 +1105,10 @@
               </div>
               <div>
                 <label>Converted Value</label>
-                <div id="fxResultBox" style="padding:9px 11px;border-radius:8px;border:1px solid var(--border);background:var(--panel-alt);font-family:monospace;font-weight:800;color:var(--green);">100.00 USD</div>
+                <div id="fxResultBox" style="padding:9px 11px;border-radius:8px;border:1px solid var(--border);background:var(--panel-alt);font-family:monospace;font-weight:800;color:var(--green);">100.00 EUR</div>
               </div>
             </div>
-            <div id="fxRateMeta" class="status-line" style="color:var(--muted);">Rate: 1 USD = 1.0000</div>
+            <div id="fxRateMeta" class="status-line" style="color:var(--muted);">Rate: 1 USD = 0.9200 EUR</div>
           </div>
         </section>
 
@@ -2629,7 +2630,7 @@
       const sel = document.getElementById("fxTargetCurrency");
       if (!sel || sel.options.length > 0) return;
       sel.innerHTML = CURRENCY_200.map((code) => `<option value="${code}">${code}</option>`).join("");
-      sel.value = "NGN";
+      sel.value = "EUR";
       try {
         const cached = JSON.parse(localStorage.getItem(FX_CACHE_KEY) || "null");
         if (cached && cached.rates) Object.assign(FALLBACK_RATES, cached.rates);
@@ -2654,7 +2655,7 @@
 
     function calculateFxConversion() {
       const amt = parseFloat(document.getElementById("fxUsdAmount")?.value) || 0;
-      const cur = document.getElementById("fxTargetCurrency")?.value || "USD";
+      const cur = document.getElementById("fxTargetCurrency")?.value || "EUR";
       const rate = Number(FALLBACK_RATES[cur] ?? 1);
       const out = (amt * rate).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
       const box = document.getElementById("fxResultBox");
@@ -2817,8 +2818,11 @@
       document.getElementById("bo-logo-url").value = db.brand.logoUrl || "";
       document.getElementById("boColorInp").value = db.brand.accentColor || "#38bdf8";
 
-      document.getElementById("metro-broker-np-input").value = LOCKED_NOWPAYMENTS_URL;
-      document.getElementById("metro-cfg-changelly").value = LOCKED_CHANGELLY_URL;
+      const npEl = document.getElementById("metro-broker-np-input");
+      const chEl = document.getElementById("metro-cfg-changelly");
+      if (npEl) npEl.value = LOCKED_NOWPAYMENTS_URL;
+      if (chEl) chEl.value = LOCKED_CHANGELLY_URL;
+
       document.getElementById("metro-cfg-brand-id").value = activeBrandId;
       document.getElementById("metro-cfg-asset").value = db.brand.depositAsset || "USDT (TRC20)";
       document.getElementById("metro-cfg-address").value = db.brand.depositAddress || "";
