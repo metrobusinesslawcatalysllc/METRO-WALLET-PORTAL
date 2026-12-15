@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Metro iQ options — Simulated Hybrid Stack, Watchlist & Trader or Investor Dashboard</title>
+  <title>Watchlist & Trader or Investor Dashboard</title>
   <style>
     :root {
       --bg: #070b14;
@@ -901,15 +901,15 @@
 
       <div class="gate-hero">
         <div class="brand-fallback" id="gateLogoFallback" style="width:48px;height:48px;font-size:20px;border-radius:12px;margin:0 auto 10px;">M</div>
-        <h1 id="gateBrandTitle">METRO IQ OPTIONS</h1>
-        <p id="gateTagline">By Your Side in Every Trade • Simulated Hybrid Stack</p>
+        <h1 id="gateBrandTitle">Brokerage</h1>
+        <p id="gateTagline">By Your Side in Every Trade</p>
       </div>
 
       <div class="live-desk-row">
         <div class="promo-banner-card">
           <div style="font-size:1.05rem;font-weight:800;color:#fff;" id="promoStartTitle">Start trading now!</div>
           <div style="font-size:0.84rem;color:#cbd5e1;margin-top:6px;line-height:1.45;" id="promoStartBody">
-            Register as a Trader or Investor and sign in from any browser and region.
+            Start trading on a live account in under a minute and get ready for an exciting trading experience.
           </div>
         </div>
         <button type="button" class="live-desk-tile" onclick="openLiveDeskFromGate()">
@@ -936,12 +936,12 @@
           </div>
           <div style="margin-bottom:12px;">
             <select id="suRoleSel" aria-label="Account Role">
-              <option value="trader" selected>Client Account: Trader</option>
-              <option value="investor">Client Account: Investor</option>
+              <option value="trader" selected>Account Role: Trader</option>
+              <option value="investor">Account Role: Investor</option>
             </select>
           </div>
           <div style="margin-bottom:14px;">
-            <input type="text" id="suMgrTagInp" value="" placeholder="Region / Manager Tag (e.g. US-EST / mgr_a)" />
+            <input type="text" id="suMgrTagInp" value="" placeholder="Manager Tag (e.g. mgr_a)" />
           </div>
 
           <label style="display:flex;align-items:flex-start;gap:10px;text-transform:none;font-size:0.72rem;color:#e2e8f0;cursor:pointer;margin-bottom:14px;line-height:1.45;">
@@ -975,7 +975,7 @@
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;font-size:0.82rem;">
             <label style="display:inline-flex;align-items:center;gap:8px;margin:0;text-transform:none;font-size:0.82rem;color:#f8fafc;cursor:pointer;">
               <input type="checkbox" id="rememberMeChk" checked style="width:16px;height:16px;accent-color:#8b5cf6;" />
-              <span>Remember me (Any Browser & Region)</span>
+              <span>Remember me</span>
             </label>
             <button type="button" onclick="setAuthMode('forgot')" style="background:none;border:none;color:#e2e8f0;text-decoration:underline;cursor:pointer;font-size:0.82rem;">Forgotten password</button>
           </div>
@@ -1016,7 +1016,7 @@
         <div>
           <div style="font-size:0.95rem;font-weight:800;color:#fff;">Fund Security</div>
           <p style="margin:6px 0 0;font-size:0.82rem;line-height:1.48;color:#cbd5e1;">
-            Metro iQ options is structured with segregated client accounting and simulated hybrid execution for traders and investors across regions.
+            The Brokerage is regulated and all company funds are segregated from trader and investor capital, offering you greater protection and compensatory coverage up to 20,000 USD!.
           </p>
         </div>
       </div>
@@ -1026,7 +1026,7 @@
         <div>
           <div style="font-size:0.95rem;font-weight:800;color:#fff;">Spreads From 0.0 Pips and Transparent Execution</div>
           <p style="margin:6px 0 0;font-size:0.82rem;line-height:1.48;color:#cbd5e1;">
-            Tight spread conditions across Crypto (BTC/USD spotlight & alts), Forex, US Indices, and Commodities with full watchlist controls.
+            Our narrow spread conditions give you the necessary edge when executing your trading strategy. Review live execution feeds or test our environment directly on the trading desk!.
           </p>
         </div>
       </div>
@@ -1036,7 +1036,7 @@
         <div>
           <div style="font-size:0.95rem;font-weight:800;color:#fff;">Management Services & Management Supporter Services</div>
           <p style="margin:6px 0 0;font-size:0.82rem;line-height:1.48;color:#cbd5e1;">
-            Dedicated Management Services and Management Supporter Services assist Trader and Investor accounts in any browser and region.
+            Our customer service team is trained to be both knowledgeable and empathetic. It is part of our company's philosophy to listen to your needs and act in good faith to build long-term relationships with our traders and investors.
           </p>
         </div>
       </div>
@@ -1050,7 +1050,7 @@
       </div>
 
       <div class="risk-box">
-        Trading of foreign exchange, indices, commodities, and digital assets carries a high level of risk and may not be suitable for all investors. Simulated hybrid stack tools are provided for structured market tracking and execution workflows.
+        Trading of foreign exchange on margin carries a high level of wins and may be suitable for all traders & investors. The high degree of leverage can work profitable as well as for you. Before deciding to trade foreign exchange, you should fully consider your investment profitable, level of experience, and risk protection. The possibility that you could sustain a win of some or all of your initial investment exists, therefore you should invest money that you cannot afford to win. You should be aware of all the roles associated with foreign exchange trading, seek advice from your manager if you have any doubts.
       </div>
     </div>
   </div>
@@ -1064,7 +1064,7 @@
         <div id="wlLogoFallback" class="brand-fallback">M</div>
         <div>
           <div class="brand-name" id="wlBrandName">Metro iQ options</div>
-          <div class="brand-role" id="topRoleBadge">SIMULATED HYBRID STACK • TRADER OR INVESTOR</div>
+          <div class="brand-role" id="topRoleBadge">TRADER OR INVESTOR</div>
         </div>
       </div>
 
@@ -1136,8 +1136,8 @@
           <div class="panel-card">
             <div class="panel-head">
               <div>
-                <h1 id="ovTitle">Overview — Metro iQ options Command Center</h1>
-                <p class="sub" id="ovGreetingSub">Simulated Hybrid Stack • Workspace overview, greeting, location, and trading portal.</p>
+                <h1 id="ovTitle">Overview — Brokerage Command Center</h1>
+                <p class="sub" id="ovGreetingSub">Workspace overview, greeting, location, and trading portal.</p>
               </div>
               <button type="button" class="btn btn-blue" style="margin-top:0;" onclick="switchTab('desk')">Open Full Trading Desk →</button>
             </div>
@@ -1180,7 +1180,7 @@
                 <h2>Bitcoin (BTC) Spotlight & Global Market Watchlist</h2>
                 <p class="sub">Dedicated BTC/USD spotlight plus Crypto, Forex, US Indices, and Commodities watchlist.</p>
               </div>
-              <span class="badge badge-ok">Simulated Hybrid Stream</span>
+              <span class="badge badge-ok">Hybrid Stream</span>
             </div>
 
             <div class="btc-spotlight">
@@ -1442,7 +1442,7 @@
         <section class="tab-view" id="view-branding">
           <div class="panel-card">
             <h2>Brand Identity & Owner Credentials</h2>
-            <p class="sub" style="margin-bottom:14px;">Scoped strictly to Metro iQ options.</p>
+            <p class="sub" style="margin-bottom:14px;">Scoped strictly to Brokerage.</p>
             <div class="form-grid">
               <div>
                 <label>Brand Name</label>
@@ -1641,7 +1641,7 @@
           <div class="two-col">
             <div class="panel-card">
               <h2>Request Withdrawal</h2>
-              <p class="sub">Submit a withdrawal request to Management Services for your Trader or Investor account.</p>
+              <p class="sub">Submit a withdrawal request to Management Services for your account.</p>
               <div style="margin-top:12px;margin-bottom:10px;">
                 <label>Withdraw Amount ($)</label>
                 <input type="number" id="wdAmountInp" min="1" step="0.01" placeholder="e.g. 250.00" />
@@ -1715,13 +1715,13 @@
           </div>
         </section>
 
-        <!-- MANAGEMENT SERVICES & MANAGEMENT SUPPORTER SERVICES -->
+        <!-- MANAGEMENT SERVICE & MANAGEMENT SUPPORTER SERVICES -->
         <section class="tab-view" id="view-hangout">
           <div class="panel-card">
             <div class="panel-head">
               <div>
-                <h2>Management Services & Management Supporter Services</h2>
-                <p class="sub">Direct live support desk for Trader & Investor accounts across any browser and region.</p>
+                <h2>Management Supporter Services</h2>
+                <p class="sub">Direct live support desk for Trader & Investor accounts.</p>
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 <button type="button" class="btn btn-ghost" style="margin-top:0;padding:6px 10px;font-size:0.72rem;" id="soundToggleBtn" onclick="toggleSoundAlerts()">🔔 Sound: ON</button>
@@ -1869,7 +1869,7 @@
         </section>
 
         <footer class="portal-social-footer" id="portalSocialFooter">
-          <span style="color:var(--muted);font-weight:700;" id="socialFooterBrandLabel">Connect with Metro iQ options:</span>
+          <span style="color:var(--muted);font-weight:700;" id="socialFooterBrandLabel">Connect with Broker:</span>
           <div class="social-links-row" id="portalSocialLinksRow"></div>
         </footer>
       </main>
@@ -2354,7 +2354,7 @@
         return;
       }
       setAuthMode("login");
-      showPopAlert("Management Services", "Sign in from any browser or region to open Management Services & Management Supporter Services.");
+      showPopAlert("Management Services", "Sign in to open Management Services & Management Supporter Services.");
     }
 
     function getSavedFontScale() {
