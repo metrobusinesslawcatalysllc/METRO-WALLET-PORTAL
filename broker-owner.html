@@ -852,7 +852,7 @@
     <div class="splash-logo" id="splashLogoGlyph">M</div>
     <div id="splashTimeGreeting" style="font-size:0.88rem;font-weight:700;color:#38bdf8;letter-spacing:0.04em;text-transform:uppercase;">Welcome</div>
     <div id="splashBrandTitle" style="font-size:1.62rem;font-weight:900;color:#fbbf24;margin-top:4px;">Metro iQ options</div>
-    <div id="splashWorkspaceSubtitle" style="font-size:0.78rem;color:#cbd5e1;margin-top:6px;">Metro iQ options • Simulated Hybrid Stack • Launching workspace...</div>
+    <div id="splashWorkspaceSubtitle" style="font-size:0.78rem;color:#cbd5e1;margin-top:6px;">Broker Launching workspace...</div>
     <div class="splash-spinner"></div>
     <div id="splashStatusText" style="font-size:0.72rem;color:#94a3b8;">Starting application...</div>
   </div>
@@ -2579,7 +2579,7 @@
       const nowStr = now.toLocaleString();
 
       if (document.getElementById("ovGreetingHeadline")) document.getElementById("ovGreetingHeadline").textContent = greeting;
-      if (document.getElementById("ovGreetingSub")) document.getElementById("ovGreetingSub").textContent = `${brandName} • Simulated Hybrid Stack`;
+      if (document.getElementById("ovGreetingSub")) document.getElementById("ovGreetingSub").textContent = `${brandName} `;
       if (document.getElementById("ovClockBadge")) document.getElementById("ovClockBadge").textContent = nowStr;
       if (document.getElementById("cliOverviewGreeting")) document.getElementById("cliOverviewGreeting").textContent = greeting;
       if (document.getElementById("cliOverviewClock")) document.getElementById("cliOverviewClock").textContent = nowStr;
@@ -2771,9 +2771,9 @@
     function syncSplashAndGateBrand(brand) {
       const name = brand?.name || "Metro iQ options";
       const initial = (name || "M").charAt(0).toUpperCase();
-      document.title = `${name} — Simulated Hybrid Stack & Trader or Investor Dashboard`;
+      document.title = `${name} — Trader or Investor Dashboard`;
       document.getElementById("splashBrandTitle").textContent = name;
-      document.getElementById("splashWorkspaceSubtitle").textContent = `${name} • Simulated Hybrid Stack • Launching workspace...`;
+      document.getElementById("splashWorkspaceSubtitle").textContent = `${name} • Broker • Launching workspace...`;
       document.getElementById("gateBrandTitle").textContent = name.toUpperCase();
       const suSpan = document.getElementById("signupBrandSpan");
       if (suSpan) suSpan.textContent = name;
@@ -2840,7 +2840,7 @@
       const greet = getTimeGreeting();
       syncSplashAndGateBrand(db.brand);
       document.getElementById("splashTimeGreeting").textContent = `${greet} — App Starting`;
-      document.getElementById("splashStatusText").textContent = "Loading simulated hybrid stack & workspace...";
+      document.getElementById("splashStatusText").textContent = "Loading workspace...";
 
       const splash = document.getElementById("welcomeSplash");
       splash.style.display = "flex";
@@ -3242,7 +3242,7 @@
         super_master: "Super Master • Management Services",
         admin_manager: `Management Services (${currentUser.manager_id})`,
         sub_admin: `Management Supporter Services (${currentUser.manager_id})`,
-        client: `${currentUser.clientType || "Trader / Investor"} • Simulated Hybrid Stack`
+        client: `${currentUser.clientType || "Trader / Investor"}`
       };
       const brandName = db.brand.name || currentUser.brand_name || "Metro iQ options";
       document.getElementById("wlBrandName").textContent = brandName;
@@ -3317,7 +3317,7 @@
           <div class="panel-head">
             <div>
               <h2>Overview Live Market & Quick Trade</h2>
-              <p class="sub">Simulated Hybrid Stack • Trading portal scoped strictly inside Overview.</p>
+              <p class="sub">Trading portal scoped strictly inside Overview.</p>
             </div>
             <div style="display:flex;align-items:center;gap:10px;">
               <select id="ov_chartSym" style="width:auto;font-weight:700;" onchange="onOverviewChartChange()">${symOpts}</select>
