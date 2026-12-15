@@ -4463,5 +4463,373 @@
     });
   })();
   </script>
+  <script>
+(function () {
+  const SB_URL = window.SUPABASE_URL || "https://svgixbyvursakvzhpdjd.supabase.co";
+  const SB_KEY = window.SUPABASE_KEY || "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
+
+  function sbHeaders(withReturn = false) {
+    return {
+      "apikey": SB_KEY,
+      "Authorization": `Bearer ${SB_KEY}`,
+      "Content-Type": "application/json",
+      ...(withReturn ? { "Prefer": "return=representation" } : {})
+    };
+  }
+
+  async function sbRest(path, opts = {}) {
+    const res = await fetch(`${SB_URL}/rest/v1/${path}`, {
+      ...opts,
+      headers: { ...sbHeaders(Boolean(opts.method && opts.method !== "GET")), ...(opts.headers || {}) }
+    });
+    if (!res.ok) {
+      const txt = await res.text().catch(() => "");
+      throw new Error(`Supabase ${res.status}: ${txt}`);
+    }
+    if (res.status === 204) return null;
+    return res.json().catch(() => null);
+  }
+
+  async function hashPass(plain) {
+    if (typeof window.sha256Hex === "function") return window.sha256Hex(plain);
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(plain ?? "")));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function replaceWithClone(el) {
+    if (!el || !el.parentNode) return el;
+    const clone = el.cloneNode(true);
+    el.parentNode.replaceChild(clone, el);
+    return clone;
+  }
+
+  async function pullCloudState() {
+    if (typeof loadDB !== "function" || typeof saveDB !== "function") return;
+    try {
+      const [mgrs, clis, poss, wds, msgs] = await Promise.all([
+        sbRest("managers?select=*&order=created_at.asc"),
+        sbRest("clients?select=*&order=created_at.asc"),
+        sbRest("positions?select=*&order=created_at.desc"),
+        sbRest("withdrawals?select=*&order=created_at.desc"),
+        sbRest("messages?select=*&order=created_at.asc")
+      ]);
+      const db = loadDB();
+
+      if (Array.isArray(mgrs)) {
+        db.users = mgrs.map((r) => ({
+          id: r.id,
+          broker_id: r.broker_id || r.id,
+          role: r.role === "broker_owner" ? "owner" : (r.role || "admin_manager"),
+          name: r.name || r.brand_name || r.email,
+          brand_name: r.brand_name || r.name || "Metro iQ options",
+          email: String(r.email || "").toLowerCase(),
+          manager_id: r.manager_id || (r.role === "owner" ? "ALL" : r.id),
+          avatarUrl: r.logo_url || "",
+          depositAsset: r.deposit_asset || "USDT (TRC20)",
+          depositAddress: r.deposit_address || "",
+          socials: r.socials || db.brand?.socials || {}
+        }));
+      }
+
+      if (Array.isArray(clis)) {
+        db.clients = clis.map((r) => ({
+          id: r.id,
+          clientType: r.client_type || "Trader",
+          name: r.name,
+          email: String(r.email || "").toLowerCase(),
+          manager_id: r.manager_id || "mgr_a",
+          balance: Number(r.balance ?? 0),
+          target: Number(r.target ?? 5000),
+          countryCode: r.country_code || "",
+          countryName: r.country_name || "Global",
+          bias: Number(r.bias ?? 0),
+          multiplier: Number(r.multiplier ?? 1.0),
+          offset: Number(r.offset ?? 0),
+          avatarUrl: r.avatar_url || ""
+        }));
+      }
+
+      if (Array.isArray(poss)) {
+        db.positions = poss.map((r) => ({
+          ticket: Number(r.ticket),
+          clientId: r.client_id,
+          sym: r.sym,
+          side: r.side,
+          lots: Number(r.lots),
+          entry: Number(r.entry),
+          dec: Number(r.dec ?? 5)
+        }));
+      }
+
+      if (Array.isArray(wds)) {
+        db.withdrawals = wds.map((r) => ({
+          id: r.id,
+          clientId: r.client_id,
+          manager_id: r.manager_id || "mgr_a",
+          amount: Number(r.amount),
+          method: r.method,
+          destination: r.destination,
+          note: r.note || "",
+          status: r.status || "PENDING"
+        }));
+      }
+
+      if (Array.isArray(msgs)) {
+        db.messages = msgs.map((r) => ({
+          id: r.id,
+          clientId: r.client_id,
+          senderName: r.sender_name,
+          senderRole: r.sender_role,
+          senderAvatar: r.sender_avatar || "",
+          text: r.text || "",
+          attachment: r.attachment || null,
+          time: r.time_label || new Date(r.created_at || Date.now()).toLocaleString()
+        }));
+      }
+
+      saveDB(db);
+      if (window.currentUser) {
+        if (typeof renderDirectoryTables === "function") renderDirectoryTables();
+        if (typeof refreshStaffMetricsAndDesk === "function") refreshStaffMetricsAndDesk();
+        if (typeof renderClientDashboard === "function") renderClientDashboard();
+        if (typeof renderStaffWithdraws === "function") renderStaffWithdraws();
+        if (typeof renderClientWithdraws === "function") renderClientWithdraws();
+        if (typeof renderHangoutChat === "function") renderHangoutChat();
+      }
+    } catch (_e) {}
+  }
+
+  // 1. Universal login across managers & clients in Supabase
+  const loginForm = replaceWithClone(document.getElementById("brandLoginForm"));
+  loginForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = (document.getElementById("loginEmailInp")?.value || "").trim().toLowerCase();
+    const pass = document.getElementById("loginPassInp")?.value || "";
+    const errEl = document.getElementById("loginErrorMsg");
+    if (errEl) errEl.textContent = "";
+
+    try {
+      const pwHash = await hashPass(pass);
+      const mgrs = await sbRest(`managers?email=eq.${encodeURIComponent(email)}&password_hash=eq.${encodeURIComponent(pwHash)}&status=eq.active&select=*`);
+      if (Array.isArray(mgrs) && mgrs.length > 0) {
+        const m = mgrs[0];
+        const role = m.role === "broker_owner" ? "owner" : (m.role || "admin_manager");
+        await pullCloudState();
+        if (typeof activateSession === "function") {
+          await activateSession({
+            id: m.id,
+            broker_id: m.broker_id || m.id,
+            role,
+            name: m.name || m.brand_name || email,
+            brand_name: m.brand_name || m.name || "Metro iQ options",
+            email,
+            manager_id: m.manager_id || (role === "owner" ? "ALL" : m.id),
+            avatarUrl: m.logo_url || ""
+          });
+        }
+        return;
+      }
+
+      const clis = await sbRest(`clients?email=eq.${encodeURIComponent(email)}&password_hash=eq.${encodeURIComponent(pwHash)}&status=eq.active&select=*`);
+      if (Array.isArray(clis) && clis.length > 0) {
+        const c = clis[0];
+        await pullCloudState();
+        if (typeof activateSession === "function") {
+          await activateSession({
+            id: c.id,
+            broker_id: c.broker_id || "brk-metro-options",
+            role: "client",
+            clientType: c.client_type || "Trader",
+            name: c.name,
+            email,
+            manager_id: c.manager_id || "mgr_a",
+            avatarUrl: c.avatar_url || ""
+          });
+        }
+        return;
+      }
+
+      if (errEl) errEl.textContent = "Invalid email or password.";
+    } catch (err) {
+      if (errEl) errEl.textContent = err.message;
+    }
+  });
+
+  // 2. Client signup (Trader or Investor) synced to Supabase
+  const signupForm = replaceWithClone(document.getElementById("clientSignupForm"));
+  signupForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = (document.getElementById("suNameInp")?.value || "").trim();
+    const email = (document.getElementById("suEmailInp")?.value || "").trim().toLowerCase();
+    const pass = document.getElementById("suPassInp")?.value || "";
+    const clientType = document.getElementById("suRoleSel")?.value === "investor" ? "Investor" : "Trader";
+    const mgrTag = (document.getElementById("suMgrTagInp")?.value || "").trim() || "mgr_a";
+    const msgEl = document.getElementById("signupMsg");
+    const errEl = document.getElementById("signupErr");
+    if (msgEl) msgEl.textContent = "";
+    if (errEl) errEl.textContent = "";
+
+    if (!name || !email || pass.length < 6) {
+      if (errEl) errEl.textContent = "Enter name, email, and password (min 6 chars).";
+      return;
+    }
+
+    try {
+      const existing = await sbRest(`clients?email=eq.${encodeURIComponent(email)}&select=id`);
+      if (Array.isArray(existing) && existing.length > 0) {
+        if (errEl) errEl.textContent = "Email already registered.";
+        return;
+      }
+      const id = "cli_" + Math.random().toString(36).slice(2, 8);
+      const pwHash = await hashPass(pass);
+      await sbRest("clients", {
+        method: "POST",
+        body: JSON.stringify({
+          id,
+          broker_id: (typeof getActiveBrandId === "function" ? getActiveBrandId() : "brk-metro-options"),
+          client_type: clientType,
+          name,
+          email,
+          password_hash: pwHash,
+          manager_id: mgrTag,
+          balance: 0,
+          target: 5000,
+          country_code: (window.detectedCountry && window.detectedCountry.code) || "US",
+          country_name: (window.detectedCountry && window.detectedCountry.name) || "Global",
+          bias: 0,
+          multiplier: 1.0,
+          offset: 0,
+          status: "active"
+        })
+      });
+      await pullCloudState();
+      if (msgEl) msgEl.textContent = `${clientType} account created in Supabase! Signing in...`;
+      if (typeof activateSession === "function") {
+        await activateSession({ id, role: "client", clientType, name, email, manager_id: mgrTag });
+      }
+    } catch (err) {
+      if (errEl) errEl.textContent = err.message;
+    }
+  });
+
+  // 3. Forgot password synced to Supabase
+  const fpForm = replaceWithClone(document.getElementById("forgotPassForm"));
+  fpForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = (document.getElementById("fpEmailInp")?.value || "").trim().toLowerCase();
+    const np = document.getElementById("fpNewPassInp")?.value || "";
+    const cf = document.getElementById("fpConfirmPassInp")?.value || "";
+    const errEl = document.getElementById("forgotErr");
+    const msgEl = document.getElementById("forgotMsg");
+    if (errEl) errEl.textContent = "";
+    if (msgEl) msgEl.textContent = "";
+    if (np.length < 6 || np !== cf) {
+      if (errEl) errEl.textContent = "Passwords must match (min 6 chars).";
+      return;
+    }
+    try {
+      const pwHash = await hashPass(np);
+      const cRes = await sbRest(`clients?email=eq.${encodeURIComponent(email)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ password_hash: pwHash })
+      });
+      if (Array.isArray(cRes) && cRes.length > 0) {
+        if (msgEl) msgEl.textContent = "Password updated in Supabase.";
+        return;
+      }
+      const mRes = await sbRest(`managers?email=eq.${encodeURIComponent(email)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ password_hash: pwHash })
+      });
+      if (Array.isArray(mRes) && mRes.length > 0) {
+        if (msgEl) msgEl.textContent = "Password updated in Supabase.";
+        return;
+      }
+      if (errEl) errEl.textContent = "Account not found.";
+    } catch (err) {
+      if (errEl) errEl.textContent = err.message;
+    }
+  });
+
+  // 4. Hook staff & client creation buttons
+  window.registerStaffMember = async function () {
+    const id = (document.getElementById("newStaffId")?.value || "").trim() || ("staff_" + Math.random().toString(36).slice(2, 7));
+    const role = document.getElementById("newStaffRole")?.value || "admin_manager";
+    const name = (document.getElementById("newStaffName")?.value || "").trim();
+    const email = (document.getElementById("newStaffEmail")?.value || "").trim().toLowerCase();
+    const pass = document.getElementById("newStaffPass")?.value || "";
+    const tag = (document.getElementById("newStaffMgrTag")?.value || "").trim() || "mgr_a";
+    const st = document.getElementById("staffStatusMsg");
+    if (!name || !email || pass.length < 6) {
+      if (st) st.textContent = "Enter name, email, and password (min 6 chars).";
+      return;
+    }
+    try {
+      await sbRest("managers", {
+        method: "POST",
+        body: JSON.stringify({
+          id,
+          broker_id: "brk-metro-options",
+          role,
+          name,
+          brand_name: "Metro iQ options",
+          email,
+          password_hash: await hashPass(pass),
+          manager_id: tag,
+          status: "active"
+        })
+      });
+      await pullCloudState();
+      if (st) st.textContent = `Staff ${name} synced to Supabase.`;
+    } catch (err) {
+      if (st) st.textContent = err.message;
+    }
+  };
+
+  window.registerNewClient = async function () {
+    const id = (document.getElementById("newCliIdInput")?.value || "").trim() || ("cli_" + Math.random().toString(36).slice(2, 7));
+    const clientType = document.getElementById("newCliTypeSelect")?.value === "Investor" ? "Investor" : "Trader";
+    const manager_id = document.getElementById("newCliMgrSelect")?.value || (window.currentUser && window.currentUser.manager_id) || "mgr_a";
+    const name = (document.getElementById("newCliNameInput")?.value || "").trim();
+    const email = (document.getElementById("newCliEmailInput")?.value || "").trim().toLowerCase();
+    const pass = document.getElementById("newCliPasswordInput")?.value || "";
+    const balance = parseFloat(document.getElementById("newCliStartBalInput")?.value) || 0;
+    const target = parseFloat(document.getElementById("newCliTargetInput")?.value) || 5000;
+    const st = document.getElementById("ownerClientStatus");
+    if (!name || !email || pass.length < 6) {
+      if (st) st.textContent = "Enter name, email, and password (min 6 chars).";
+      return;
+    }
+    try {
+      await sbRest("clients", {
+        method: "POST",
+        body: JSON.stringify({
+          id,
+          broker_id: "brk-metro-options",
+          client_type: clientType,
+          name,
+          email,
+          password_hash: await hashPass(pass),
+          manager_id,
+          balance,
+          target,
+          bias: 0,
+          multiplier: 1.0,
+          offset: 0,
+          status: "active"
+        })
+      });
+      await pullCloudState();
+      if (st) st.textContent = `${clientType} ${name} synced to Supabase.`;
+    } catch (err) {
+      if (st) st.textContent = err.message;
+    }
+  };
+
+  // 5. Periodic cross-browser sync
+  pullCloudState();
+  setInterval(pullCloudState, 5000);
+})();
+</script>
 </body>
 </html>
