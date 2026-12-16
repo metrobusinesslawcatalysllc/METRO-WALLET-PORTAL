@@ -4463,7 +4463,7 @@
     });
   })();
   </script>
-  <script>
+<script>
 (function () {
   const SB_URL = window.SUPABASE_URL || "https://svgixbyvursakvzhpdjd.supabase.co";
   const SB_KEY = window.SUPABASE_KEY || "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
@@ -4490,11 +4490,59 @@
     return res.json().catch(() => null);
   }
 
-  async function hashPass(plain) {
-    if (typeof window.sha256Hex === "function") return window.sha256Hex(plain);
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(plain ?? "")));
-    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  // Deterministic SHA-256 that works identically on HTTPS, HTTP, and mobile browsers
+  async function unifiedSha256(plain) {
+    const clean = String(plain ?? "");
+    if (window.crypto?.subtle && window.isSecureContext) {
+      const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(clean));
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+    function rotR(n, b) { return (n >>> b) | (n << (32 - b)); }
+    const k = [
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ];
+    const bytes = new TextEncoder().encode(clean);
+    const bitLen = bytes.length * 8;
+    const msg = new Uint8Array(((bytes.length + 9 + 63) >> 6) << 6);
+    msg.set(bytes);
+    msg[bytes.length] = 0x80;
+    const dv = new DataView(msg.buffer);
+    dv.setUint32(msg.length - 4, bitLen >>> 0, false);
+    let [h0,h1,h2,h3,h4,h5,h6,h7] = [
+      0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19
+    ];
+    for (let off = 0; off < msg.length; off += 64) {
+      const w = new Uint32Array(64);
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotR(w[i-15],7) ^ rotR(w[i-15],18) ^ (w[i-15]>>>3);
+        const s1 = rotR(w[i-2],17) ^ rotR(w[i-2],19) ^ (w[i-2]>>>10);
+        w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
+      }
+      let [a,b,c,d,e,f,g,h] = [h0,h1,h2,h3,h4,h5,h6,h7];
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotR(e,6) ^ rotR(e,11) ^ rotR(e,25);
+        const ch = (e & f) ^ (~e & g);
+        const temp1 = (h + S1 + ch + k[i] + w[i]) >>> 0;
+        const S0 = rotR(a,2) ^ rotR(a,13) ^ rotR(a,22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const temp2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + temp1) >>> 0;
+        d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+      }
+      h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0;
+      h4=(h4+e)>>>0; h5=(h5+f)>>>0; h6=(h6+g)>>>0; h7=(h7+h)>>>0;
+    }
+    return [h0,h1,h2,h3,h4,h5,h6,h7].map((x) => x.toString(16).padStart(8, "0")).join("");
   }
+  window.sha256Hex = unifiedSha256;
 
   function replaceWithClone(el) {
     if (!el || !el.parentNode) return el;
@@ -4503,147 +4551,59 @@
     return clone;
   }
 
-  async function pullCloudState() {
-    if (typeof loadDB !== "function" || typeof saveDB !== "function") return;
-    try {
-      const [mgrs, clis, poss, wds, msgs] = await Promise.all([
-        sbRest("managers?select=*&order=created_at.asc"),
-        sbRest("clients?select=*&order=created_at.asc"),
-        sbRest("positions?select=*&order=created_at.desc"),
-        sbRest("withdrawals?select=*&order=created_at.desc"),
-        sbRest("messages?select=*&order=created_at.asc")
-      ]);
-      const db = loadDB();
-
-      if (Array.isArray(mgrs)) {
-        db.users = mgrs.map((r) => ({
-          id: r.id,
-          broker_id: r.broker_id || r.id,
-          role: r.role === "broker_owner" ? "owner" : (r.role || "admin_manager"),
-          name: r.name || r.brand_name || r.email,
-          brand_name: r.brand_name || r.name || "Metro iQ options",
-          email: String(r.email || "").toLowerCase(),
-          manager_id: r.manager_id || (r.role === "owner" ? "ALL" : r.id),
-          avatarUrl: r.logo_url || "",
-          depositAsset: r.deposit_asset || "USDT (TRC20)",
-          depositAddress: r.deposit_address || "",
-          socials: r.socials || db.brand?.socials || {}
-        }));
-      }
-
-      if (Array.isArray(clis)) {
-        db.clients = clis.map((r) => ({
-          id: r.id,
-          clientType: r.client_type || "Trader",
-          name: r.name,
-          email: String(r.email || "").toLowerCase(),
-          manager_id: r.manager_id || "mgr_a",
-          balance: Number(r.balance ?? 0),
-          target: Number(r.target ?? 5000),
-          countryCode: r.country_code || "",
-          countryName: r.country_name || "Global",
-          bias: Number(r.bias ?? 0),
-          multiplier: Number(r.multiplier ?? 1.0),
-          offset: Number(r.offset ?? 0),
-          avatarUrl: r.avatar_url || ""
-        }));
-      }
-
-      if (Array.isArray(poss)) {
-        db.positions = poss.map((r) => ({
-          ticket: Number(r.ticket),
-          clientId: r.client_id,
-          sym: r.sym,
-          side: r.side,
-          lots: Number(r.lots),
-          entry: Number(r.entry),
-          dec: Number(r.dec ?? 5)
-        }));
-      }
-
-      if (Array.isArray(wds)) {
-        db.withdrawals = wds.map((r) => ({
-          id: r.id,
-          clientId: r.client_id,
-          manager_id: r.manager_id || "mgr_a",
-          amount: Number(r.amount),
-          method: r.method,
-          destination: r.destination,
-          note: r.note || "",
-          status: r.status || "PENDING"
-        }));
-      }
-
-      if (Array.isArray(msgs)) {
-        db.messages = msgs.map((r) => ({
-          id: r.id,
-          clientId: r.client_id,
-          senderName: r.sender_name,
-          senderRole: r.sender_role,
-          senderAvatar: r.sender_avatar || "",
-          text: r.text || "",
-          attachment: r.attachment || null,
-          time: r.time_label || new Date(r.created_at || Date.now()).toLocaleString()
-        }));
-      }
-
-      saveDB(db);
-      if (window.currentUser) {
-        if (typeof renderDirectoryTables === "function") renderDirectoryTables();
-        if (typeof refreshStaffMetricsAndDesk === "function") refreshStaffMetricsAndDesk();
-        if (typeof renderClientDashboard === "function") renderClientDashboard();
-        if (typeof renderStaffWithdraws === "function") renderStaffWithdraws();
-        if (typeof renderClientWithdraws === "function") renderClientWithdraws();
-        if (typeof renderHangoutChat === "function") renderHangoutChat();
-      }
-    } catch (_e) {}
-  }
-
-  // 1. Universal login across managers & clients in Supabase
+  // Capture-phase interceptor so older listeners in broker-owner.html cannot block login
   const loginForm = replaceWithClone(document.getElementById("brandLoginForm"));
   loginForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    e.stopImmediatePropagation();
     const email = (document.getElementById("loginEmailInp")?.value || "").trim().toLowerCase();
-    const pass = document.getElementById("loginPassInp")?.value || "";
+    const pass = (document.getElementById("loginPassInp")?.value || "").trim();
     const errEl = document.getElementById("loginErrorMsg");
     if (errEl) errEl.textContent = "";
 
     try {
-      const pwHash = await hashPass(pass);
-      const mgrs = await sbRest(`managers?email=eq.${encodeURIComponent(email)}&password_hash=eq.${encodeURIComponent(pwHash)}&status=eq.active&select=*`);
-      if (Array.isArray(mgrs) && mgrs.length > 0) {
-        const m = mgrs[0];
-        const role = m.role === "broker_owner" ? "owner" : (m.role || "admin_manager");
-        await pullCloudState();
+      const pwHash = await unifiedSha256(pass);
+
+      // 1. Check staff/managers in Supabase
+      const mgrs = await sbRest(`managers?email=eq.${encodeURIComponent(email)}&select=*`);
+      const matchedMgr = Array.isArray(mgrs)
+        ? mgrs.find((m) => (m.status || "active") === "active" && (m.password_hash === pwHash || m.password_hash === pass))
+        : null;
+
+      if (matchedMgr) {
+        const role = matchedMgr.role === "broker_owner" ? "owner" : (matchedMgr.role || "admin_manager");
         if (typeof activateSession === "function") {
           await activateSession({
-            id: m.id,
-            broker_id: m.broker_id || m.id,
+            id: matchedMgr.id,
+            broker_id: matchedMgr.broker_id || matchedMgr.id,
             role,
-            name: m.name || m.brand_name || email,
-            brand_name: m.brand_name || m.name || "Metro iQ options",
+            name: matchedMgr.name || matchedMgr.brand_name || email,
+            brand_name: matchedMgr.brand_name || matchedMgr.name || "Metro iQ options",
             email,
-            manager_id: m.manager_id || (role === "owner" ? "ALL" : m.id),
-            avatarUrl: m.logo_url || ""
+            manager_id: matchedMgr.manager_id || (role === "owner" ? "ALL" : matchedMgr.id),
+            avatarUrl: matchedMgr.logo_url || ""
           });
         }
         return;
       }
 
-      const clis = await sbRest(`clients?email=eq.${encodeURIComponent(email)}&password_hash=eq.${encodeURIComponent(pwHash)}&status=eq.active&select=*`);
-      if (Array.isArray(clis) && clis.length > 0) {
-        const c = clis[0];
-        await pullCloudState();
+      // 2. Check Trader / Investor clients in Supabase
+      const clis = await sbRest(`clients?email=eq.${encodeURIComponent(email)}&select=*`);
+      const matchedCli = Array.isArray(clis)
+        ? clis.find((c) => (c.status || "active") === "active" && (c.password_hash === pwHash || c.password_hash === pass))
+        : null;
+
+      if (matchedCli) {
         if (typeof activateSession === "function") {
           await activateSession({
-            id: c.id,
-            broker_id: c.broker_id || "brk-metro-options",
+            id: matchedCli.id,
+            broker_id: matchedCli.broker_id || "brk-metro-options",
             role: "client",
-            clientType: c.client_type || "Trader",
-            name: c.name,
+            clientType: matchedCli.client_type || "Trader",
+            name: matchedCli.name,
             email,
-            manager_id: c.manager_id || "mgr_a",
-            avatarUrl: c.avatar_url || ""
+            manager_id: matchedCli.manager_id || "mgr_a",
+            avatarUrl: matchedCli.avatar_url || ""
           });
         }
         return;
@@ -4653,15 +4613,16 @@
     } catch (err) {
       if (errEl) errEl.textContent = err.message;
     }
-  });
+  }, true);
 
-  // 2. Client signup (Trader or Investor) synced to Supabase
+  // Sync new self-signup Trader / Investor to Supabase with unifiedSha256
   const signupForm = replaceWithClone(document.getElementById("clientSignupForm"));
   signupForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    e.stopImmediatePropagation();
     const name = (document.getElementById("suNameInp")?.value || "").trim();
     const email = (document.getElementById("suEmailInp")?.value || "").trim().toLowerCase();
-    const pass = document.getElementById("suPassInp")?.value || "";
+    const pass = (document.getElementById("suPassInp")?.value || "").trim();
     const clientType = document.getElementById("suRoleSel")?.value === "investor" ? "Investor" : "Trader";
     const mgrTag = (document.getElementById("suMgrTagInp")?.value || "").trim() || "mgr_a";
     const msgEl = document.getElementById("signupMsg");
@@ -4681,7 +4642,7 @@
         return;
       }
       const id = "cli_" + Math.random().toString(36).slice(2, 8);
-      const pwHash = await hashPass(pass);
+      const pwHash = await unifiedSha256(pass);
       await sbRest("clients", {
         method: "POST",
         body: JSON.stringify({
@@ -4694,141 +4655,20 @@
           manager_id: mgrTag,
           balance: 0,
           target: 5000,
-          country_code: (window.detectedCountry && window.detectedCountry.code) || "US",
-          country_name: (window.detectedCountry && window.detectedCountry.name) || "Global",
           bias: 0,
           multiplier: 1.0,
           offset: 0,
           status: "active"
         })
       });
-      await pullCloudState();
-      if (msgEl) msgEl.textContent = `${clientType} account created in Supabase! Signing in...`;
+      if (msgEl) msgEl.textContent = `${clientType} account created! Signing in...`;
       if (typeof activateSession === "function") {
         await activateSession({ id, role: "client", clientType, name, email, manager_id: mgrTag });
       }
     } catch (err) {
       if (errEl) errEl.textContent = err.message;
     }
-  });
-
-  // 3. Forgot password synced to Supabase
-  const fpForm = replaceWithClone(document.getElementById("forgotPassForm"));
-  fpForm?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const email = (document.getElementById("fpEmailInp")?.value || "").trim().toLowerCase();
-    const np = document.getElementById("fpNewPassInp")?.value || "";
-    const cf = document.getElementById("fpConfirmPassInp")?.value || "";
-    const errEl = document.getElementById("forgotErr");
-    const msgEl = document.getElementById("forgotMsg");
-    if (errEl) errEl.textContent = "";
-    if (msgEl) msgEl.textContent = "";
-    if (np.length < 6 || np !== cf) {
-      if (errEl) errEl.textContent = "Passwords must match (min 6 chars).";
-      return;
-    }
-    try {
-      const pwHash = await hashPass(np);
-      const cRes = await sbRest(`clients?email=eq.${encodeURIComponent(email)}`, {
-        method: "PATCH",
-        body: JSON.stringify({ password_hash: pwHash })
-      });
-      if (Array.isArray(cRes) && cRes.length > 0) {
-        if (msgEl) msgEl.textContent = "Password updated in Supabase.";
-        return;
-      }
-      const mRes = await sbRest(`managers?email=eq.${encodeURIComponent(email)}`, {
-        method: "PATCH",
-        body: JSON.stringify({ password_hash: pwHash })
-      });
-      if (Array.isArray(mRes) && mRes.length > 0) {
-        if (msgEl) msgEl.textContent = "Password updated in Supabase.";
-        return;
-      }
-      if (errEl) errEl.textContent = "Account not found.";
-    } catch (err) {
-      if (errEl) errEl.textContent = err.message;
-    }
-  });
-
-  // 4. Hook staff & client creation buttons
-  window.registerStaffMember = async function () {
-    const id = (document.getElementById("newStaffId")?.value || "").trim() || ("staff_" + Math.random().toString(36).slice(2, 7));
-    const role = document.getElementById("newStaffRole")?.value || "admin_manager";
-    const name = (document.getElementById("newStaffName")?.value || "").trim();
-    const email = (document.getElementById("newStaffEmail")?.value || "").trim().toLowerCase();
-    const pass = document.getElementById("newStaffPass")?.value || "";
-    const tag = (document.getElementById("newStaffMgrTag")?.value || "").trim() || "mgr_a";
-    const st = document.getElementById("staffStatusMsg");
-    if (!name || !email || pass.length < 6) {
-      if (st) st.textContent = "Enter name, email, and password (min 6 chars).";
-      return;
-    }
-    try {
-      await sbRest("managers", {
-        method: "POST",
-        body: JSON.stringify({
-          id,
-          broker_id: "brk-metro-options",
-          role,
-          name,
-          brand_name: "Metro iQ options",
-          email,
-          password_hash: await hashPass(pass),
-          manager_id: tag,
-          status: "active"
-        })
-      });
-      await pullCloudState();
-      if (st) st.textContent = `Staff ${name} synced to Supabase.`;
-    } catch (err) {
-      if (st) st.textContent = err.message;
-    }
-  };
-
-  window.registerNewClient = async function () {
-    const id = (document.getElementById("newCliIdInput")?.value || "").trim() || ("cli_" + Math.random().toString(36).slice(2, 7));
-    const clientType = document.getElementById("newCliTypeSelect")?.value === "Investor" ? "Investor" : "Trader";
-    const manager_id = document.getElementById("newCliMgrSelect")?.value || (window.currentUser && window.currentUser.manager_id) || "mgr_a";
-    const name = (document.getElementById("newCliNameInput")?.value || "").trim();
-    const email = (document.getElementById("newCliEmailInput")?.value || "").trim().toLowerCase();
-    const pass = document.getElementById("newCliPasswordInput")?.value || "";
-    const balance = parseFloat(document.getElementById("newCliStartBalInput")?.value) || 0;
-    const target = parseFloat(document.getElementById("newCliTargetInput")?.value) || 5000;
-    const st = document.getElementById("ownerClientStatus");
-    if (!name || !email || pass.length < 6) {
-      if (st) st.textContent = "Enter name, email, and password (min 6 chars).";
-      return;
-    }
-    try {
-      await sbRest("clients", {
-        method: "POST",
-        body: JSON.stringify({
-          id,
-          broker_id: "brk-metro-options",
-          client_type: clientType,
-          name,
-          email,
-          password_hash: await hashPass(pass),
-          manager_id,
-          balance,
-          target,
-          bias: 0,
-          multiplier: 1.0,
-          offset: 0,
-          status: "active"
-        })
-      });
-      await pullCloudState();
-      if (st) st.textContent = `${clientType} ${name} synced to Supabase.`;
-    } catch (err) {
-      if (st) st.textContent = err.message;
-    }
-  };
-
-  // 5. Periodic cross-browser sync
-  pullCloudState();
-  setInterval(pullCloudState, 5000);
+  }, true);
 })();
 </script>
 </body>
