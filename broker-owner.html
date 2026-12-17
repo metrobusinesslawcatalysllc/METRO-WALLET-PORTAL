@@ -851,7 +851,7 @@
   <div id="welcomeSplash">
     <div class="splash-logo" id="splashLogoGlyph">M</div>
     <div id="splashTimeGreeting" style="font-size:0.88rem;font-weight:700;color:#38bdf8;letter-spacing:0.04em;text-transform:uppercase;">Welcome</div>
-    <div id="splashBrandTitle" style="font-size:1.62rem;font-weight:900;color:#fbbf24;margin-top:4px;">Metro iQ options</div>
+    <div id="splashBrandTitle" style="font-size:1.62rem;font-weight:900;color:#fbbf24;margin-top:4px;">Trading Portal</div>
     <div id="splashWorkspaceSubtitle" style="font-size:0.78rem;color:#cbd5e1;margin-top:6px;">Broker Launching workspace...</div>
     <div class="splash-spinner"></div>
     <div id="splashStatusText" style="font-size:0.72rem;color:#94a3b8;">Starting application...</div>
@@ -1090,7 +1090,7 @@
             <img id="sideUserAvatarImg" class="user-avatar-img" style="width:32px;height:32px;" alt="Sidebar Avatar" />
             <div id="sideUserAvatarFallback" class="user-avatar-fallback" style="width:32px;height:32px;font-size:0.75rem;">U</div>
             <div>
-              <div><strong style="color:var(--gold);" id="sideBrandName">Metro iQ options</strong></div>
+              <div><strong style="color:var(--gold);" id="sideBrandName">Trading Portal</strong></div>
               <div style="font-size:0.68rem;">User: <strong id="sideUserName" style="color:var(--text);">-</strong></div>
             </div>
           </div>
@@ -1446,7 +1446,7 @@
             <div class="form-grid">
               <div>
                 <label>Brand Name</label>
-                <input type="text" id="boBrandInp" value="Metro iQ options" />
+                <input type="text" id="boBrandInp" value="Trading Portal" />
               </div>
               <div>
                 <label>Owner Display Name</label>
@@ -2230,7 +2230,7 @@
 
       const brand = db?.brand || {};
       const socials = brand.socials || {};
-      if (lbl) lbl.textContent = `Connect with ${brand.name || "Metro iQ options"}:`;
+      if (lbl) lbl.textContent = `Connect with ${brand.name || "Trading Portal"}:`;
 
       const items = [
         { key: "facebook", label: "Facebook", icon: "📘" },
@@ -2386,7 +2386,7 @@
       if (!currentUser) return;
       isSessionLocked = true;
       const db = loadDB();
-      const brandName = db.brand?.name || currentUser.brand_name || "Metro iQ options";
+      const brandName = db.brand?.name || currentUser.brand_name || "Trading Portal";
       const lockLogo = document.getElementById("lockLogoGlyph");
       if (lockLogo) {
         lockLogo.innerHTML = db.brand?.logoUrl
@@ -2588,7 +2588,7 @@
 
     function updateClockAndGreeting() {
       const db = loadDB();
-      const brandName = db.brand?.name || currentUser?.brand_name || "Metro iQ options";
+      const brandName = db.brand?.name || currentUser?.brand_name || "Trading Portal";
       const now = new Date();
       const greeting = `${getTimeGreeting()}${currentUser ? `, ${currentUser.name}` : ""}!`;
       const nowStr = now.toLocaleString();
@@ -2638,7 +2638,7 @@
       const seed = {
         brand: enforceLockedBrandLinks({
           id: BRAND_ID,
-          name: "Metro iQ options",
+          name: "Trading Portal",
           logoUrl: "",
           accentColor: "#38bdf8",
           nowPaymentsUrl: LOCKED_NOWPAYMENTS_URL,
@@ -2662,7 +2662,7 @@
           { id: "WD-1001", clientId: "cli_01", manager_id: "mgr_a", amount: 150, method: "USDT (TRC20)", destination: "T9xK...p82Q", note: "Profit withdrawal", status: "PENDING" }
         ],
         messages: [
-          { id: "m1", clientId: "cli_01", senderName: "Management Supporter Services", senderRole: "admin_manager", text: "Welcome to Management Services & Management Supporter Services at Metro iQ options.", time: new Date().toLocaleString() }
+          { id: "m1", clientId: "cli_01", senderName: "Management Supporter Services", senderRole: "admin_manager", text: "Welcome to Management Services & Management Supporter Services at Trading Portal.", time: new Date().toLocaleString() }
         ]
       };
       saveDB(seed);
@@ -2784,7 +2784,7 @@
     }
 
     function syncSplashAndGateBrand(brand) {
-      const name = brand?.name || "Metro iQ options";
+      const name = brand?.name || "Trading Portal";
       const initial = (name || "M").charAt(0).toUpperCase();
       document.title = `${name} — Trader or Investor Dashboard`;
       document.getElementById("splashBrandTitle").textContent = name;
@@ -2898,7 +2898,7 @@
               broker_id: mgr.broker_id || mgr.id,
               role,
               name: mgr.brand_name || mgr.name || email,
-              brand_name: mgr.brand_name || mgr.name || "Metro iQ options",
+              brand_name: mgr.brand_name || mgr.name || "Trading Portal",
               email: (mgr.email || email).toLowerCase(),
               manager_id: mgr.manager_id || "ALL"
             });
@@ -3301,7 +3301,7 @@
         sub_admin: `Management Supporter Services (${currentUser.manager_id})`,
         client: `${currentUser.clientType || "Trader / Investor"}`
       };
-      const brandName = db.brand.name || currentUser.brand_name || "Metro iQ options";
+      const brandName = db.brand.name || currentUser.brand_name || "Trading Portal";
       document.getElementById("wlBrandName").textContent = brandName;
       document.getElementById("wlBrandName").style.color = db.brand.accentColor || "#fbbf24";
       document.getElementById("topRoleBadge").textContent = (roleMap[currentUser.role] || currentUser.role).toUpperCase();
@@ -3772,7 +3772,7 @@
 
       const typeBadge = document.getElementById("cliAccountTypeBadge");
       if (typeBadge) typeBadge.textContent = `${accType} Account`;
-      document.getElementById("cliWelcomeTitle").textContent = `${cli.name} (${accType}) — Metro iQ options`;
+      document.getElementById("cliWelcomeTitle").textContent = `${cli.name} (${accType}) — Trading Portal`;
       document.getElementById("cliMgrAssignmentText").textContent = `Management Services: ${mgr ? mgr.name : cli.manager_id} (${cli.id})`;
       document.getElementById("cliBaseBalVal").textContent = `$${Number(cli.balance).toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
 
@@ -4149,7 +4149,7 @@
       const isOwner = currentUser && (currentUser.role === "owner" || currentUser.role === "super_master");
       if (!isOwner) return;
       const db = loadDB();
-      db.brand.name = (document.getElementById("boBrandInp").value || "").trim() || "Metro iQ options";
+      db.brand.name = (document.getElementById("boBrandInp").value || "").trim() || "Trading Portal";
       db.brand.logoUrl = (document.getElementById("bo-logo-url").value || "").trim();
       db.brand.accentColor = document.getElementById("boColorInp").value || "#38bdf8";
 
