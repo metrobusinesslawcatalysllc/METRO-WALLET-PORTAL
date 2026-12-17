@@ -3153,11 +3153,11 @@
         ? (currentUser.clientType || "Trader / Investor")
         : "Management Services";
 
-      const navList = document.getElementById("dynamicNavList");
+     const navList = document.getElementById("dynamicNavList");
       if (currentUser.role === "client") {
-        document.getElementById("navMenuTitle").textContent = "Trader or Investor Dashboard";
+        document.getElementById("navMenuTitle").textContent = "Trading Portal";
         navList.innerHTML = `
-          <button type="button" class="nav-item active" data-tab="client-home"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("overview")}</span><span>Trader / Investor</span></span><span class="badge">Live</span></button>
+          <button type="button" class="nav-item active" data-tab="client-home"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("overview")}</span><span>Trading Portal</span></span><span class="badge">Live</span></button>
           <button type="button" class="nav-item" data-tab="watchlist"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("markets")}</span><span>BTC & Watchlist</span></span></button>
           <button type="button" class="nav-item" data-tab="calendar"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("overview")}</span><span>Economics Calendar</span></span></button>
           <button type="button" class="nav-item" data-tab="client-withdraw"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("transfers")}</span><span>Request Withdraw</span></span></button>
