@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Watchlist & Trader or Investor Dashboard</title>
+  <title>Watchlist & Dashboard</title>
   <style>
     :root {
       --bg: #070b14;
@@ -921,7 +921,7 @@
       <div class="auth-card">
         <form id="clientSignupForm">
           <div style="text-align:center;font-size:0.88rem;color:#e2e8f0;margin-bottom:16px;">
-            <span id="alreadyAccText">Already have an account with</span> <strong id="signupBrandSpan">Metro iQ options</strong>?
+            <span id="alreadyAccText">Already have an account with</span> <strong id="signupBrandSpan">Brokerage</strong>?
             <button type="button" onclick="setAuthMode('login')" style="background:none;border:none;color:#38bdf8;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;font-size:0.88rem;">Login</button>
           </div>
 
@@ -1063,7 +1063,7 @@
         <img id="wlLogoImg" class="brand-logo" alt="Brand Logo" />
         <div id="wlLogoFallback" class="brand-fallback">M</div>
         <div>
-          <div class="brand-name" id="wlBrandName">Metro iQ options</div>
+          <div class="brand-name" id="wlBrandName">BROKERAGE</div>
           <div class="brand-role" id="topRoleBadge">TRADER OR INVESTOR</div>
         </div>
       </div>
@@ -1412,8 +1412,8 @@
             </div>
 
             <div class="panel-card">
-              <h3>Per-Brand Manual Receiving Wallet</h3>
-              <p class="sub">Each brand owner manually enters, saves, and syncs their own receiving wallet address.</p>
+              <h3>Receiving Wallet</h3>
+              <p class="sub">Enters, saves, and syncs your own receiving wallet address.</p>
               <div class="form-grid" style="margin-top:10px;">
                 <div>
                   <label>Brand Scope</label>
@@ -1429,7 +1429,7 @@
                   </select>
                 </div>
                 <div style="grid-column:1 / -1;">
-                  <label>Manual Receiving Wallet Address</label>
+                  <label>Receiving Wallet Address</label>
                   <input id="metro-cfg-address" type="text" placeholder="Enter or paste this brand's receiving wallet address..." />
                 </div>
               </div>
@@ -1474,8 +1474,8 @@
           </div>
 
           <div class="panel-card">
-            <h3>7 Glamour Background Themes (3 Animated + 4 Plain) & Custom Wallpaper</h3>
-            <p class="sub">Active wallpaper: <strong id="metro-bg-status" style="color:var(--gold);">Aurora Mesh (Animated)</strong></p>
+            <h3>7 Glamour Background Themes & Custom Wallpaper</h3>
+            <p class="sub">Active wallpaper: <strong id="metro-bg-status" style="color:var(--gold);">Aurora Mesh</strong></p>
 
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
               <button type="button" class="qf-btn" onclick="applyAnimBackgroundTheme('anim-aurora', 'Aurora Mesh (Animated)')">1. Aurora Mesh (Animated)</button>
@@ -1521,7 +1521,7 @@
                   <span class="badge badge-gold" id="cliActiveAssetBadge">EUR/USD • FX</span>
                   <span style="font-size:0.74rem;color:var(--muted);" id="cliMgrAssignmentText">Manager: -</span>
                 </div>
-                <h1 id="cliWelcomeTitle" style="margin-top:4px;">Trader or Investor Dashboard</h1>
+                <h1 id="cliWelcomeTitle" style="margin-top:4px;">Dashboard</h1>
               </div>
 
               <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
@@ -1836,7 +1836,7 @@
             <div class="panel-card" style="margin-bottom:0;">
               <h2>Session & Sign Out</h2>
               <p class="sub">Signed in as <strong id="settingsUserDisp">-</strong> (<span id="settingsRoleDisp">-</span>).</p>
-              <p class="sub" style="margin-top:6px;">Universal sign-in enabled across browsers and regions.</p>
+              <p class="sub" style="margin-top:6px;">Sign-in across browsers and regions.</p>
               <button type="button" class="btn btn-ghost" style="margin-top:12px;" onclick="lockWorkspaceSession()">Lock Screen Now</button>
               <button type="button" class="btn btn-red" style="margin-top:12px;" onclick="logoutSession()">Sign Out of Portal</button>
             </div>
@@ -2409,8 +2409,23 @@
       let valid = false;
 
       if (currentUser.role === "client") {
-        const cli = db.clients.find((c) => c.id === currentUser.id);
-        if (cli && cli.password === enteredPass) valid = true;
+  const hash = await sha256Hex(enteredPass);
+  const cli = db.clients.find((c) => c.id === currentUser.id);
+  if (cli && (cli.password === enteredPass || (cli.password_hash || "").toLowerCase() === hash.toLowerCase())) {
+    valid = true;
+  }
+  if (!valid) {
+    try {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/clients?id=eq.${encodeURIComponent(currentUser.id)}&password_hash=eq.${encodeURIComponent(hash)}&select=id`,
+        { headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` } }
+      );
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0) valid = true;
+      }
+    } catch (_e) {}
+  }
       } else {
         const stf = db.users.find((u) => u.id === currentUser.id);
         if (stf && stf.password === enteredPass) valid = true;
