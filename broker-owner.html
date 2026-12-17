@@ -1505,14 +1505,14 @@
           </div>
         </section>
 
-        <!-- TRADER OR INVESTOR DASHBOARD VIEW -->
+        <!-- DASHBOARD VIEW -->
         <section class="tab-view" id="view-client-home">
           <div class="panel-card" style="padding:14px 16px;">
             <div class="overview-meta-strip">
               <strong id="cliOverviewGreeting" style="color:var(--gold);">Good evening!</strong>
               <span class="badge" id="cliOverviewCountry">🌐 Detecting...</span>
               <span class="badge badge-gold" id="cliOverviewClock" style="font-family:monospace;">--/--/---- --:--:--</span>
-              <span class="badge badge-ok" id="cliAccountTypeBadge">Trader or Investor Dashboard</span>
+              <span class="badge badge-ok" id="cliAccountTypeBadge">Dashboard</span>
             </div>
 
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
@@ -1627,7 +1627,7 @@
                     <th>Side</th>
                     <th>Volume</th>
                     <th>Entry</th>
-                    <th>Live P/L (Bridged to Capital)</th>
+                    <th>Live P/L</th>
                   </tr>
                 </thead>
                 <tbody id="cliPositionsBody"></tbody>
@@ -1716,12 +1716,12 @@
         </section>
 
         <!-- MANAGEMENT SERVICE & MANAGEMENT SUPPORTER SERVICES -->
-        <section class="tab-view" id="view-hangout">
+        <section class="tab-view" id="view-chat">
           <div class="panel-card">
             <div class="panel-head">
               <div>
                 <h2>Management Supporter Services</h2>
-                <p class="sub">Direct live support desk for Trader & Investor accounts.</p>
+                <p class="sub">Direct live support desk.</p>
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 <button type="button" class="btn btn-ghost" style="margin-top:0;padding:6px 10px;font-size:0.72rem;" id="soundToggleBtn" onclick="toggleSoundAlerts()">🔔 Sound: ON</button>
@@ -1733,7 +1733,7 @@
               </div>
             </div>
 
-            <div class="chat-room-box" id="hangoutMessagesBox"></div>
+            <div class="chat-room-box" id="chatMessagesBox"></div>
 
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;">
               <button type="button" class="btn btn-ghost" style="margin-top:0;padding:7px 11px;font-size:0.72rem;" id="voiceRecBtn" onclick="toggleVoiceRecording()">🎙️ Record Voice</button>
