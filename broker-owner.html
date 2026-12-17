@@ -1095,7 +1095,7 @@
               <div style="font-size:0.68rem;">User: <strong id="sideUserName" style="color:var(--text);">-</strong></div>
             </div>
           </div>
-          <div style="margin-top:4px;font-size:0.68rem;">Account Type: <span id="sideUserRole">-</span></div>
+          <div style="margin-top:4px;font-size:0.68rem;">Account role: <span id="sideUserRole">-</span></div>
           <div style="font-size:0.68rem;" id="sideScopeLine"></div>
         </div>
       </aside>
@@ -1802,7 +1802,7 @@
         </section>
 
         <!-- MANAGEMENT SERVICE & MANAGEMENT SUPPORTER SERVICES -->
-        <section class="tab-view" id="view-chat">
+        <section class="tab-view" id="view-hangout">
           <div class="panel-card">
             <div class="panel-head">
               <div>
@@ -3246,7 +3246,7 @@
           <button type="button" class="nav-item active" data-tab="client-home"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("overview")}</span><span>Trading Portal</span></span><span class="badge">Live</span></button>
           <button type="button" class="nav-item" data-tab="watchlist"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("markets")}</span><span>BTC & Watchlist</span></span></button>
           <button type="button" class="nav-item" data-tab="calendar"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("overview")}</span><span>Economics Calendar</span></span></button>
-          <button type="button" class="nav-item" data-tab="portfolio"><span class="nav-item-left"><span>Portfolio</span></span></button>
+          <button type="button" class="nav-item" data-tab="portfolio"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("portfolio")}</span><span>Portfolio</span></span></button>
           <button type="button" class="nav-item" data-tab="client-withdraw"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("transfers")}</span><span>Request Withdraw</span></span></button>
           <button type="button" class="nav-item" data-tab="fx"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("fx")}</span><span>Currency FX</span></span></button>
           <button type="button" class="nav-item" data-tab="hangout"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("support")}</span><span>Management Services</span></span></button>
@@ -3398,7 +3398,7 @@
       document.getElementById("sideUserName").textContent = currentUser.name;
       document.getElementById("sideUserRole").textContent = currentUser.role === "client" ? (currentUser.clientType || "Trader / Investor") : "Management Services";
       const isOwner = currentUser.role === "owner" || currentUser.role === "super_master";
-      document.getElementById("sideScopeLine").textContent = isOwner ? "Scope: All Brand Clients" : `Region / Team: ${currentUser.manager_id}`;
+      document.getElementById("sideScopeLine").textContent = isOwner ? "Scope: All Brand Clients" : `Manager tag: ${currentUser.manager_id}`;
 
       const logoImg = document.getElementById("wlLogoImg");
       const logoFb = document.getElementById("wlLogoFallback");
