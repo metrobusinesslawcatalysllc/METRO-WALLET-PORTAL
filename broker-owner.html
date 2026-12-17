@@ -897,6 +897,10 @@
           <button type="button" class="pop-option" data-lang="vi" onclick="setPortalLanguage('vi')"><span>Tiếng Việt (Vietnamese)</span><span class="chk"></span></button>
           <button type="button" class="pop-option" data-lang="fr" onclick="setPortalLanguage('fr')"><span>Français (French)</span><span class="chk"></span></button>
           <button type="button" class="pop-option" data-lang="de" onclick="setPortalLanguage('de')"><span>Deutsch (German)</span><span class="chk"></span></button>
+          <div style="padding: 8px;">
+  <label for="loginLanguageSelect" style="display: block; font-size: 12px; margin-bottom: 4px;">Language</label>
+  <select id="loginLanguageSelect" aria-label="Select Language" style="width: 100%; padding: 6px; border-radius: 6px;"></select>
+</div>
         </div>
       </div>
 
@@ -1367,6 +1371,7 @@
                 </thead>
                 <tbody id="econCalendarBody"></tbody>
               </table>
+              <div id="calendarPortfolioEmbed" style="margin-top: 20px;"></div>
             </div>
           </div>
         </section>
@@ -3241,12 +3246,12 @@
 
      const navList = document.getElementById("dynamicNavList");
       if (currentUser.role === "client") {
-        document.getElementById("navMenuTitle").textContent = "Trading Portal";
+        document.getElementById("navMenuTitle").textContent = "DASHBOARD";
         navList.innerHTML = `
           <button type="button" class="nav-item active" data-tab="client-home"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("overview")}</span><span>Trading Portal</span></span><span class="badge">Live</span></button>
           <button type="button" class="nav-item" data-tab="watchlist"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("markets")}</span><span>BTC & Watchlist</span></span></button>
-          <button type="button" class="nav-item" data-tab="calendar"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("overview")}</span><span>Economics Calendar</span></span></button>
-          <button type="button" class="nav-item" data-tab="portfolio"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("portfolio")}</span><span>Portfolio</span></span></button>
+          <button type="button" class="nav-item" data-tab="calendar"><span class="nav-item-left"><span class="nav-logo-badge">🗓️</span><span>Economics Calendar</span></span></button>
+          <button type="button" class="nav-item" data-tab="portfolio"><span class="nav-item-left"><span class="nav-logo-badge">💼</span><span>Portfolio</span></span></button>
           <button type="button" class="nav-item" data-tab="client-withdraw"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("transfers")}</span><span>Request Withdraw</span></span></button>
           <button type="button" class="nav-item" data-tab="fx"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("fx")}</span><span>Currency FX</span></span></button>
           <button type="button" class="nav-item" data-tab="hangout"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("support")}</span><span>Management Services</span></span></button>
@@ -3260,7 +3265,8 @@
         let html = `
           <button type="button" class="nav-item active" data-tab="overview"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("overview")}</span><span>Overview</span></span></button>
           <button type="button" class="nav-item" data-tab="watchlist"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("markets")}</span><span>BTC & Watchlist</span></span></button>
-          <button type="button" class="nav-item" data-tab="calendar"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("overview")}</span><span>Economics Calendar</span></span></button>
+          <button type="button" class="nav-item" data-tab="calendar"><span class="nav-item-left"><span class="nav-logo-badge">🗓️</span><span>Economics Calendar</span></span></button>
+          <button type="button" class="nav-item" data-tab="portfolio"><span class="nav-item-left"><span class="nav-logo-badge">💼</span><span>Portfolio</span></span></button>
           <button type="button" class="nav-item" data-tab="desk"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("markets")}</span><span>Trading Desk & P/L</span></span><span class="badge">Live</span></button>
           <button type="button" class="nav-item" data-tab="clients"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("transfers")}</span><span>Traders & Investors</span></span></button>
           <button type="button" class="nav-item" data-tab="withdraws-staff"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("transfers")}</span><span>Withdraw Requests</span></span></button>
@@ -3350,6 +3356,7 @@
         renderMarketWatchlist();
       } else if (tab === "calendar") {
         renderEconomicsCalendar();
+        if (typeof renderPortfolioView === "function") renderPortfolioView();
         } else if (tab === "portfolio") {
       renderPortfolioView();
       } else if (tab === "desk") {
@@ -4758,6 +4765,259 @@
           }
         });
       }
+      const calEmbed = document.getElementById("calendarPortfolioEmbed");
+const portfolioCard =
+  document.getElementById("portfolioContent") ||
+  document.getElementById("view-portfolio");
+if (calEmbed && portfolioCard) {
+  calEmbed.innerHTML = `
+    <div style="border-top: 1px solid rgba(255,255,255,0.12); padding-top: 16px; margin-top: 12px;">
+      <h3 style="margin-bottom: 10px;">Portfolio Overview</h3>
+      <div>${portfolioCard.innerHTML}</div>
+    </div>
+  `;
+}
+      const LANGUAGES_200_AZ = [
+  { code: "ab", name: "Abkhaz" },
+  { code: "ace", name: "Acehnese" },
+  { code: "ach", name: "Acholi" },
+  { code: "ada", name: "Adangme" },
+  { code: "aa", name: "Afar" },
+  { code: "af", name: "Afrikaans" },
+  { code: "ak", name: "Akan" },
+  { code: "sq", name: "Albanian" },
+  { code: "am", name: "Amharic" },
+  { code: "ar", name: "Arabic" },
+  { code: "an", name: "Aragonese" },
+  { code: "hy", name: "Armenian" },
+  { code: "as", name: "Assamese" },
+  { code: "ast", name: "Asturian" },
+  { code: "ay", name: "Aymara" },
+  { code: "az", name: "Azerbaijani" },
+  { code: "ban", name: "Balinese" },
+  { code: "bm", name: "Bambara" },
+  { code: "ba", name: "Bashkir" },
+  { code: "eu", name: "Basque" },
+  { code: "be", name: "Belarusian" },
+  { code: "bem", name: "Bemba" },
+  { code: "bn", name: "Bengali" },
+  { code: "bho", name: "Bhojpuri" },
+  { code: "bik", name: "Bikol" },
+  { code: "bin", name: "Edo (Bini)" },
+  { code: "bi", name: "Bislama" },
+  { code: "bs", name: "Bosnian" },
+  { code: "br", name: "Breton" },
+  { code: "bg", name: "Bulgarian" },
+  { code: "my", name: "Burmese" },
+  { code: "ca", name: "Catalan" },
+  { code: "ceb", name: "Cebuano" },
+  { code: "tzm", name: "Central Atlas Tamazight" },
+  { code: "ch", name: "Chamorro" },
+  { code: "ce", name: "Chechen" },
+  { code: "ny", name: "Chichewa (Nyanja)" },
+  { code: "zh", name: "Chinese (Mandarin)" },
+  { code: "yue", name: "Chinese (Cantonese)" },
+  { code: "cv", name: "Chuvash" },
+  { code: "kw", name: "Cornish" },
+  { code: "co", name: "Corsican" },
+  { code: "hr", name: "Croatian" },
+  { code: "cs", name: "Czech" },
+  { code: "da", name: "Danish" },
+  { code: "dv", name: "Divehi" },
+  { code: "din", name: "Dinka" },
+  { code: "doi", name: "Dogri" },
+  { code: "nl", name: "Dutch" },
+  { code: "dz", name: "Dzongkha" },
+  { code: "en", name: "English" },
+  { code: "eo", name: "Esperanto" },
+  { code: "et", name: "Estonian" },
+  { code: "ee", name: "Ewe" },
+  { code: "ee-c", name: "Ewe (Coastal)" },
+  { code: "fo", name: "Faroese" },
+  { code: "fj", name: "Fijian" },
+  { code: "fil", name: "Filipino" },
+  { code: "fi", name: "Finnish" },
+  { code: "fr", name: "French" },
+  { code: "fy", name: "Frisian" },
+  { code: "ff", name: "Fulah (Fulani)" },
+  { code: "gaa", name: "Ga" },
+  { code: "gl", name: "Galician" },
+  { code: "lg", name: "Ganda (Luganda)" },
+  { code: "ka", name: "Georgian" },
+  { code: "de", name: "German" },
+  { code: "el", name: "Greek" },
+  { code: "gn", name: "Guarani" },
+  { code: "gu", name: "Gujarati" },
+  { code: "ht", name: "Haitian Creole" },
+  { code: "ha", name: "Hausa" },
+  { code: "haw", name: "Hawaiian" },
+  { code: "he", name: "Hebrew" },
+  { code: "hz", name: "Herero" },
+  { code: "hil", name: "Hiligaynon" },
+  { code: "hi", name: "Hindi" },
+  { code: "hmn", name: "Hmong" },
+  { code: "hu", name: "Hungarian" },
+  { code: "is", name: "Icelandic" },
+  { code: "ig", name: "Igbo" },
+  { code: "ilo", name: "Ilocano" },
+  { code: "id", name: "Indonesian" },
+  { code: "ia", name: "Interlingua" },
+  { code: "iu", name: "Inuktitut" },
+  { code: "ga", name: "Irish" },
+  { code: "it", name: "Italian" },
+  { code: "ja", name: "Japanese" },
+  { code: "jv", name: "Javanese" },
+  { code: "kab", name: "Kabyle" },
+  { code: "kl", name: "Kalaallisut" },
+  { code: "kn", name: "Kannada" },
+  { code: "kr", name: "Kanuri" },
+  { code: "ks", name: "Kashmiri" },
+  { code: "kk", name: "Kazakh" },
+  { code: "km", name: "Khmer" },
+  { code: "ki", name: "Kikuyu" },
+  { code: "rw", name: "Kinyarwanda" },
+  { code: "rn", name: "Kirundi" },
+  { code: "kok", name: "Konkani" },
+  { code: "kg", name: "Kongo" },
+  { code: "ko", name: "Korean" },
+  { code: "kri", name: "Krio" },
+  { code: "ku", name: "Kurdish (Kurmanji)" },
+  { code: "ckb", name: "Kurdish (Sorani)" },
+  { code: "kj", name: "Kwanyama" },
+  { code: "ky", name: "Kyrgyz" },
+  { code: "lo", name: "Lao" },
+  { code: "la", name: "Latin" },
+  { code: "lv", name: "Latvian" },
+  { code: "li", name: "Limburgish" },
+  { code: "ln", name: "Lingala" },
+  { code: "lt", name: "Lithuanian" },
+  { code: "lmo", name: "Lombard" },
+  { code: "lu", name: "Luba-Katanga" },
+  { code: "lb", name: "Luxembourgish" },
+  { code: "mk", name: "Macedonian" },
+  { code: "mai", name: "Maithili" },
+  { code: "mg", name: "Malagasy" },
+  { code: "ms", name: "Malay" },
+  { code: "ml", name: "Malayalam" },
+  { code: "mt", name: "Maltese" },
+  { code: "mni", name: "Manipuri (Meitei)" },
+  { code: "gv", name: "Manx" },
+  { code: "mi", name: "Maori" },
+  { code: "mr", name: "Marathi" },
+  { code: "mh", name: "Marshallese" },
+  { code: "chm", name: "Meadow Mari" },
+  { code: "min", name: "Minangkabau" },
+  { code: "lus", name: "Mizo" },
+  { code: "mn", name: "Mongolian" },
+  { code: "na", name: "Nauru" },
+  { code: "nv", name: "Navajo" },
+  { code: "ng", name: "Ndonga" },
+  { code: "ne", name: "Nepali" },
+  { code: "nd", name: "Northern Ndebele" },
+  { code: "no", name: "Norwegian" },
+  { code: "oc", name: "Occitan" },
+  { code: "or", name: "Odia (Oriya)" },
+  { code: "om", name: "Oromo" },
+  { code: "os", name: "Ossetian" },
+  { code: "pag", name: "Pangasinan" },
+  { code: "pa", name: "Punjabi" },
+  { code: "pap", name: "Papiamento" },
+  { code: "ps", name: "Pashto" },
+  { code: "fa", name: "Persian" },
+  { code: "pl", name: "Polish" },
+  { code: "pt", name: "Portuguese" },
+  { code: "qu", name: "Quechua" },
+  { code: "ro", name: "Romanian" },
+  { code: "rm", name: "Romansh" },
+  { code: "ru", name: "Russian" },
+  { code: "sm", name: "Samoan" },
+  { code: "sg", name: "Sango" },
+  { code: "sa", name: "Sanskrit" },
+  { code: "sat", name: "Santali" },
+  { code: "gd", name: "Scottish Gaelic" },
+  { code: "sr", name: "Serbian" },
+  { code: "shn", name: "Shan" },
+  { code: "sn", name: "Shona" },
+  { code: "scn", name: "Sicilian" },
+  { code: "szl", name: "Silesian" },
+  { code: "sd", name: "Sindhi" },
+  { code: "si", name: "Sinhala" },
+  { code: "sk", name: "Slovak" },
+  { code: "sl", name: "Slovenian" },
+  { code: "so", name: "Somali" },
+  { code: "nr", name: "Southern Ndebele" },
+  { code: "st", name: "Southern Sotho" },
+  { code: "es", name: "Spanish" },
+  { code: "su", name: "Sundanese" },
+  { code: "sw", name: "Swahili" },
+  { code: "ss", name: "Swati" },
+  { code: "sv", name: "Swedish" },
+  { code: "shi", name: "Tachelhit" },
+  { code: "tl", name: "Tagalog" },
+  { code: "ty", name: "Tahitian" },
+  { code: "tg", name: "Tajik" },
+  { code: "ta", name: "Tamil" },
+  { code: "rif", name: "Tarifit" },
+  { code: "tt", name: "Tatar" },
+  { code: "te", name: "Telugu" },
+  { code: "tet", name: "Tetum" },
+  { code: "th", name: "Thai" },
+  { code: "bo", name: "Tibetan" },
+  { code: "ti", name: "Tigrinya" },
+  { code: "tpi", name: "Tok Pisin" },
+  { code: "to", name: "Tongan" },
+  { code: "ts", name: "Tsonga" },
+  { code: "tn", name: "Tswana" },
+  { code: "tum", name: "Tumbuka" },
+  { code: "tr", name: "Turkish" },
+  { code: "tk", name: "Turkmen" },
+  { code: "tw", name: "Twi" },
+  { code: "udm", name: "Udmurt" },
+  { code: "uk", name: "Ukrainian" },
+  { code: "ur", name: "Urdu" },
+  { code: "ug", name: "Uyghur" },
+  { code: "uz", name: "Uzbek" },
+  { code: "ve", name: "Venda" },
+  { code: "vec", name: "Venetian" },
+  { code: "vi", name: "Vietnamese" },
+  { code: "wa", name: "Walloon" },
+  { code: "war", name: "Waray" },
+  { code: "cy", name: "Welsh" },
+  { code: "wo", name: "Wolof" },
+  { code: "xh", name: "Xhosa" },
+  { code: "sah", name: "Yakut" },
+  { code: "yi", name: "Yiddish" },
+  { code: "yo", name: "Yoruba" },
+  { code: "yua", name: "Yucatec Maya" },
+  { code: "za", name: "Zhuang" },
+  { code: "zu", name: "Zulu" }
+];
+
+(function initLoginLanguagePicker() {
+  const selectEl = document.getElementById("loginLanguageSelect");
+  if (!selectEl || typeof LANGUAGES_200_AZ === "undefined") return;
+
+  const sortedList = [...LANGUAGES_200_AZ].sort((a, b) =>
+    a.name.localeCompare(b.name)
+  );
+
+  const savedLang = localStorage.getItem("preferred_language") || "en";
+
+  selectEl.innerHTML = sortedList
+    .map(
+      (lang) =>
+        `<option value="${lang.code}"${lang.code === savedLang ? " selected" : ""}>${lang.name}</option>`
+    )
+    .join("");
+
+  selectEl.addEventListener("change", (e) => {
+    const code = e.target.value;
+    localStorage.setItem("preferred_language", code);
+    if (typeof setPortalLanguage === "function") {
+      setPortalLanguage(code);
+    }
+  });
+})();
     }
   </script>
 </body>
