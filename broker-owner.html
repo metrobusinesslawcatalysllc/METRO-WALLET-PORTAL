@@ -4765,18 +4765,66 @@
           }
         });
       }
-      const calEmbed = document.getElementById("calendarPortfolioEmbed");
-const portfolioCard =
-  document.getElementById("portfolioContent") ||
-  document.getElementById("view-portfolio");
-if (calEmbed && portfolioCard) {
-  calEmbed.innerHTML = `
-    <div style="border-top: 1px solid rgba(255,255,255,0.12); padding-top: 16px; margin-top: 12px;">
+  function syncPortfolioSections() {
+  const sourceEl =
+    document.getElementById("portfolioContent") ||
+    document.getElementById("view-portfolio");
+
+  const portfolioHtml = sourceEl ? sourceEl.innerHTML.trim() : "";
+  const contentBlock = portfolioHtml
+    ? portfolioHtml
+    : `<p style="color:#94a3b8;font-size:13px;">Portfolio data will appear here once loaded.</p>`;
+
+  const cardMarkup = `
+    <div class="portfolio-embedded-block" style="border-top: 1px solid rgba(255,255,255,0.12); padding-top: 16px; margin-top: 16px;">
       <h3 style="margin-bottom: 10px;">Portfolio Overview</h3>
-      <div>${portfolioCard.innerHTML}</div>
+      <div>${contentBlock}</div>
     </div>
   `;
+
+  // 1. Under the Economics Calendar
+  const calEmbed =
+    document.getElementById("calendarPortfolioEmbed") ||
+    document.getElementById("economicsCalendarView") ||
+    document.getElementById("view-calendar");
+  if (calEmbed) {
+    let calTarget = calEmbed.querySelector('[data-portfolio-slot="calendar"]');
+    if (!calTarget) {
+      calTarget = document.createElement("div");
+      calTarget.setAttribute("data-portfolio-slot", "calendar");
+      calEmbed.appendChild(calTarget);
+    }
+    calTarget.innerHTML = cardMarkup;
+  }
+
+  // 2. Under the Trading Chart in Trading Portal
+  const chartEl =
+    document.getElementById("tradingChart") ||
+    document.getElementById("tv_chart_container") ||
+    document.querySelector(".trading-chart-wrap, .chart-container");
+  const tradingHost =
+    (chartEl && chartEl.parentElement) ||
+    document.getElementById("tradingPortalView") ||
+    document.getElementById("view-trading");
+
+  if (tradingHost) {
+    let tradeTarget = tradingHost.querySelector('[data-portfolio-slot="trading"]');
+    if (!tradeTarget) {
+      tradeTarget = document.createElement("div");
+      tradeTarget.setAttribute("data-portfolio-slot", "trading");
+      if (chartEl && chartEl.parentElement === tradingHost) {
+        chartEl.insertAdjacentElement("afterend", tradeTarget);
+      } else {
+        tradingHost.appendChild(tradeTarget);
+      }
+    }
+    tradeTarget.innerHTML = cardMarkup;
+  }
 }
+
+syncPortfolioSections();
+setTimeout(syncPortfolioSections, 500);
+      
       const LANGUAGES_200_AZ = [
   { code: "ab", name: "Abkhaz" },
   { code: "ace", name: "Acehnese" },
@@ -5018,7 +5066,6 @@ if (calEmbed && portfolioCard) {
     }
   });
 })();
-    }
   </script>
 </body>
 </html>
