@@ -2892,20 +2892,62 @@
         }
       } catch (_e) {}
 
-      const db = loadDB();
-      const staff = db.users.find((u) => u.email.toLowerCase() === email && u.password === pass);
-      if (staff) {
-        activateSession({ id: staff.id, role: staff.role, name: staff.name, email: staff.email, manager_id: staff.manager_id, avatarUrl: staff.avatarUrl || "" });
-        return;
-      }
+     const db = loadDB();
+  const staff = db.users.find((u) => u.email.toLowerCase() === email && u.password === pass);
+  if (staff) {
+    activateSession({ id: staff.id, role: staff.role, name: staff.name, email: staff.email, manager_id: staff.manager_id });
+    return;
+  }
 
-      const cli = db.clients.find((c) => c.email.toLowerCase() === email && c.password === pass);
-      if (cli) {
-        activateSession({ id: cli.id, role: "client", clientType: cli.clientType || "Trader", name: cli.name, email: cli.email, manager_id: cli.manager_id, avatarUrl: cli.avatarUrl || "" });
-        return;
-      }
+  // Hash typed password with SHA-256 to match Supabase password_hash
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pass));
+  const passHash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 
-      errEl.textContent = "Invalid email or password.";
+  // 1. Check Supabase live so ANY browser/device can log in
+  let cli = null;
+  try {
+    const SB_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
+    const SB_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
+    const res = await fetch(`${SB_URL}/rest/v1/clients?email=eq.${encodeURIComponent(email)}&select=*`, {
+      headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
+    });
+    if (res.ok) {
+      const rows = await res.json();
+      const found = rows.find((r) => (r.password_hash || "").toLowerCase() === passHash);
+      if (found) {
+        cli = { ...found, clientType: found.client_type || found.clientType || "Investor" };
+        // Keep localStorage in sync
+        const idx = db.clients.findIndex((c) => c.id === cli.id || (c.email || "").toLowerCase() === email);
+        if (idx >= 0) db.clients[idx] = { ...db.clients[idx], ...cli };
+        else db.clients.push(cli);
+        if (typeof saveDB === "function") saveDB(db);
+      }
+    }
+  } catch (err) {
+    console.warn("Supabase login lookup failed:", err);
+  }
+
+  // 2. Fallback to localStorage (supports both plain password and password_hash)
+  if (!cli) {
+    cli = db.clients.find((c) =>
+      (c.email || "").toLowerCase() === email &&
+      (c.password === pass || (c.password_hash || "").toLowerCase() === passHash)
+    );
+  }
+
+  if (cli) {
+    activateSession({
+      id: cli.id,
+      role: "client",
+      clientType: cli.clientType || cli.client_type || "Trader",
+      name: cli.name,
+      email: cli.email,
+      manager_id: cli.manager_id
+    });
+    return;
+  }
+
+  errEl.textContent = "Invalid email or password.";
     });
 
     document.getElementById("clientSignupForm").addEventListener("submit", (e) => {
