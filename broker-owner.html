@@ -1034,7 +1034,7 @@
       <div class="info-feature-card">
         <div class="info-icon-box">✉️</div>
         <div>
-          <div style="font-size:0.95rem;font-weight:800;color:#fff;">Management Services & Management Supporter Services</div>
+          <div style="font-size:0.95rem;font-weight:800;color:#fff;">Management Supporter Services</div>
           <p style="margin:6px 0 0;font-size:0.82rem;line-height:1.48;color:#cbd5e1;">
             Our customer service team is trained to be both knowledgeable and empathetic. It is part of our company's philosophy to listen to your needs and act in good faith to build long-term relationships with our traders and investors.
           </p>
@@ -1044,7 +1044,7 @@
       <div class="info-feature-card" style="padding:14px 16px;">
         <div style="font-size:0.82rem;line-height:1.5;color:#e2e8f0;">
           If you need help, contact Management Supporter Services at
-          <a href="mailto:support@metrooptions.com" style="color:#38bdf8;font-weight:700;text-decoration:none;">support@metrooptions.com</a>
+          <a href="mailto:support@metrooptions.com" style="color:#38bdf8;font-weight:700;text-decoration:none;">support</a>
           or via <button type="button" onclick="openLiveDeskFromGate()" style="background:none;border:none;color:#38bdf8;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;font-size:0.82rem;">Management Services inside your portal</button>.
         </div>
       </div>
@@ -3772,7 +3772,7 @@
 
       const typeBadge = document.getElementById("cliAccountTypeBadge");
       if (typeBadge) typeBadge.textContent = `${accType} Account`;
-      document.getElementById("cliWelcomeTitle").textContent = `${cli.name} (${accType}) — Trading Portal`;
+      document.getElementById("cliWelcomeTitle").textContent = `${cli.name} (${accType})`;
       document.getElementById("cliMgrAssignmentText").textContent = `Management Services: ${mgr ? mgr.name : cli.manager_id} (${cli.id})`;
       document.getElementById("cliBaseBalVal").textContent = `$${Number(cli.balance).toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
 
