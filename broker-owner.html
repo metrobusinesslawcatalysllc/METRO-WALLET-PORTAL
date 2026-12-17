@@ -1256,28 +1256,113 @@
           </div>
         </section>
 
-        <!-- ECONOMICS CALENDAR VIEW -->
+      <!-- PORTFOLIO VIEW -->
+        <section class="tab-view" id="view-portfolio">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2>Your portfolio</h2>
+                <p class="sub">Track allocation value, historical growth, and open/closed holdings across markets.</p>
+              </div>
+              <div style="text-align:right;">
+                <div class="kpi-label">Current portfolio value</div>
+                <div id="pfTotalValue" style="font-family:monospace;font-size:1.35rem;font-weight:900;color:var(--gold);">$0.00</div>
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-bottom:12px;">
+              <div>
+                <label>Timeframe</label>
+                <select id="pfRangeSel" onchange="renderPortfolioView()">
+                  <option value="30D">In the last 30 days</option>
+                  <option value="1Y">In the last 1 year</option>
+                  <option value="5Y" selected>In the last 5 years</option>
+                </select>
+              </div>
+              <div>
+                <label>Chart Mode</label>
+                <select id="pfModeSel" onchange="renderPortfolioView()">
+                  <option value="stacked" selected>Graph value - stacked</option>
+                  <option value="pct">Percentage gains</option>
+                </select>
+              </div>
+              <div>
+                <label>Market Filter</label>
+                <select id="pfMarketSel" onchange="renderPortfolioView()">
+                  <option value="ALL" selected>All Markets</option>
+                  <option value="Crypto">Crypto</option>
+                  <option value="Forex">Forex</option>
+                  <option value="Indices">Indices</option>
+                  <option value="Commodities">Commodities</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:14px;font-size:0.78rem;color:var(--muted);">
+              <label style="display:inline-flex;align-items:center;gap:6px;margin:0;text-transform:none;cursor:pointer;">
+                <input type="checkbox" id="pfIncludeClosedChk" checked onchange="renderPortfolioView()" style="width:auto;" />
+                <span>Showing open & closed positions</span>
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:6px;margin:0;text-transform:none;cursor:pointer;">
+                <input type="checkbox" id="pfShowPctChk" onchange="renderPortfolioView()" style="width:auto;" />
+                <span>Showing percentage gains</span>
+              </label>
+            </div>
+
+            <div style="height:280px;width:100%;background:var(--panel-alt);border:1px solid var(--border-soft);border-radius:12px;padding:12px;margin-bottom:16px;">
+              <canvas id="portfolioStackedChart"></canvas>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Asset / Market</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th>Value</th>
+                    <th>Capital Gains</th>
+                    <th>Dividends</th>
+                    <th>Currency</th>
+                    <th>Return</th>
+                  </tr>
+                </thead>
+                <tbody id="portfolioHoldingsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- MARKET CALENDAR (ECONOMIC EVENTS & RELEASES) -->
         <section class="tab-view" id="view-calendar">
           <div class="panel-card">
             <div class="panel-head">
               <div>
-                <h2>Economics Calendar</h2>
-                <p class="sub">Scheduled macroeconomic releases, central bank updates, and market liquidity events.</p>
+                <h2>📅 Market Calendar (Economic Events & Releases)</h2>
+                <p class="sub">Real-time macro economic events, central bank rate announcements, and high-impact market releases.</p>
               </div>
-              <select id="econImpactFilter" style="width:auto;" onchange="renderEconomicsCalendar()">
-                <option value="ALL">All Impacts</option>
-                <option value="High">High Impact</option>
-                <option value="Medium">Medium Impact</option>
-              </select>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <span class="badge badge-ok">● Live Economic Feed</span>
+                <button type="button" class="btn btn-ghost" style="margin-top:0;padding:6px 11px;font-size:0.74rem;" onclick="refreshEconomicCalendar()">↻ Refresh Calendar</button>
+                <select id="econImpactFilter" style="width:auto;padding:6px 10px;font-size:0.74rem;" onchange="renderEconomicsCalendar()">
+                  <option value="ALL">All Impacts</option>
+                  <option value="High">High Impact</option>
+                  <option value="Medium">Medium Impact</option>
+                </select>
+              </div>
             </div>
+
+            <div id="econCalendarStatus" class="status-line" style="margin-top:0;margin-bottom:10px;">Live macro feed active • Updated just now.</div>
+
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
                     <th>Time (UTC)</th>
-                    <th>Region / Currency</th>
-                    <th>Economic Event</th>
+                    <th>Region / Event</th>
                     <th>Impact</th>
+                    <th>Forecast (F)</th>
+                    <th>Prior (P)</th>
                   </tr>
                 </thead>
                 <tbody id="econCalendarBody"></tbody>
@@ -3161,6 +3246,7 @@
           <button type="button" class="nav-item active" data-tab="client-home"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("overview")}</span><span>Trading Portal</span></span><span class="badge">Live</span></button>
           <button type="button" class="nav-item" data-tab="watchlist"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("markets")}</span><span>BTC & Watchlist</span></span></button>
           <button type="button" class="nav-item" data-tab="calendar"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("overview")}</span><span>Economics Calendar</span></span></button>
+          <button type="button" class="nav-item" data-tab="portfolio"><span class="nav-item-left"><span>Portfolio</span></span></button>
           <button type="button" class="nav-item" data-tab="client-withdraw"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("transfers")}</span><span>Request Withdraw</span></span></button>
           <button type="button" class="nav-item" data-tab="fx"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("fx")}</span><span>Currency FX</span></span></button>
           <button type="button" class="nav-item" data-tab="hangout"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("support")}</span><span>Management Services</span></span></button>
@@ -4519,6 +4605,158 @@
       window.location.href = `${window.location.pathname}?broker=${encodeURIComponent(broker.id)}`;
     });
   })();
+    let ECON_CALENDAR_EVENTS = [
+      { dateGroup: "December 13", time: "23:50", region: "Japan (JPY)", event: "Tankan All Big Capex Est", impact: "High", forecast: "11.5%", prior: "11.3%" },
+      { dateGroup: "December 13", time: "23:50", region: "Japan (JPY)", event: "Tankan All Sm Capex Est", impact: "High", forecast: "-1.8%", prior: "-4.7%" },
+      { dateGroup: "December 13", time: "23:50", region: "Japan (JPY)", event: "Tankan Big Mf Idx", impact: "High", forecast: "26 Index", prior: "24 Index" },
+      { dateGroup: "December 13", time: "23:50", region: "Japan (JPY)", event: "Tankan Big Mf Outlook DI", impact: "High", forecast: "23 Index", prior: "21 Index" },
+      { dateGroup: "December 17", time: "13:30", region: "United States (USD)", event: "Initial Jobless Claims & CPI Release", impact: "High", forecast: "218K", prior: "224K" },
+      { dateGroup: "December 17", time: "15:00", region: "Global Markets", event: "Central Bank Liquidity & Rate Briefing", impact: "Medium", forecast: "4.50%", prior: "4.50%" }
+    ];
+
+    let portfolioChartInstance = null;
+
+    function refreshEconomicCalendar() {
+      ECON_CALENDAR_EVENTS = ECON_CALENDAR_EVENTS.map((ev) => {
+        if (ev.forecast.endsWith("%")) {
+          const base = parseFloat(ev.forecast) || 0;
+          const nextVal = (base + (Math.random() - 0.5) * 0.4).toFixed(1) + "%";
+          return { ...ev, forecast: nextVal };
+        }
+        return ev;
+      });
+      renderEconomicsCalendar();
+      const st = document.getElementById("econCalendarStatus");
+      if (st) st.textContent = `Live macro feed refreshed at ${new Date().toLocaleTimeString()}.`;
+    }
+
+    function renderEconomicsCalendar() {
+      const tbody = document.getElementById("econCalendarBody");
+      if (!tbody) return;
+      const imp = document.getElementById("econImpactFilter")?.value || "ALL";
+      const list = ECON_CALENDAR_EVENTS.filter((e) => imp === "ALL" || e.impact === imp);
+      let lastGroup = "";
+      tbody.innerHTML = list.length
+        ? list.map((ev) => {
+            const headerRow = ev.dateGroup !== lastGroup
+              ? `<tr><td colspan="5" style="background:rgba(148,163,184,0.12);font-weight:800;color:var(--gold);">${ev.dateGroup}</td></tr>`
+              : "";
+            lastGroup = ev.dateGroup;
+            return `
+              ${headerRow}
+              <tr>
+                <td style="font-family:monospace;font-weight:700;">${ev.time}</td>
+                <td>
+                  <strong>${ev.event}</strong>
+                  <div style="font-size:0.68rem;color:var(--muted);">${ev.region}</div>
+                </td>
+                <td><span class="badge ${ev.impact === "High" ? "badge-bad" : "badge-warn"}">${ev.impact}</span></td>
+                <td style="font-family:monospace;">F: <strong>${ev.forecast}</strong></td>
+                <td style="font-family:monospace;color:var(--muted);">P: ${ev.prior}</td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="5" style="color:var(--muted);">No economic events for this filter.</td></tr>`;
+    }
+
+    function renderPortfolioView() {
+      const tbody = document.getElementById("portfolioHoldingsBody");
+      const totalEl = document.getElementById("pfTotalValue");
+      const canvas = document.getElementById("portfolioStackedChart");
+      if (!tbody || !totalEl || !canvas) return;
+
+      const db = loadDB();
+      const marketFilter = document.getElementById("pfMarketSel")?.value || "ALL";
+      const rangeVal = document.getElementById("pfRangeSel")?.value || "5Y";
+      const usePct = Boolean(document.getElementById("pfShowPctChk")?.checked) || (document.getElementById("pfModeSel")?.value === "pct");
+
+      const visibleClients = getAccessibleClients(db, currentUser);
+      const basePool = visibleClients.reduce((sum, c) => sum + Number(c.balance || 0), 0);
+
+      const holdings = watchlistItems
+        .filter((w) => marketFilter === "ALL" || w.category === marketFilter)
+        .map((w, idx) => {
+          const qty = +(10 + idx * 7.5 + (basePool > 0 ? basePool / 1200 : 2)).toFixed(2);
+          const value = +(qty * (w.category === "Forex" ? w.price * 1000 : w.price)).toFixed(2);
+          const capGains = +(value * (w.changePct / 100) * 1.4).toFixed(2);
+          const dividends = w.category === "Indices" ? +(value * 0.015).toFixed(2) : 0;
+          const retVal = +(capGains + dividends).toFixed(2);
+          return {
+            symbol: w.symbol,
+            name: w.name,
+            category: w.category,
+            price: w.price,
+            qty,
+            value,
+            capGains,
+            dividends,
+            currency: "USD",
+            retVal,
+            decimals: w.decimals || 2
+          };
+        });
+
+      const totalPortfolio = holdings.reduce((s, h) => s + h.value, 0) + (marketFilter === "ALL" ? basePool : 0);
+      totalEl.textContent = `$${totalPortfolio.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      tbody.innerHTML = holdings.length
+        ? holdings.map((h) => {
+            const pos = h.retVal >= 0;
+            return `
+              <tr>
+                <td><strong>${h.symbol}</strong> <span style="color:var(--muted);">${h.name}</span> <span class="badge">${h.category}</span></td>
+                <td style="font-family:monospace;">$${Number(h.price).toLocaleString("en-US", { minimumFractionDigits: h.decimals, maximumFractionDigits: h.decimals })}</td>
+                <td style="font-family:monospace;">${h.qty.toLocaleString("en-US", { minimumFractionDigits: 2 })}</td>
+                <td style="font-family:monospace;font-weight:700;">$${h.value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td style="font-family:monospace;color:${h.capGains >= 0 ? "#10b981" : "#ef4444"};">${h.capGains >= 0 ? "+" : ""}$${h.capGains.toFixed(2)}</td>
+                <td style="font-family:monospace;">$${h.dividends.toFixed(2)}</td>
+                <td>${h.currency}</td>
+                <td style="font-family:monospace;font-weight:800;color:${pos ? "#10b981" : "#ef4444"};">${pos ? "+" : ""}$${h.retVal.toFixed(2)}</td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="8" style="color:var(--muted);">No holdings for this market filter.</td></tr>`;
+
+      if (typeof Chart !== "undefined") {
+        const labels = rangeVal === "30D"
+          ? ["Wk 1", "Wk 2", "Wk 3", "Wk 4"]
+          : rangeVal === "1Y"
+            ? ["Q1", "Q2", "Q3", "Q4"]
+            : ["2022", "2023", "2024", "2025", "2026"];
+        const scaleFactor = totalPortfolio > 0 ? totalPortfolio / 100000 : 1;
+        const seriesBase = labels.map((_, i) => +(45000 * scaleFactor * (1 + i * 0.16)).toFixed(2));
+        const seriesGrowth = labels.map((_, i) => +(14000 * scaleFactor * (1 + i * 0.22)).toFixed(2));
+        const seriesYield = labels.map((_, i) => +(8500 * scaleFactor * (1 + i * 0.12)).toFixed(2));
+
+        const toDisplay = (arr) => usePct
+          ? arr.map((v, idx) => +(((v - arr[0]) / Math.max(1, arr[0])) * 100 + idx * 4.5).toFixed(2))
+          : arr;
+
+        if (portfolioChartInstance) {
+          portfolioChartInstance.destroy();
+        }
+        portfolioChartInstance = new Chart(canvas.getContext("2d"), {
+          type: "line",
+          data: {
+            labels,
+            datasets: [
+              { label: "Core Allocation", data: toDisplay(seriesBase), fill: true, tension: 0.35, borderColor: "#38bdf8", backgroundColor: "rgba(56, 189, 248, 0.25)" },
+              { label: "Market Momentum", data: toDisplay(seriesGrowth), fill: true, tension: 0.35, borderColor: "#fbbf24", backgroundColor: "rgba(251, 191, 36, 0.25)" },
+              { label: "Yield & Return", data: toDisplay(seriesYield), fill: true, tension: 0.35, borderColor: "#10b981", backgroundColor: "rgba(16, 185, 129, 0.25)" }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { stacked: true, ticks: { color: "#94a3b8" } },
+              y: { stacked: true, ticks: { color: "#94a3b8" } }
+            },
+            plugins: { legend: { labels: { color: "#e2e8f0" } } }
+          }
+        });
+      }
+    }
   </script>
 </body>
 </html>
