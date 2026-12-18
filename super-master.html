@@ -1394,31 +1394,37 @@ document.addEventListener("DOMContentLoaded", () => {
     const setupToken = makeSetupToken();
     const magicLink = `https://metro-wallet-portal.metrobusinesscatalystllc.workers.dev/broker-owner.html?broker=${encodeURIComponent(brokerId)}&token=${encodeURIComponent(setupToken)}`;
 
-    const res = await fetch(`${SB_URL}/rest/v1/managers`, {
-      method: "POST",
-      headers: sbHeaders,
-     body: JSON.stringify({
-          id: brokerId,
-          broker_id: brokerId,
-          owner_id: "owner_1",
-          role: "broker_owner",
-          status: "pending_setup",
-          name: brandName,
-          brand_name: brandName,
-          email,
-          whatsapp: whatsapp || null,
-         setup_token: setupToken
-      })
-    });
+  const res = await fetch(`${SB_URL}/rest/v1/owners`, {
+          method: "POST",
+          headers: {
+            ...sbHeaders,
+            Prefer: "return=representation"
+          },
+          body: JSON.stringify({
+            id: brokerId,
+            broker_id: brokerId,
+            owner_id: "owner_1",
+            role: "broker_owner",
+            status: "pending_setup",
+            name: brandName,
+            brand_name: brandName,
+            email,
+            whatsapp: whatsapp || null,
+            setup_token: setupToken
+          })
+        });
 
-    if (!res.ok) {
+        if (!res.ok) {
           const errText = await res.text();
           alert("Supabase save failed: " + errText);
           return;
         }
-        const [saved] = await res.json();
-        alert(`Saved ${saved.brand_name} (${saved.id}) to Supabase.\nSetup link: ${magicLink}`);
-  </script>
+
+        const data = await res.json();
+        const saved = Array.isArray(data) ? data[0] : data;
+        alert(`Saved ${saved?.brand_name || brandName} (${saved?.id || brokerId}) to Supabase.\nSetup link: ${magicLink}`);
+      }
+    </script>
   async function saveStaffRoleToSupabase({ role, name, email, whatsapp = "", brokerId = null }) {
   const staffId = `${role}-${Date.now()}`;
   const setupToken = makeSetupToken();
