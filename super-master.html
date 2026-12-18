@@ -1423,7 +1423,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const data = await res.json();
         const saved = Array.isArray(data) ? data[0] : data;
         alert(`Saved ${saved?.brand_name || brandName} (${saved?.id || brokerId}) to Supabase.\nSetup link: ${magicLink}`);
-      }
     </script>
   async function saveStaffRoleToSupabase({ role, name, email, whatsapp = "", brokerId = null }) {
   const staffId = `${role}-${Date.now()}`;
