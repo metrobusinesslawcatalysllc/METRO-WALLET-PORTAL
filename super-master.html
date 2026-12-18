@@ -590,6 +590,10 @@
         };
       }
 
+      function saveSmState(st) {
+        try { window.localStorage.setItem(SM_STATE_KEY, JSON.stringify(st)); } catch (_e) {}
+      }
+
       function loadSmState() {
         try {
           const raw = window.localStorage.getItem(SM_STATE_KEY);
@@ -613,10 +617,6 @@
         };
         saveSmState(initial);
         return initial;
-      }
-
-      function saveSmState(st) {
-        try { window.localStorage.setItem(SM_STATE_KEY, JSON.stringify(st)); } catch (_e) {}
       }
 
       function getActiveAffiliateLinks() {
@@ -839,7 +839,6 @@
           nowPaymentsLink: links.nowPaymentsLink,
           changellyLink: links.changellyLink
         };
-        // Keep auto-assigned affiliate links synced across onboarded brokers unless manually customized
         (st.brokers || []).forEach((b) => {
           if (!b.customLinks) {
             b.affiliateLinks = {
@@ -1351,85 +1350,38 @@
       applySmLogo();
       fetchLiveExchangeRates(false);
     })();
+  </script>
+
+  <script>
     const SB_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
-const SB_PUBLISHABLE_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
+    const SB_PUBLISHABLE_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
 
-const sbHeaders = {
-  "apikey": SB_PUBLISHABLE_KEY,
-  "Authorization": `Bearer ${SB_PUBLISHABLE_KEY}`,
-  "Content-Type": "application/json",
-  "Prefer": "return=representation"
-};
+    const sbHeaders = {
+      "apikey": SB_PUBLISHABLE_KEY,
+      "Authorization": `Bearer ${SB_PUBLISHABLE_KEY}`,
+      "Content-Type": "application/json",
+      "Prefer": "return=representation"
+    };
 
-function makeBrokerId() {
-  return "brk-" + Date.now();
-}
-
-function makeSetupToken() {
-  const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
-  let token = "tok-";
-  for (let i = 0; i < 20; i++) {
-    token += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return token;
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  const form = document.getElementById("onboardBrokerForm");
-  if (!form) return;
-
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    const brandName = (document.getElementById("newBrokerNameInp")?.value || "").trim();
-    const email = (document.getElementById("newBrokerEmailInp")?.value || "").trim().toLowerCase();
-    const whatsapp = (document.getElementById("newBrokerWaInp")?.value || "").trim();
-
-    if (!brandName || !email) {
-      alert("Enter both a Broker / Brand Name and Primary Contact Email.");
-      return;
+    function makeBrokerId() {
+      return "brk-" + Date.now();
     }
 
-    const brokerId = makeBrokerId();
-    const setupToken = makeSetupToken();
-    const magicLink = `https://metro-wallet-portal.metrobusinesscatalystllc.workers.dev/broker-owner.html?broker=${encodeURIComponent(brokerId)}&token=${encodeURIComponent(setupToken)}`;
-
-  const res = await fetch(`${SB_URL}/rest/v1/owners`, {
-          method: "POST",
-          headers: {
-            ...sbHeaders,
-            Prefer: "return=representation"
-          },
-          body: JSON.stringify({
-            id: brokerId,
-            broker_id: brokerId,
-            owner_id: "owner_1",
-            role: "broker_owner",
-            status: "pending_setup",
-            name: brandName,
-            brand_name: brandName,
-            email,
-            whatsapp: whatsapp || null,
-            setup_token: setupToken
-          })
-        });
-
-     if (!res.ok) {
-          const errText = await res.text();
-          alert("Supabase save failed: " + errText);
-          return;
-        }
-
-        const data = await res.json();
-        const saved = Array.isArray(data) ? data[0] : data;
-        alert(`Saved ${saved?.brand_name || brandName} (${saved?.id || brokerId}) to Supabase.\nSetup link: ${magicLink}`);
+    function makeSetupToken() {
+      const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+      let token = "tok-";
+      for (let i = 0; i < 20; i++) {
+        token += chars[Math.floor(Math.random() * chars.length)];
       }
+      return token;
+    }
 
-      async function saveStaffRoleToSupabase({ role, name, email, whatsapp = "", brokerId = null }) {
-        const staffId = `${role}-${Date.now()}`;
-        const setupToken = makeSetupToken();
-        const magicLink = `https://metro-wallet-portal.metrobusinesscatalystllc.workers.dev/broker-owner.html?broker=${encodeURIComponent(brokerId || staffId)}&staff=${encodeURIComponent(staffId)}&token=${encodeURIComponent(setupToken)}`;
+    async function saveStaffRoleToSupabase({ role, name, email, whatsapp = "", brokerId = null }) {
+      const staffId = `${role}-${Date.now()}`;
+      const setupToken = makeSetupToken();
+      const magicLink = `https://metro-wallet-portal.metrobusinesscatalystllc.workers.dev/broker-owner.html?broker=${encodeURIComponent(brokerId || staffId)}&staff=${encodeURIComponent(staffId)}&token=${encodeURIComponent(setupToken)}`;
 
+      try {
         const res = await fetch(`${SB_URL}/rest/v1/managers`, {
           method: "POST",
           headers: {
@@ -1458,12 +1410,68 @@ document.addEventListener("DOMContentLoaded", () => {
         const data = await res.json();
         const saved = Array.isArray(data) ? data[0] : data;
         alert(`Saved ${saved?.brand_name || name} (${saved?.id || staffId}) to Supabase.\nSetup link: ${magicLink}`);
-        return saved;
+        return { staff: saved, magicLink };
+      } catch (err) {
+        alert("Supabase network error: " + (err?.message || err));
+        return null;
       }
-    </script>
-  const [saved] = await res.json();
-  alert(`Saved ${saved.role} (${saved.name}) to Supabase.\nSetup link: ${magicLink}`);
-  return { staff: saved, magicLink };
-}
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const form = document.getElementById("onboardBrokerForm");
+      if (!form) return;
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const brandName = (document.getElementById("newBrokerNameInp")?.value || "").trim();
+        const email = (document.getElementById("newBrokerEmailInp")?.value || "").trim().toLowerCase();
+        const whatsapp = (document.getElementById("newBrokerWaInp")?.value || "").trim();
+
+        if (!brandName || !email) {
+          alert("Enter both a Broker / Brand Name and Primary Contact Email.");
+          return;
+        }
+
+        const brokerId = makeBrokerId();
+        const setupToken = makeSetupToken();
+        const magicLink = `https://metro-wallet-portal.metrobusinesscatalystllc.workers.dev/broker-owner.html?broker=${encodeURIComponent(brokerId)}&token=${encodeURIComponent(setupToken)}`;
+
+        try {
+          const res = await fetch(`${SB_URL}/rest/v1/owners`, {
+            method: "POST",
+            headers: {
+              ...sbHeaders,
+              Prefer: "return=representation"
+            },
+            body: JSON.stringify({
+              id: brokerId,
+              broker_id: brokerId,
+              owner_id: "owner_1",
+              role: "broker_owner",
+              status: "pending_setup",
+              name: brandName,
+              brand_name: brandName,
+              email,
+              whatsapp: whatsapp || null,
+              setup_token: setupToken
+            })
+          });
+
+          if (!res.ok) {
+            const errText = await res.text();
+            alert("Supabase save failed: " + errText);
+            return;
+          }
+
+          const data = await res.json();
+          const saved = Array.isArray(data) ? data[0] : data;
+          alert(`Saved ${saved?.brand_name || brandName} (${saved?.id || brokerId}) to Supabase.\nSetup link: ${magicLink}`);
+        } catch (err) {
+          alert("Supabase network error: " + (err?.message || err));
+        }
+      });
+    });
+  </script>
 </body>
 </html>
