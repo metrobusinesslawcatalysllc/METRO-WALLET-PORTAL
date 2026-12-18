@@ -2058,8 +2058,8 @@
       de: { tagline: "Bei jedem Trade an Ihrer Seite", startTitle: "Jetzt mit dem Trading starten!", startBody: "Starten Sie in unter einer Minute mit einem Konto direkt am Trading-Desk.", startBtn: "Trading starten", loginBtn: "Anmelden" }
     };
 
-    const IDLE_LOCK_MS = 3 * 60 * 1000;
-    const AUTO_LOGOUT_MS = 5 * 60 * 1000;
+    const IDLE_LOCK_MS = 5 * 60 * 1000;
+    const AUTO_LOGOUT_MS = 10 * 60 * 1000;
     let lastActiveTs = Date.now();
     let isSessionLocked = false;
     let sessionMonitorTimer = null;
@@ -2112,6 +2112,52 @@
       { time: "15:00 UTC", region: "United States (USD)", event: "FOMC Economic Outlook & Rate Statement", impact: "High" },
       { time: "18:00 UTC", region: "Global Markets", event: "Global Liquidity & FX Session Brief", impact: "Medium" },
       { time: "21:30 UTC", region: "United States (USD)", event: "Treasury & Digital Asset Flow Update", impact: "Medium" }
+      { time: "00:30 UTC", region: "Australia (AUD)", event: "RBA Monetary Policy Minutes", impact: "Medium", forecast: "—", prior: "—" },
+  { time: "01:00 UTC", region: "China (CNY)", event: "PBoC Loan Prime Rate 1Y & 5Y", impact: "High", forecast: "3.10%", prior: "3.10%" },
+  { time: "01:30 UTC", region: "Japan (JPY)", event: "BoJ Policy Rate & Tankan Outlook", impact: "High", forecast: "0.25%", prior: "0.25%" },
+  { time: "02:00 UTC", region: "China (CNY)", event: "Industrial Production & Retail Sales YoY", impact: "High", forecast: "5.4%", prior: "5.3%" },
+  { time: "03:00 UTC", region: "New Zealand (NZD)", event: "RBNZ Official Cash Rate Decision", impact: "High", forecast: "4.25%", prior: "4.75%" },
+  { time: "04:00 UTC", region: "Japan (JPY)", event: "Tokyo Core CPI & Services Inflation", impact: "Medium", forecast: "2.1%", prior: "2.2%" },
+  { time: "05:00 UTC", region: "Japan (JPY)", event: "BoJ Summary of Opinions & Bond Ops", impact: "Medium", forecast: "—", prior: "—" },
+  { time: "06:00 UTC", region: "Germany (EUR)", event: "German PPI & Wholesale Price Index MoM", impact: "Medium", forecast: "0.2%", prior: "0.2%" },
+  { time: "06:30 UTC", region: "Switzerland (CHF)", event: "SNB Policy Rate & Inflation Forecast", impact: "High", forecast: "0.75%", prior: "1.00%" },
+  { time: "07:00 UTC", region: "United Kingdom (GBP)", event: "UK GDP & Industrial Production MoM", impact: "Medium", forecast: "0.2%", prior: "0.1%" },
+  { time: "07:30 UTC", region: "Switzerland (CHF)", event: "SECO Economic Forecast & Trade Balance", impact: "Medium", forecast: "4.6B", prior: "4.8B" },
+  { time: "08:00 UTC", region: "Eurozone (EUR)", event: "S&P Global Eurozone Manufacturing PMI", impact: "High", forecast: "45.3", prior: "45.2" },
+  { time: "08:30 UTC", region: "United Kingdom (GBP)", event: "UK Claimant Count & Unemployment Rate", impact: "High", forecast: "4.3%", prior: "4.3%" },
+  { time: "09:00 UTC", region: "Germany (EUR)", event: "German ZEW Economic Sentiment Index", impact: "Medium", forecast: "8.2", prior: "7.4" },
+  { time: "09:30 UTC", region: "United Kingdom (GBP)", event: "UK S&P Global Services PMI Flash", impact: "Medium", forecast: "51.0", prior: "50.8" },
+  { time: "10:00 UTC", region: "Eurozone (EUR)", event: "ECB Economic Bulletin & CPI Final", impact: "High", forecast: "2.3%", prior: "2.2%" },
+  { time: "10:30 UTC", region: "United Kingdom (GBP)", event: "BoE Quarterly Bulletin & Gilt Auction", impact: "Medium", forecast: "—", prior: "—" },
+  { time: "11:00 UTC", region: "Eurozone (EUR)", event: "Eurozone Retail Sales & Industrial Output", impact: "Medium", forecast: "0.3%", prior: "-0.5%" },
+  { time: "11:30 UTC", region: "Eurozone (EUR)", event: "ECB Governing Council Speech & Liquidity", impact: "Medium", forecast: "—", prior: "—" },
+  { time: "12:00 UTC", region: "United Kingdom (GBP)", event: "BoE MPC Vote Split & Rate Statement", impact: "High", forecast: "4.75%", prior: "4.75%" },
+  { time: "12:15 UTC", region: "Eurozone (EUR)", event: "ECB Main Refinancing Rate Decision", impact: "High", forecast: "3.15%", prior: "3.40%" },
+  { time: "12:30 UTC", region: "United States (USD)", event: "US Initial Jobless Claims & Retail Sales", impact: "High", forecast: "218K", prior: "224K" },
+  { time: "12:45 UTC", region: "Eurozone (EUR)", event: "ECB Press Conference & Rate Guidance", impact: "High", forecast: "—", prior: "—" },
+  { time: "13:00 UTC", region: "Canada (CAD)", event: "BoC Policy Interest Rate Decision", impact: "High", forecast: "3.25%", prior: "3.75%" },
+  { time: "13:15 UTC", region: "United States (USD)", event: "US ADP Nonfarm Employment Change", impact: "Medium", forecast: "145K", prior: "146K" },
+  { time: "13:45 UTC", region: "United States (USD)", event: "US S&P Global Composite PMI Flash", impact: "High", forecast: "54.8", prior: "54.6" },
+  { time: "14:00 UTC", region: "United States (USD)", event: "US Existing Home Sales & CB Consumer Conf", impact: "Medium", forecast: "112.5", prior: "111.7" },
+  { time: "14:15 UTC", region: "United States (USD)", event: "US Industrial Production & Capacity Util", impact: "Medium", forecast: "0.2%", prior: "-0.5%" },
+  { time: "14:30 UTC", region: "Global Markets", event: "EIA Crude Oil Inventories & Cushing Stock", impact: "Medium", forecast: "-1.2M", prior: "-1.4M" },
+  { time: "15:00 UTC", region: "United States (USD)", event: "US ISM Manufacturing & New Orders Index", impact: "High", forecast: "48.6", prior: "48.4" },
+  { time: "15:30 UTC", region: "Global Markets", event: "EIA Natural Gas Storage Change", impact: "Medium", forecast: "-115B", prior: "-121B" },
+  { time: "16:00 UTC", region: "United States (USD)", event: "US JOLTS Job Openings & Quits Rate", impact: "High", forecast: "7.50M", prior: "7.45M" },
+  { time: "16:30 UTC", region: "United States (USD)", event: "US 4-Week & 8-Week T-Bill Auction", impact: "Medium", forecast: "4.42%", prior: "4.45%" },
+  { time: "17:00 UTC", region: "United States (USD)", event: "US Atlanta Fed GDPNow & Treasury Flows", impact: "Medium", forecast: "2.6%", prior: "2.7%" },
+  { time: "17:30 UTC", region: "Global Markets", event: "FX Spot Liquidity & London Fix Wrap", impact: "Medium", forecast: "—", prior: "—" },
+  { time: "18:00 UTC", region: "United States (USD)", event: "US 10-Year Note Auction & Yield Curve", impact: "High", forecast: "4.18%", prior: "4.21%" },
+  { time: "18:30 UTC", region: "United States (USD)", event: "Fed Balance Sheet & Reverse Repo Report", impact: "Medium", forecast: "—", prior: "—" },
+  { time: "19:00 UTC", region: "United States (USD)", event: "FOMC Minutes & Treasury Yield Review", impact: "High", forecast: "—", prior: "—" },
+  { time: "19:30 UTC", region: "Canada (CAD)", event: "BoC Governor Press & Financial Review", impact: "Medium", forecast: "—", prior: "—" },
+  { time: "20:00 UTC", region: "United States (USD)", event: "US Consumer Credit & Revolving Debt", impact: "Medium", forecast: "11.5B", prior: "19.2B" },
+  { time: "20:30 UTC", region: "United States (USD)", event: "US 20-Year Bond Auction & Demand Bid", impact: "Medium", forecast: "4.48%", prior: "4.51%" },
+  { time: "21:00 UTC", region: "United States (USD)", event: "API Weekly Crude Oil Stock Change", impact: "Medium", forecast: "-1.8M", prior: "-2.1M" },
+  { time: "21:30 UTC", region: "New Zealand (NZD)", event: "NZ Business NZ PMI & Trade Balance", impact: "Medium", forecast: "46.2", prior: "45.8" },
+  { time: "22:00 UTC", region: "Australia (AUD)", event: "AU MI Inflation Gauge & Judo Bank PMI", impact: "Medium", forecast: "0.3%", prior: "0.2%" },
+  { time: "22:30 UTC", region: "Japan (JPY)", event: "JP Jobs/Applicants Ratio & Household Spend", impact: "Medium", forecast: "1.25", prior: "1.25" },
+  { time: "23:30 UTC", region: "Australia (AUD)", event: "AU Building Approvals & Private Capex", impact: "Medium", forecast: "1.4%", prior: "-4.6%" }
     ];
 
     let activeWatchlistCategory = "ALL";
