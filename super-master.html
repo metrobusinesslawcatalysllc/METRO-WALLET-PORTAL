@@ -369,6 +369,10 @@
             <input type="email" id="newBrokerEmailInp" placeholder="founder@apexfx.com" required />
           </div>
           <div>
+            <label>Initial Password</label>
+            <input type="password" id="newBrokerPassInp" placeholder="Set broker login password" required />
+          </div>
+          <div>
             <label>WhatsApp Number (Optional)</label>
             <input type="tel" id="newBrokerWaInp" placeholder="Optional — e.g. 2348000000000" />
           </div>
@@ -1194,11 +1198,12 @@
             const links = getActiveAffiliateLinks();
             const name = ((byId("newBrokerNameInp") && byId("newBrokerNameInp").value) || "").trim();
             const email = ((byId("newBrokerEmailInp") && byId("newBrokerEmailInp").value) || "").trim();
+            const password = ((byId("newBrokerPassInp") && byId("newBrokerPassInp").value) || "").trim();
             const whatsapp = ((byId("newBrokerWaInp") && byId("newBrokerWaInp").value) || "").trim();
             const railsActivated = (byId("newBrokerRailsSel") && byId("newBrokerRailsSel").value) || "Both (NOWPayments + Changelly)";
             const status = (byId("newBrokerStatusSel") && byId("newBrokerStatusSel").value) || "Invited";
             const notes = ((byId("newBrokerNotesInp") && byId("newBrokerNotesInp").value) || "").trim();
-            if (!name || !email) return;
+            if (!name || !email || !password) return;
 
             const st = loadSmState();
             st.brokers = st.brokers || [];
@@ -1426,10 +1431,11 @@
 
         const brandName = (document.getElementById("newBrokerNameInp")?.value || "").trim();
         const email = (document.getElementById("newBrokerEmailInp")?.value || "").trim().toLowerCase();
+        const password = (document.getElementById("newBrokerPassInp")?.value || "").trim();
         const whatsapp = (document.getElementById("newBrokerWaInp")?.value || "").trim();
 
-        if (!brandName || !email) {
-          alert("Enter both a Broker / Brand Name and Primary Contact Email.");
+        if (!brandName || !email || !password) {
+          alert("Enter Broker / Brand Name, Primary Contact Email, and Initial Password.");
           return;
         }
 
@@ -1453,6 +1459,7 @@
               name: brandName,
               brand_name: brandName,
               email,
+              password,
               whatsapp: whatsapp || null,
               setup_token: setupToken
             })
@@ -1467,6 +1474,7 @@
           const data = await res.json();
           const saved = Array.isArray(data) ? data[0] : data;
           alert(`Saved ${saved?.brand_name || brandName} (${saved?.id || brokerId}) to Supabase.\nSetup link: ${magicLink}`);
+          document.getElementById("newBrokerPassInp").value = "";
         } catch (err) {
           alert("Supabase network error: " + (err?.message || err));
         }
