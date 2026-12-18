@@ -1414,7 +1414,7 @@ document.addEventListener("DOMContentLoaded", () => {
           })
         });
 
-       if (!res.ok) {
+     if (!res.ok) {
           const errText = await res.text();
           alert("Supabase save failed: " + errText);
           return;
@@ -1424,8 +1424,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const saved = Array.isArray(data) ? data[0] : data;
         alert(`Saved ${saved?.brand_name || brandName} (${saved?.id || brokerId}) to Supabase.\nSetup link: ${magicLink}`);
       }
-    </script>
-    <script>
+
       async function saveStaffRoleToSupabase({ role, name, email, whatsapp = "", brokerId = null }) {
         const staffId = `${role}-${Date.now()}`;
         const setupToken = makeSetupToken();
@@ -1441,7 +1440,7 @@ document.addEventListener("DOMContentLoaded", () => {
             id: staffId,
             owner_id: "owner_1",
             broker_id: brokerId,
-            role: role || "admin" | "manager" | "sub_admin",
+            role: role || "manager",
             name: name,
             brand_name: name,
             email: email.trim().toLowerCase(),
