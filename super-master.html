@@ -1408,17 +1408,14 @@ document.addEventListener("DOMContentLoaded", () => {
           email,
           whatsapp: whatsapp || null,
           setup_token: setupToken
-        })
-    if (!res.ok) {
-      const errText = await res.text();
-      alert("Supabase save failed: " + errText);
-      return;
-    }
-
-    const [saved] = await res.json();
-    alert(`Saved ${saved.brand_name} (${saved.id}) to Supabase.\nSetup link: ${magicLink}`);
-  });
-});
+     
+        if (!res.ok) {
+          const errText = await res.text();
+          alert("Supabase save failed: " + errText);
+          return;
+        }
+        const [saved] = await res.json();
+        alert(`Saved ${saved.brand_name} (${saved.id}) to Supabase.\nSetup link: ${magicLink}`);
   </script>
   async function saveStaffRoleToSupabase({ role, name, email, whatsapp = "", brokerId = null }) {
   const staffId = `${role}-${Date.now()}`;
