@@ -1084,11 +1084,11 @@
     </header>
 
     <div class="app-shell">
-      <aside class="side-panel" id="sidePanel">
-        <div>
-          <div class="nav-section-title" id="navMenuTitle">Workspace</div>
-          <div class="nav-list" id="dynamicNavList"></div>
-        </div>
+      <aside class="side-panel" id="sidePanel" style="display:flex; flex-direction:column; height:100vh; max-height:100vh; overflow:hidden;">
+  <div style="flex:1 1 auto; min-height:0; overflow-y:auto;">
+    <div class="nav-section-title" id="navMenuTitle">Workspaces</div>
+    <div class="nav-list" id="dynamicNavList"></div>
+  </div>
 
         <div class="side-status-box">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
