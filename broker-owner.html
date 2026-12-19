@@ -5324,5 +5324,63 @@ setTimeout(syncPortfolioSections, 500);
   });
 })();
   </script>
+  <script>
+  function applyOwnerFixes() {
+    const form = document.getElementById("hangoutSendForm");
+    if (form) {
+      form.style.setProperty("display", "flex", "important");
+      form.style.setProperty("flex-wrap", "nowrap", "important");
+      form.style.setProperty("align-items", "center", "important");
+      form.style.setProperty("gap", "10px", "important");
+      form.style.setProperty("margin-top", "10px", "important");
+      form.style.setProperty("width", "100%", "important");
+
+      const prev = form.previousElementSibling;
+      if (prev && prev.tagName === "DIV") {
+        prev.style.setProperty("display", "flex", "important");
+        prev.style.setProperty("flex-wrap", "wrap", "important");
+        prev.style.setProperty("align-items", "center", "important");
+        prev.style.setProperty("gap", "8px", "important");
+        prev.style.setProperty("margin-top", "8px", "important");
+      }
+
+      const inp = document.getElementById("hangoutInput");
+      if (inp) {
+        inp.style.setProperty("flex", "1 1 auto", "important");
+        inp.style.setProperty("min-width", "0", "important");
+        inp.style.setProperty("width", "auto", "important");
+        inp.style.setProperty("margin", "0", "important");
+      }
+
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn) {
+        btn.style.setProperty("flex", "0 0 auto", "important");
+        btn.style.setProperty("white-space", "nowrap", "important");
+        btn.style.setProperty("margin-top", "0", "important");
+      }
+    }
+
+    const side = document.getElementById("sidePanel");
+    if (side) {
+      side.style.setProperty("display", "flex", "important");
+      side.style.setProperty("flex-direction", "column", "important");
+      side.style.setProperty("max-height", "100vh", "important");
+      side.style.setProperty("overflow", "hidden", "important");
+      const first = side.firstElementChild;
+      if (first) {
+        first.style.setProperty("flex", "1 1 auto", "important");
+        first.style.setProperty("min-height", "0", "important");
+        first.style.setProperty("overflow-y", "auto", "important");
+      }
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", applyOwnerFixes);
+  document.addEventListener("click", (e) => {
+    if (e.target.closest('[data-view="hangout"], [href*="hangout"], button')) {
+      setTimeout(applyOwnerFixes, 60);
+    }
+  });
+</script>
 </body>
 </html>
