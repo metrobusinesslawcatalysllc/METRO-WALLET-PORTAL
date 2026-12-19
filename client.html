@@ -1676,7 +1676,35 @@
  </main>
  </div>
  </div>
+<script type="module">
+  import {
+    supabase,
+    signUpClient,
+    signInClient,
+    signOutClient,
+    getCurrentProfile,
+  } from './js/supabase-auth.js';
 
+  window.SupabaseAuth = {
+    supabase,
+    signUpClient,
+    signInClient,
+    signOutClient,
+    getCurrentProfile,
+  };
+
+  // Auto-restore authenticated session across browsers/reloads
+  window.addEventListener('DOMContentLoaded', async () => {
+    try {
+      const profile = await getCurrentProfile();
+      if (profile && typeof window.onSupabaseSessionRestored === 'function') {
+        window.onSupabaseSessionRestored(profile);
+      }
+    } catch (err) {
+      console.warn('Supabase session check skipped:', err.message);
+    }
+  });
+</script>
  <script>
  const BRAND_ID = "brk-metro-options";
  const STORAGE_KEY = "metro_brand_final_db_v2";
