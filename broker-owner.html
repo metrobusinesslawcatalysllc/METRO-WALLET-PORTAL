@@ -3417,7 +3417,7 @@
         ? (currentUser.clientType || "Trader / Investor")
         : "Management Services";
 
-     const navList = document.getElementById("dynamicNavList");
+    const navList = document.getElementById("dynamicNavList");
       if (currentUser.role === "client") {
         document.getElementById("navMenuTitle").textContent = "DASHBOARD";
         navList.innerHTML = `
@@ -3435,6 +3435,13 @@
         renderClientDashboard();
       } else {
         document.getElementById("navMenuTitle").textContent = "Management Services";
+        const roleStr = String(currentUser?.role || "").toLowerCase();
+        const isOwner =
+          roleStr === "broker_owner" ||
+          roleStr === "owner" ||
+          roleStr === "super_master" ||
+          Boolean(currentUser?.is_owner);
+
         let html = `
           <button type="button" class="nav-item active" data-tab="overview"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("overview")}</span><span>Overview</span></span></button>
           <button type="button" class="nav-item" data-tab="watchlist"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("markets")}</span><span>BTC & Watchlist</span></span></button>
@@ -3449,10 +3456,10 @@
         if (isOwner) {
           html += `
             <button type="button" class="nav-item" data-tab="payments"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("transfers")}</span><span>Payment & Wallet</span></span></button>
-            <button type="button" class="nav-item" data-tab="branding"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("settings")}</span><span>Brand & Themes</span></span></button>
+            <button type="button" class="nav-item" data-tab="brand-settings"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("brand")}</span><span>Brand Settings</span></span></button>
           `;
         }
-        html += `<button type="button" class="nav-item" data-tab="settings"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("settings")}</span><span>Settings & Logout</span></span></button>`;
+        html += `<button type="button" class="nav-item" data-tab="settings"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("settings")}</span><span>Settings</span></span></button>`;
         navList.innerHTML = html;
         bindNav();
         document.getElementById("ovTradingPortalMount").innerHTML = buildOverviewTradingHTML();
