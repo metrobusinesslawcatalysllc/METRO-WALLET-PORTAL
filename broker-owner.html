@@ -827,8 +827,7 @@
       }
       .side-panel.open { left: 0; }
     }
-  </style>
-  <style id="owner-sidebar-fix">
+<style id="owner-sidebar-fix">
   #sidePanel.side-panel {
     display: flex !important;
     flex-direction: column !important;
@@ -842,6 +841,30 @@
   }
   #sidePanel.side-panel .side-status-box {
     flex-shrink: 0 !important;
+  }
+
+  /* Management Supporter Services chat composer */
+  #view-hangout .chat-input-bar,
+  #view-hangout .hangout-compose,
+  #view-hangout form {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 10px 12px !important;
+  }
+  #view-hangout input[type="text"],
+  #view-hangout textarea {
+    flex: 1 1 220px !important;
+    min-width: 0 !important;
+    width: auto !important;
+    margin: 0 !important;
+  }
+  #view-hangout button,
+  #view-hangout label {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
   }
 </style>
 </head>
