@@ -3512,51 +3512,61 @@
       });
     }
 
-    function switchTab(tab) {
-      document.querySelectorAll(".nav-item").forEach((b) => {
-        b.classList.toggle("active", b.getAttribute("data-tab") === tab);
-      });
-      document.querySelectorAll(".tab-view").forEach((s) => {
-        s.classList.toggle("active", s.id === "view-" + tab);
-      });
-      document.getElementById("sidePanel")?.classList.remove("open");
+  function switchTab(tab) {
+    document.querySelectorAll(".nav-item").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+    });
+    document.querySelectorAll(".tab-view").forEach((s) => {
+      s.classList.toggle("active", s.id === "view-" + tab);
+    });
+    document.getElementById("sidePanel")?.classList.remove("open");
 
-      if (tab === "overview") {
-        const sym = document.getElementById("ov_chartSym")?.value || "EURUSD";
-        mountTV("ov_tvBox", getInstrumentBySym(sym).tv);
+    if (tab === "overview") {
+      const sym = document.getElementById("ov_chartSym")?.value || "EURUSD";
+      mountTV("ov_tvBox", getInstrumentBySym(sym).tv);
+      refreshStaffMetricsAndDesk();
+    } else if (tab === "watchlist") {
+      renderMarketWatchlist();
+    } else if (tab === "calendar") {
+      renderEconomicsCalendar();
+    } else if (tab === "portfolio") {
+      if (typeof renderPortfolioView === "function") {
+        renderPortfolioView();
+      } else if (typeof renderPortfolio === "function") {
+        renderPortfolio();
+      } else if (typeof refreshStaffMetricsAndDesk === "function") {
         refreshStaffMetricsAndDesk();
-      } else if (tab === "watchlist") {
-        renderMarketWatchlist();
-      } else if (tab === "calendar") {
-        renderEconomicsCalendar();
-        if (typeof renderPortfolioView === "function") renderPortfolioView();
-        } else if (tab === "portfolio") {
-      renderPortfolioView();
-      } else if (tab === "desk") {
-        const sym = document.getElementById("bo_chartSym")?.value || "EURUSD";
-        mountTV("bo_tvBox", getInstrumentBySym(sym).tv);
-        refreshStaffMetricsAndDesk();
-      } else if (tab === "client-home") {
-        onClientChartSymChange();
-        renderClientDashboard();
-      } else if (tab === "client-withdraw") {
-        renderClientWithdraws();
-      } else if (tab === "withdraws-staff") {
-        renderStaffWithdraws();
-      } else if (tab === "payments") {
-        loadOwnerForms();
-      } else if (tab === "fx") {
-        calculateFxConversion();
-      } else if (tab === "hangout") {
-        populateHangoutFilter();
-        renderHangoutChat();
-      } else if (tab === "settings") {
-        applyTheme();
-        setFontScale(getSavedFontScale());
-        renderAllUserAvatars();
-        loadOwnerForms();
       }
+    } else if (tab === "desk") {
+      const sym = document.getElementById("bo_chartSym")?.value || "EURUSD";
+      mountTV("bo_tvBox", getInstrumentBySym(sym).tv);
+      refreshStaffMetricsAndDesk();
+    } else if (tab === "client-home") {
+      onClientChartSymChange();
+      renderClientDashboard();
+    } else if (tab === "client-withdraw") {
+      renderClientWithdraws();
+    } else if (tab === "withdraws-staff") {
+      renderStaffWithdraws();
+    } else if (tab === "payments") {
+      loadOwnerForms();
+    } else if (tab === "fx") {
+      calculateFxConversion();
+    } else if (tab === "hangout") {
+      populateHangoutFilter();
+      renderHangoutChat();
+    } else if (tab === "brand-settings") {
+      if (typeof loadOwnerForms === "function") loadOwnerForms();
+      if (typeof renderBrandSettings === "function") renderBrandSettings();
+    } else if (tab === "settings") {
+      if (typeof applyTheme === "function") applyTheme();
+      if (typeof setFontScale === "function" && typeof getSavedFontScale === "function") {
+        setFontScale(getSavedFontScale());
+      }
+      if (typeof renderAllUserAvatars === "function") renderAllUserAvatars();
+      if (typeof loadOwnerForms === "function") loadOwnerForms();
     }
+  }
 
     document.getElementById("drawerToggleBtn")?.addEventListener("click", () => {
       document.getElementById("sidePanel")?.classList.toggle("open");
