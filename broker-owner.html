@@ -3111,7 +3111,7 @@
     return;
   }
 
- // Hash typed password with SHA-256 to match Supabase password_hash
+// Hash typed password with SHA-256 to match Supabase password_hash
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pass));
   const passHash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 
@@ -3128,26 +3128,40 @@
   // 1. Check Supabase owners first (for broker-owner login)
   let ownerMatch = null;
   try {
-    const ownerRes = await fetch(
-      `${SB_URL}/rest/v1/owners?email=eq.${encodeURIComponent(cleanEmail)}&select=id,broker_id,owner_id,name,brand,brand_name,email,password,password_hash,setup_token,status&limit=5`,
-      { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } }
+    const headers = { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` };
+    let ownerRes = await fetch(
+      `${SB_URL}/rest/v1/owners?email=eq.${encodeURIComponent(cleanEmail)}&select=*&limit=5`,
+      { headers }
     );
-    if (ownerRes.ok) {
-      const ownerRows = await ownerRes.json();
-      ownerMatch = (ownerRows || []).find((o) => {
-        const storedHash = String(o.password_hash || "").toLowerCase();
-        const hashMatch = Boolean(normalizedHash && storedHash && storedHash === normalizedHash);
-        const plainMatch = Boolean(cleanPass && o.password && String(o.password) === cleanPass);
-        const matchesInvite = Boolean(
-          invitedBroker &&
-          invitedToken &&
-          o.setup_token &&
-          (o.broker_id === invitedBroker || o.id === invitedBroker) &&
-          o.setup_token === invitedToken
-        );
-        return hashMatch || plainMatch || (matchesInvite && !o.password && !o.password_hash);
-      });
+    let ownerRows = ownerRes.ok ? await ownerRes.json() : [];
+
+    // Fallback case-insensitive match if exact eq returned nothing
+    if (!Array.isArray(ownerRows) || ownerRows.length === 0) {
+      ownerRes = await fetch(
+        `${SB_URL}/rest/v1/owners?email=ilike.${encodeURIComponent(cleanEmail)}&select=*&limit=5`,
+        { headers }
+      );
+      ownerRows = ownerRes.ok ? await ownerRes.json() : [];
     }
+
+    ownerMatch = (ownerRows || []).find((o) => {
+      const storedHash = String(o.password_hash || o.pass_hash || "").trim().toLowerCase();
+      const plainCandidate = o.password ?? o.passcode ?? o.initial_password ?? o.pin ?? "";
+      const tokenCandidate = o.setup_token ?? o.invite_token ?? o.token ?? "";
+
+      const hashMatch = Boolean(normalizedHash && storedHash && storedHash === normalizedHash);
+      const plainMatch = Boolean(cleanPass && plainCandidate !== "" && String(plainCandidate).trim() === cleanPass);
+      const matchesInvite = Boolean(
+        invitedBroker &&
+        invitedToken &&
+        tokenCandidate &&
+        (o.broker_id === invitedBroker || o.id === invitedBroker || o.owner_id === invitedBroker) &&
+        String(tokenCandidate).trim() === invitedToken
+      );
+
+      // Allow password/hash match, or invite-token match when no password is set yet
+      return hashMatch || plainMatch || (matchesInvite && !storedHash && plainCandidate === "");
+    });
   } catch (err) {
     console.warn("Supabase owner lookup failed:", err);
   }
@@ -3155,10 +3169,10 @@
   if (ownerMatch) {
     const ownerSession = {
       id: ownerMatch.id,
-      broker_id: ownerMatch.broker_id || ownerMatch.owner_id,
+      broker_id: ownerMatch.broker_id || ownerMatch.owner_id || ownerMatch.id,
       role: "broker_owner",
       name: ownerMatch.name || ownerMatch.brand_name || ownerMatch.brand || ownerMatch.email,
-      brand: ownerMatch.brand_name || ownerMatch.brand || ownerMatch.name,
+      brand: ownerMatch.brand_name || ownerMatch.brand || ownerMatch.name || "cMetroFXopts",
       email: ownerMatch.email
     };
     if (typeof activateSession === "function") {
