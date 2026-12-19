@@ -828,6 +828,22 @@
       .side-panel.open { left: 0; }
     }
   </style>
+  <style id="owner-sidebar-fix">
+  #sidePanel.side-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+  }
+  #sidePanel.side-panel > div:first-child {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+  #sidePanel.side-panel .side-status-box {
+    flex-shrink: 0 !important;
+  }
+</style>
 </head>
 <body data-anim-theme="anim-aurora">
   <!-- Background Animation & Plain Layers -->
