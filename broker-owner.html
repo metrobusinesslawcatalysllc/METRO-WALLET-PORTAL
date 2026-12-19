@@ -3513,30 +3513,36 @@
       }
     }
 
-    function bindNav() {
-      document.querySelectorAll(".nav-item").forEach((b) => {
-        b.addEventListener("click", () => switchTab(b.getAttribute("data-tab")));
-      });
-    }
+   function bindNav() {
+    document.querySelectorAll(".nav-item").forEach((b) => {
+      b.addEventListener("click", () => switchTab(b.getAttribute("data-tab")));
+    });
+  }
 
   function switchTab(tab) {
+    const normalizedTab = tab === "brand-settings" ? "branding" : tab;
+
     document.querySelectorAll(".nav-item").forEach((b) => {
-      b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+      const btnTab = b.getAttribute("data-tab");
+      const normalizedBtnTab = btnTab === "brand-settings" ? "branding" : btnTab;
+      b.classList.toggle("active", normalizedBtnTab === normalizedTab);
     });
+
     document.querySelectorAll(".tab-view").forEach((s) => {
-      s.classList.toggle("active", s.id === "view-" + tab);
+      s.classList.toggle("active", s.id === "view-" + normalizedTab);
     });
+
     document.getElementById("sidePanel")?.classList.remove("open");
 
-    if (tab === "overview") {
+    if (normalizedTab === "overview") {
       const sym = document.getElementById("ov_chartSym")?.value || "EURUSD";
       mountTV("ov_tvBox", getInstrumentBySym(sym).tv);
       refreshStaffMetricsAndDesk();
-    } else if (tab === "watchlist") {
+    } else if (normalizedTab === "watchlist") {
       renderMarketWatchlist();
-    } else if (tab === "calendar") {
+    } else if (normalizedTab === "calendar") {
       renderEconomicsCalendar();
-    } else if (tab === "portfolio") {
+    } else if (normalizedTab === "portfolio") {
       if (typeof renderPortfolioView === "function") {
         renderPortfolioView();
       } else if (typeof renderPortfolio === "function") {
@@ -3544,28 +3550,29 @@
       } else if (typeof refreshStaffMetricsAndDesk === "function") {
         refreshStaffMetricsAndDesk();
       }
-    } else if (tab === "desk") {
+    } else if (normalizedTab === "desk") {
       const sym = document.getElementById("bo_chartSym")?.value || "EURUSD";
       mountTV("bo_tvBox", getInstrumentBySym(sym).tv);
       refreshStaffMetricsAndDesk();
-    } else if (tab === "client-home") {
+    } else if (normalizedTab === "client-home") {
       onClientChartSymChange();
       renderClientDashboard();
-    } else if (tab === "client-withdraw") {
+    } else if (normalizedTab === "client-withdraw") {
       renderClientWithdraws();
-    } else if (tab === "withdraws-staff") {
+    } else if (normalizedTab === "withdraws-staff") {
       renderStaffWithdraws();
-    } else if (tab === "payments") {
+    } else if (normalizedTab === "payments") {
       loadOwnerForms();
-    } else if (tab === "fx") {
+    } else if (normalizedTab === "fx") {
       calculateFxConversion();
-    } else if (tab === "hangout") {
+    } else if (normalizedTab === "hangout") {
       populateHangoutFilter();
       renderHangoutChat();
-    } else if (tab === "brand-settings") {
+    } else if (normalizedTab === "branding") {
       if (typeof loadOwnerForms === "function") loadOwnerForms();
       if (typeof renderBrandSettings === "function") renderBrandSettings();
-    } else if (tab === "settings") {
+      if (typeof renderBrandingView === "function") renderBrandingView();
+    } else if (normalizedTab === "settings") {
       if (typeof applyTheme === "function") applyTheme();
       if (typeof setFontScale === "function" && typeof getSavedFontScale === "function") {
         setFontScale(getSavedFontScale());
