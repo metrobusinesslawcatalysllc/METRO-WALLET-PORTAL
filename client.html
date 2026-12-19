@@ -2415,16 +2415,23 @@
  bootWorkspace();
  }
 
- function logoutSession() {
- currentUser = null;
- try { localStorage.removeItem(SESSION_KEY); } catch (_e) {}
- document.getElementById("loginEmailInp").value = "";
- document.getElementById("loginPassInp").value = "";
- closeGateSubPanels();
- returnToLoginGate();
- document.getElementById("appRoot").style.display = "none";
- document.getElementById("authGateScreen").style.display = "flex";
- }
+async function logoutSession() {
+  try {
+    if (window.SupabaseAuth?.signOutClient) {
+      await window.SupabaseAuth.signOutClient();
+    }
+  } catch (err) {
+    console.warn("Supabase sign-out warning:", err?.message || err);
+  }
+  currentUser = null;
+  try { localStorage.removeItem(SESSION_KEY); } catch (_e) {}
+  document.getElementById("loginEmailInp").value = "";
+  document.getElementById("loginPassInp").value = "";
+  closeGateSubPanels();
+  returnToLoginGate();
+  document.getElementById("appRoot").style.display = "none";
+  document.getElementById("authGateScreen").style.display = "flex";
+}
 
  function getTimeGreeting() {
  const hr = new Date().getHours();
