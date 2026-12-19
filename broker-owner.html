@@ -619,8 +619,13 @@
     .side-panel {
       background: var(--panel-alt); border-right: 1px solid var(--border);
       padding: 16px 12px; display: flex; flex-direction: column;
-      justify-content: space-between; gap: 16px;
+      justify-content: space-between; gap: 16px; min-height: 0; overflow: hidden;
     }
+    .side-panel-scroll {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .side-panel .side-status-box { flex-shrink: 0; }
 
     .nav-section-title {
       font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em;
@@ -777,7 +782,36 @@
     .browser-dots { display: flex; gap: 5px; }
     .browser-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
     .browser-frame-wrap { width: 100%; height: 420px; background: #0b1120; }
-    .browser-frame-wrap iframe { width: 100%; height: 100%; border: none; background: #fff; }
+    .browser-frame-wrap { position: relative; isolation: isolate; }
+    .browser-frame-wrap iframe {
+      position: relative; z-index: 1; width: 100%; height: 100%;
+      border: none; background: #fff; pointer-events: auto;
+    }
+    .pos-consent-fallback {
+      position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 12px;
+      display: none; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: rgba(15, 23, 42, 0.98); color: var(--text); font-size: 0.76rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .pos-consent-fallback.visible { display: flex; }
+    .pos-consent-fallback p { margin: 0; }
+    .pos-consent-fallback a { color: var(--accent); text-decoration: underline; }
+    .pos-consent-fallback button { flex: 0 0 auto; white-space: nowrap; }
+
+    .hangout-toolbar-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px;
+    }
+    .hangout-send-form {
+      display: flex; flex-wrap: nowrap; align-items: center; gap: 10px;
+      width: 100%; margin-top: 10px;
+    }
+    .hangout-send-form .hangout-input {
+      flex: 1 1 auto; min-width: 0; width: auto; margin: 0;
+    }
+    .hangout-send-form .hangout-submit {
+      flex: 0 0 auto; white-space: nowrap; margin-top: 0;
+    }
 
     .chat-room-box {
       height: 310px; overflow-y: auto; padding: 12px; border-radius: 10px;
@@ -827,67 +861,7 @@
       }
       .side-panel.open { left: 0; }
     }
-<style id="owner-sidebar-fix">
-  #sidePanel.side-panel {
-    display: flex !important;
-    flex-direction: column !important;
-    max-height: 100vh !important;
-    overflow: hidden !important;
-  }
-  #sidePanel.side-panel > div:first-child {
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
-    overflow-y: auto !important;
-  }
-  #sidePanel.side-panel .side-status-box {
-    flex-shrink: 0 !important;
-  }
-
-  /* Force Management Supporter Services composer into one clean row */
-  #view-hangout .hangout-composer-row,
-  #hangoutSendForm {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    gap: 8px !important;
-    width: 100% !important;
-    margin-top: 10px !important;
-  }
-  #hangoutSendForm > *,
-  #view-hangout .hangout-composer-row > * {
-    margin-top: 0 !important;
-  }
-  #hangoutInput {
-    flex: 1 1 240px !important;
-    min-width: 0 !important;
-    width: auto !important;
-  }
-  #hangoutSendForm button[type="submit"] {
-    flex: 0 0 auto !important;
-    white-space: nowrap !important;
-  }
 </style>
-<script>
-  (function () {
-    function alignHangoutComposer() {
-      const form = document.getElementById("hangoutSendForm");
-      if (!form) return;
-      const prev = form.previousElementSibling;
-      if (prev && prev.querySelector("button, label, input[type='file']")) {
-        prev.classList.add("hangout-composer-row");
-      }
-    }
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", alignHangoutComposer);
-    } else {
-      alignHangoutComposer();
-    }
-    new MutationObserver(alignHangoutComposer).observe(document.documentElement, {
-      childList: true,
-      subtree: true
-    });
-  })();
-</script>
 </head>
 <body data-anim-theme="anim-aurora">
   <!-- Background Animation & Plain Layers -->
@@ -924,7 +898,7 @@
       <div class="splash-logo" id="lockLogoGlyph" style="width:56px;height:56px;font-size:22px;margin:0 auto 12px;">🔒</div>
       <h2 style="font-size:1.15rem;">Session Locked</h2>
       <p class="sub" style="margin-top:6px;">
-        Session timeout in <strong id="idleLogoutCountdown" style="color:var(--gold);font-family:monospace;">02:00</strong>. Enter your password to unlock.
+        Sign-out in <strong id="idleLogoutCountdown" style="color:var(--gold);font-family:monospace;">08:00</strong>. Enter your password to unlock.
       </p>
       <form id="idleUnlockForm" style="margin-top:14px;">
         <input type="password" id="idleUnlockPassInp" placeholder="Enter your account password" required autocomplete="current-password" />
@@ -1038,10 +1012,6 @@
           </div>
 
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;font-size:0.82rem;">
-            <label style="display:inline-flex;align-items:center;gap:8px;margin:0;text-transform:none;font-size:0.82rem;color:#f8fafc;cursor:pointer;">
-              <input type="checkbox" id="rememberMeChk" checked style="width:16px;height:16px;accent-color:#8b5cf6;" />
-              <span>Remember me</span>
-            </label>
             <button type="button" onclick="setAuthMode('forgot')" style="background:none;border:none;color:#e2e8f0;text-decoration:underline;cursor:pointer;font-size:0.82rem;">Forgotten password</button>
           </div>
 
@@ -1144,8 +1114,8 @@
     </header>
 
     <div class="app-shell">
-      <aside class="side-panel" id="sidePanel" style="display:flex; flex-direction:column; height:100vh; max-height:100vh; overflow:hidden;">
-  <div style="flex:1 1 auto; min-height:0; overflow-y:auto;">
+      <aside class="side-panel" id="sidePanel">
+  <div class="side-panel-scroll">
     <div class="nav-section-title" id="navMenuTitle">Workspaces</div>
     <div class="nav-list" id="dynamicNavList"></div>
   </div>
@@ -1192,6 +1162,13 @@
           </div>
 
           <div class="browser-frame-wrap">
+            <div class="pos-consent-fallback" id="nowpaymentsConsentFallback" role="region" aria-label="NOWPayments cookie consent">
+              <p>We use cookies when you use NOWPayments. By continuing, you agree to its
+                <a href="https://nowpayments.io/terms-of-service" target="_blank" rel="noopener noreferrer">Terms of Service</a>
+                and <a href="https://nowpayments.io/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
+              </p>
+              <button type="button" class="btn btn-blue" style="margin-top:0;" onclick="acceptNowPaymentsConsent()">Accept</button>
+            </div>
             <iframe id="depositBrowserIframe" src="about:blank" title="Deposit Payment Browser Portal" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
           </div>
         </div>
@@ -1943,9 +1920,9 @@
               </div>
             </div>
 
-            <div class="chat-room-box" id="chatMessagesBox"></div>
+            <div class="chat-room-box" id="hangoutMessagesBox"></div>
 
-            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;">
+            <div class="hangout-toolbar-row">
               <button type="button" class="btn btn-ghost" style="margin-top:0;padding:7px 11px;font-size:0.72rem;" id="voiceRecBtn" onclick="toggleVoiceRecording()">🎙️ Record Voice</button>
               <label class="qf-btn" style="margin:0;cursor:pointer;padding:7px 11px;">
                 📎 Attach Image / File
@@ -1954,9 +1931,9 @@
               <span id="chatAttachmentPreview" style="font-size:0.72rem;color:var(--accent);"></span>
             </div>
 
-            <form id="hangoutSendForm" style="display:flex;gap:10px;margin-top:10px;">
-              <input type="text" id="hangoutInput" placeholder="Message Management Services & Management Supporter Services..." style="flex:1;" />
-              <button type="submit" class="btn btn-blue" style="margin-top:0;">Send</button>
+            <form id="hangoutSendForm" class="hangout-send-form">
+              <input type="text" id="hangoutInput" class="hangout-input" placeholder="Message Management Services & Management Supporter Services..." />
+              <button type="submit" class="btn btn-blue hangout-submit">Send</button>
             </form>
           </div>
         </section>
@@ -2105,6 +2082,7 @@
     const BG_KEY = "metro_custom_bg_v1";
     const FX_CACHE_KEY = "metro_fx_200_rates_v1";
     const FONT_SCALE_KEY = "metro_portal_font_scale_v1";
+    const NOWPAYMENTS_CONSENT_KEY = "metro_nowpayments_consent_v1";
     const syncChannel = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("metro_broker_sync_v1") : null;
 
     const I18N = {
@@ -2118,8 +2096,8 @@
       de: { tagline: "Bei jedem Trade an Ihrer Seite", startTitle: "Jetzt mit dem Trading starten!", startBody: "Starten Sie in unter einer Minute mit einem Konto direkt am Trading-Desk.", startBtn: "Trading starten", loginBtn: "Anmelden" }
     };
 
-    const IDLE_LOCK_MS = 5 * 60 * 1000;
-    const AUTO_LOGOUT_MS = 10 * 60 * 1000;
+    const IDLE_LOCK_MS = 7 * 60 * 1000;
+    const AUTO_LOGOUT_MS = 15 * 60 * 1000;
     let lastActiveTs = Date.now();
     let isSessionLocked = false;
     let sessionMonitorTimer = null;
@@ -2425,7 +2403,6 @@
 
       currentUser.name = newName;
       saveDB(db);
-      persistCurrentSession();
       renderAllUserAvatars();
       updateClockAndGreeting();
       if (currentUser.role === "client") renderClientDashboard();
@@ -2449,7 +2426,6 @@
         }
         currentUser.avatarUrl = dataUrl;
         saveDB(db);
-        persistCurrentSession();
         renderAllUserAvatars();
         renderHangoutChat();
         const msgEl = document.getElementById("profileUpdateMsg");
@@ -2472,7 +2448,6 @@
       const fileInp = document.getElementById("profilePhotoFileInp");
       if (fileInp) fileInp.value = "";
       saveDB(db);
-      persistCurrentSession();
       renderAllUserAvatars();
       renderHangoutChat();
       const msgEl = document.getElementById("profileUpdateMsg");
@@ -2526,13 +2501,14 @@
       if (msgEl) msgEl.textContent = "Social media links saved and displayed at the bottom of the portal.";
     }
 
-    function persistCurrentSession() {
-      if (!currentUser) return;
+    function clearPersistedSession() {
       try {
-        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-        localStorage.setItem("metro_active_user", JSON.stringify(currentUser));
-        localStorage.setItem("broker_session", JSON.stringify(currentUser));
-      } catch (_e) {}
+        [SESSION_KEY, "metro_active_user", "broker_session", "activeBrokerId"].forEach((key) => {
+          localStorage.removeItem(key);
+        });
+      } catch (error) {
+        console.warn("Could not clear cached session hints:", error);
+      }
     }
 
     function toggleGatePopover(which) {
@@ -2604,12 +2580,6 @@
     }
 
     function openLiveDeskFromGate() {
-      const saved = readSavedSession();
-      if (saved) {
-        activateSession(saved);
-        switchTab("hangout");
-        return;
-      }
       setAuthMode("login");
       showPopAlert("Management Services", "Sign in to open Management Services & Management Supporter Services.");
     }
@@ -2638,6 +2608,16 @@
     ["pointerdown", "keydown", "scroll", "touchstart"].forEach((ev) => {
       window.addEventListener(ev, markUserActivity, { passive: true });
     });
+    window.addEventListener("focus", () => {
+      checkSessionTimers();
+      markUserActivity();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        checkSessionTimers();
+        markUserActivity();
+      }
+    });
 
     function lockWorkspaceSession() {
       if (!currentUser) return;
@@ -2662,43 +2642,21 @@
       if (!currentUser) return;
 
       const enteredPass = document.getElementById("idleUnlockPassInp").value || "";
-      const db = loadDB();
+      const hash = await sha256Hex(enteredPass);
+      const table = currentUser.auth_table || (currentUser.role === "client" ? "clients" : "managers");
       let valid = false;
-
-      if (currentUser.role === "client") {
-  const hash = await sha256Hex(enteredPass);
-  const cli = db.clients.find((c) => c.id === currentUser.id);
-  if (cli && (cli.password === enteredPass || (cli.password_hash || "").toLowerCase() === hash.toLowerCase())) {
-    valid = true;
-  }
-  if (!valid) {
-    try {
-      const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/clients?id=eq.${encodeURIComponent(currentUser.id)}&password_hash=eq.${encodeURIComponent(hash)}&select=id`,
-        { headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` } }
-      );
-      if (res.ok) {
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(currentUser.id)}&password_hash=eq.${encodeURIComponent(hash)}&select=id`,
+          { headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` } }
+        );
+        if (!res.ok) throw new Error(`Supabase password verification failed (${res.status})`);
         const rows = await res.json();
-        if (Array.isArray(rows) && rows.length > 0) valid = true;
-      }
-    } catch (_e) {}
-  }
-      } else {
-        const stf = db.users.find((u) => u.id === currentUser.id);
-        if (stf && stf.password === enteredPass) valid = true;
-        if (!valid) {
-          try {
-            const hash = await sha256Hex(enteredPass);
-            const res = await fetch(
-              `${SUPABASE_URL}/rest/v1/managers?id=eq.${encodeURIComponent(currentUser.id)}&password_hash=eq.${encodeURIComponent(hash)}&select=id`,
-              { headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` } }
-            );
-            if (res.ok) {
-              const rows = await res.json();
-              if (Array.isArray(rows) && rows.length > 0) valid = true;
-            }
-          } catch (_e) {}
-        }
+        valid = Array.isArray(rows) && rows.length > 0;
+      } catch (error) {
+        console.error("Could not verify session unlock with Supabase:", error);
+        errEl.textContent = "Could not verify your password with Supabase. Please try again.";
+        return;
       }
 
       if (!valid) {
@@ -2711,30 +2669,39 @@
       document.getElementById("idleLockModal").style.display = "none";
     });
 
+    function checkSessionTimers() {
+      if (!currentUser) return;
+      const idleMs = Date.now() - lastActiveTs;
+      if (idleMs >= AUTO_LOGOUT_MS) {
+        isSessionLocked = false;
+        document.getElementById("idleLockModal").style.display = "none";
+        logoutSession();
+        return;
+      }
+      if (idleMs >= IDLE_LOCK_MS && !isSessionLocked) {
+        lockWorkspaceSession();
+      }
+      if (isSessionLocked) {
+        const remSec = Math.max(0, Math.ceil((AUTO_LOGOUT_MS - idleMs) / 1000));
+        const mm = String(Math.floor(remSec / 60)).padStart(2, "0");
+        const ss = String(remSec % 60).padStart(2, "0");
+        const cd = document.getElementById("idleLogoutCountdown");
+        if (cd) cd.textContent = `${mm}:${ss}`;
+      }
+    }
+
+    function stopSessionTimers() {
+      if (sessionMonitorTimer) {
+        clearInterval(sessionMonitorTimer);
+        sessionMonitorTimer = null;
+      }
+    }
+
     function startSessionTimers() {
-      if (sessionMonitorTimer) clearInterval(sessionMonitorTimer);
+      stopSessionTimers();
       lastActiveTs = Date.now();
       isSessionLocked = false;
-      sessionMonitorTimer = setInterval(() => {
-        if (!currentUser) return;
-        const idleMs = Date.now() - lastActiveTs;
-        if (idleMs >= AUTO_LOGOUT_MS) {
-          isSessionLocked = false;
-          document.getElementById("idleLockModal").style.display = "none";
-          logoutSession();
-          return;
-        }
-        if (idleMs >= IDLE_LOCK_MS && !isSessionLocked) {
-          lockWorkspaceSession();
-        }
-        if (isSessionLocked) {
-          const remSec = Math.max(0, Math.ceil((AUTO_LOGOUT_MS - idleMs) / 1000));
-          const mm = String(Math.floor(remSec / 60)).padStart(2, "0");
-          const ss = String(remSec % 60).padStart(2, "0");
-          const cd = document.getElementById("idleLogoutCountdown");
-          if (cd) cd.textContent = `${mm}:${ss}`;
-        }
-      }, 1000);
+      sessionMonitorTimer = setInterval(checkSessionTimers, 1000);
     }
 
     function getFlagEmoji(code) {
@@ -2862,7 +2829,6 @@
       return (
         (currentUser && (currentUser.broker_id || currentUser.brand_id)) ||
         paramBroker ||
-        localStorage.getItem("activeBrokerId") ||
         BRAND_ID
       );
     }
@@ -3139,44 +3105,39 @@
         return;
       }
 
+      const passwordHash = await sha256Hex(pass);
+      let managerRows;
       try {
-        const passwordHash = await sha256Hex(pass);
-        const sbUrl = `${SUPABASE_URL}/rest/v1/managers?email=eq.${encodeURIComponent(email)}&password_hash=eq.${encodeURIComponent(passwordHash)}&status=eq.active&select=*`;
-        const resp = await fetch(sbUrl, {
-          headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` }
+        const resp = await fetch(
+          `${SUPABASE_URL}/rest/v1/managers?email=eq.${encodeURIComponent(email)}&password_hash=eq.${encodeURIComponent(passwordHash)}&status=eq.active&select=*`,
+          { headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` } }
+        );
+        if (!resp.ok) throw new Error(`Supabase manager lookup failed (${resp.status})`);
+        managerRows = await resp.json();
+      } catch (error) {
+        console.warn("Supabase manager lookup failed:", error);
+        errEl.textContent = "Unable to verify your account with Supabase. Please try again.";
+        return;
+      }
+      if (Array.isArray(managerRows) && managerRows.length > 0) {
+        const mgr = managerRows[0];
+        const role = mgr.role === "broker_owner" ? "owner" : (mgr.role || "owner");
+        activateSession({
+          id: mgr.id,
+          broker_id: mgr.broker_id || mgr.id,
+          role,
+          auth_table: "managers",
+          name: mgr.brand_name || mgr.name || email,
+          brand_name: mgr.brand_name || mgr.name || "Trading Portal",
+          email: (mgr.email || email).toLowerCase(),
+          manager_id: mgr.manager_id || "ALL"
         });
-        if (resp.ok) {
-          const rows = await resp.json();
-          if (Array.isArray(rows) && rows.length > 0) {
-            const mgr = rows[0];
-            const role = mgr.role === "broker_owner" ? "owner" : (mgr.role || "owner");
-            activateSession({
-              id: mgr.id,
-              broker_id: mgr.broker_id || mgr.id,
-              role,
-              name: mgr.brand_name || mgr.name || email,
-              brand_name: mgr.brand_name || mgr.name || "Trading Portal",
-              email: (mgr.email || email).toLowerCase(),
-              manager_id: mgr.manager_id || "ALL"
-            });
-            return;
-          }
-        }
-      } catch (_e) {}
+        return;
+      }
 
-     const db = loadDB();
-  const staff = db.users.find((u) => u.email.toLowerCase() === email && u.password === pass);
-  if (staff) {
-    activateSession({ id: staff.id, role: staff.role, name: staff.name, email: staff.email, manager_id: staff.manager_id });
-    return;
-  }
-
-// Hash typed password with SHA-256 to match Supabase password_hash
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pass));
-  const passHash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-
-  const SB_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
-  const SB_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
+      const passHash = passwordHash.toLowerCase();
+      const SB_URL = SUPABASE_URL;
+      const SB_KEY = SUPABASE_KEY;
   const cleanEmail = String(email || "").trim().toLowerCase();
   const cleanPass = String(pass || "");
   const normalizedHash = String(passHash || "").toLowerCase();
@@ -3187,13 +3148,15 @@
 
   // 1. Check Supabase owners first (for broker-owner login)
   let ownerMatch = null;
+  let lookupFailed = false;
   try {
     const headers = { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` };
     let ownerRes = await fetch(
       `${SB_URL}/rest/v1/owners?email=eq.${encodeURIComponent(cleanEmail)}&select=*&limit=5`,
       { headers }
     );
-    let ownerRows = ownerRes.ok ? await ownerRes.json() : [];
+    if (!ownerRes.ok) throw new Error(`Supabase owner lookup failed (${ownerRes.status})`);
+    let ownerRows = await ownerRes.json();
 
     // Fallback case-insensitive match if exact eq returned nothing
     if (!Array.isArray(ownerRows) || ownerRows.length === 0) {
@@ -3201,7 +3164,8 @@
         `${SB_URL}/rest/v1/owners?email=ilike.${encodeURIComponent(cleanEmail)}&select=*&limit=5`,
         { headers }
       );
-      ownerRows = ownerRes.ok ? await ownerRes.json() : [];
+      if (!ownerRes.ok) throw new Error(`Supabase owner lookup failed (${ownerRes.status})`);
+      ownerRows = await ownerRes.json();
     }
 
     ownerMatch = (ownerRows || []).find((o) => {
@@ -3224,6 +3188,7 @@
     });
   } catch (err) {
     console.warn("Supabase owner lookup failed:", err);
+    lookupFailed = true;
   }
 
   if (ownerMatch) {
@@ -3231,6 +3196,7 @@
       id: ownerMatch.id,
       broker_id: ownerMatch.broker_id || ownerMatch.owner_id || ownerMatch.id,
       role: "broker_owner",
+      auth_table: "owners",
       name: ownerMatch.name || ownerMatch.brand_name || ownerMatch.brand || ownerMatch.email,
       brand: ownerMatch.brand_name || ownerMatch.brand || ownerMatch.name || "cMetroFXopts",
       email: ownerMatch.email
@@ -3255,29 +3221,20 @@
       });
       if (found) {
         cli = { ...found, clientType: found.client_type || found.clientType || "Investor" };
-        // Keep localStorage in sync
-        const idx = db.clients.findIndex((c) => c.id === cli.id || (c.email || "").toLowerCase() === cleanEmail);
-        if (idx >= 0) db.clients[idx] = { ...db.clients[idx], ...cli };
-        else db.clients.push(cli);
-        if (typeof saveDB === "function") saveDB(db);
       }
+    } else {
+      throw new Error(`Supabase client lookup failed (${res.status})`);
     }
   } catch (err) {
     console.warn("Supabase login lookup failed:", err);
-  }
-
-  // 2. Fallback to localStorage (supports both plain password and password_hash)
-  if (!cli) {
-    cli = db.clients.find((c) =>
-      (c.email || "").toLowerCase() === email &&
-      (c.password === pass || (c.password_hash || "").toLowerCase() === passHash)
-    );
+    lookupFailed = true;
   }
 
   if (cli) {
     activateSession({
       id: cli.id,
       role: "client",
+      auth_table: "clients",
       clientType: cli.clientType || cli.client_type || "Trader",
       name: cli.name,
       email: cli.email,
@@ -3286,7 +3243,9 @@
     return;
   }
 
-  errEl.textContent = "Invalid email or password.";
+  errEl.textContent = lookupFailed
+    ? "Unable to verify your account with Supabase. Please try again."
+    : "Invalid email or password.";
     });
 
     document.getElementById("clientSignupForm").addEventListener("submit", (e) => {
@@ -3417,16 +3376,7 @@
       };
       currentUser = normalized;
       window.currentUser = normalized;
-      const remember = document.getElementById("rememberMeChk")?.checked !== false;
-      try {
-        if (remember) {
-          persistCurrentSession();
-        }
-        if (normalized.broker_id || normalized.id) {
-          localStorage.setItem("activeBrokerId", normalized.broker_id || normalized.id);
-        }
-        syncChannel?.postMessage({ type: "session_updated", user: normalized });
-      } catch (_e) {}
+      clearPersistedSession();
 
       document.getElementById("authGateScreen").style.display = "none";
       document.getElementById("appRoot").style.display = "flex";
@@ -3440,16 +3390,14 @@
       currentUser = null;
       window.currentUser = null;
       isSessionLocked = false;
-      if (sessionMonitorTimer) {
-        clearInterval(sessionMonitorTimer);
-        sessionMonitorTimer = null;
+      stopSessionTimers();
+      if (chatPollTimer) {
+        clearInterval(chatPollTimer);
+        chatPollTimer = null;
       }
+      pendingAttachment = null;
       document.getElementById("idleLockModal").style.display = "none";
-      try {
-        localStorage.removeItem(SESSION_KEY);
-        localStorage.removeItem("metro_active_user");
-        localStorage.removeItem("broker_session");
-      } catch (_e) {}
+      clearPersistedSession();
       document.getElementById("loginEmailInp").value = "";
       document.getElementById("loginPassInp").value = "";
       document.getElementById("appRoot").style.display = "none";
@@ -3694,6 +3642,7 @@
       const panel = document.getElementById("depositBrowserPanel");
       if (!open) {
         panel.style.display = "none";
+        document.getElementById("nowpaymentsConsentFallback")?.classList.remove("visible");
         return;
       }
       const db = loadDB();
@@ -3707,7 +3656,40 @@
       const db = loadDB();
       const url = getDepositPortalUrl(db, mode);
       document.getElementById("depositBrowserIframe").src = url;
+      syncNowPaymentsConsentFallback(mode);
     }
+
+    function syncNowPaymentsConsentFallback(mode) {
+      const fallback = document.getElementById("nowpaymentsConsentFallback");
+      if (!fallback) return;
+      const accepted = localStorage.getItem(NOWPAYMENTS_CONSENT_KEY) === "accepted";
+      fallback.classList.toggle("visible", mode === "nowpayments" && !accepted);
+    }
+
+    function notifyNowPaymentsConsent() {
+      if (localStorage.getItem(NOWPAYMENTS_CONSENT_KEY) !== "accepted") return;
+      const frame = document.getElementById("depositBrowserIframe");
+      if (!frame?.contentWindow || !frame.src.startsWith(LOCKED_NOWPAYMENTS_URL)) return;
+      frame.contentWindow.postMessage(
+        { type: "metro:nowpayments-consent", accepted: true },
+        new URL(LOCKED_NOWPAYMENTS_URL).origin
+      );
+    }
+
+    function acceptNowPaymentsConsent() {
+      try {
+        localStorage.setItem(NOWPAYMENTS_CONSENT_KEY, "accepted");
+      } catch (error) {
+        console.error("Could not save NOWPayments consent:", error);
+        showPopAlert("Consent Not Saved", "Your browser could not save this preference. Please enable local storage and try again.");
+        return;
+      }
+
+      notifyNowPaymentsConsent();
+      document.getElementById("nowpaymentsConsentFallback")?.classList.remove("visible");
+    }
+
+    document.getElementById("depositBrowserIframe")?.addEventListener("load", notifyNowPaymentsConsent);
 
     function reloadDepositBrowser() {
       const frame = document.getElementById("depositBrowserIframe");
@@ -4516,7 +4498,6 @@
         currentUser.email = ownerRec.email;
       }
       saveDB(db);
-      persistCurrentSession();
       updateTopHeader(db);
       renderAllUserAvatars();
       renderSocialMediaFooter(db);
@@ -4643,30 +4624,8 @@
       });
     }
 
-    function readSavedSession() {
-      const keys = [SESSION_KEY, "metro_active_user", "broker_session"];
-      for (const k of keys) {
-        try {
-          const raw = localStorage.getItem(k);
-          if (!raw) continue;
-          const parsed = JSON.parse(raw);
-          if (parsed && (parsed.id || parsed.email || parsed.broker_id)) {
-            return {
-              ...parsed,
-              id: parsed.id || parsed.broker_id || "own_01",
-              role: parsed.role === "broker_owner" ? "owner" : (parsed.role || "owner"),
-              name: parsed.name || parsed.brand_name || parsed.email || "Broker Owner",
-              email: String(parsed.email || "").trim().toLowerCase(),
-              manager_id: parsed.manager_id || "ALL"
-            };
-          }
-        } catch (_e) {}
-      }
-      return null;
-    }
-
     window.addEventListener("storage", (e) => {
-      if ([SESSION_KEY, "metro_active_user", "broker_session", STORAGE_KEY, THEME_KEY, ANIM_THEME_KEY, FONT_SCALE_KEY].includes(e.key)) {
+      if ([STORAGE_KEY, THEME_KEY, ANIM_THEME_KEY, FONT_SCALE_KEY].includes(e.key)) {
         applyTheme();
         applyAnimBackgroundTheme(localStorage.getItem(ANIM_THEME_KEY) || "anim-aurora");
         setFontScale(getSavedFontScale());
@@ -4684,9 +4643,7 @@
 
     syncChannel?.addEventListener("message", (ev) => {
       if (!ev?.data) return;
-      if (ev.data.type === "session_updated" && ev.data.user && !currentUser) {
-        activateSession(ev.data.user);
-      } else if (ev.data.type === "db_updated" && currentUser) {
+      if (ev.data.type === "db_updated" && currentUser) {
         const db = loadDB();
         updateTopHeader(db);
         renderAllUserAvatars();
@@ -4698,6 +4655,7 @@
     });
 
     (function initAppBoot() {
+      clearPersistedSession();
       setGateColorMode(localStorage.getItem(GATE_MODE_KEY) || "auto");
       setPortalLanguage(localStorage.getItem(LANG_KEY) || "en");
       applyAnimBackgroundTheme(localStorage.getItem(ANIM_THEME_KEY) || "anim-aurora");
@@ -4712,11 +4670,6 @@
       renderSocialMediaFooter(db);
 
       runWelcomeSplash(() => {
-        const saved = readSavedSession();
-        if (saved) {
-          activateSession(saved);
-          return;
-        }
         document.getElementById("authGateScreen").style.display = "block";
       });
     })();
@@ -4852,11 +4805,6 @@
         logo_url: logoUrl,
         status: "active"
       };
-
-      localStorage.setItem("broker_session", JSON.stringify(ownerObj));
-      localStorage.setItem("metro_active_user", JSON.stringify(ownerObj));
-      localStorage.setItem(SESSION_KEY, JSON.stringify(ownerObj));
-      localStorage.setItem("activeBrokerId", ownerObj.broker_id);
 
       const db = loadDB();
       db.brand = enforceLockedBrandLinks({
@@ -5022,6 +4970,8 @@
           }
         });
       }
+    }
+
   function syncPortfolioSections() {
   const sourceEl =
     document.getElementById("portfolioContent") ||
@@ -5324,68 +5274,5 @@ setTimeout(syncPortfolioSections, 500);
   });
 })();
   </script>
-<script>
-(function () {
-  function fixOwnerLayoutNow() {
-    var side = document.getElementById("sidePanel");
-    if (side) {
-      side.style.setProperty("display", "flex", "important");
-      side.style.setProperty("flex-direction", "column", "important");
-      side.style.setProperty("max-height", "100vh", "important");
-      side.style.setProperty("overflow", "hidden", "important");
-      var first = side.firstElementChild;
-      if (first) {
-        first.style.setProperty("flex", "1 1 auto", "important");
-        first.style.setProperty("min-height", "0", "important");
-        first.style.setProperty("overflow-y", "auto", "important");
-      }
-    }
-
-    var form = document.getElementById("hangoutSendForm");
-    if (form) {
-      form.style.setProperty("display", "flex", "important");
-      form.style.setProperty("flex-wrap", "nowrap", "important");
-      form.style.setProperty("align-items", "center", "important");
-      form.style.setProperty("gap", "10px", "important");
-      form.style.setProperty("margin-top", "10px", "important");
-      form.style.setProperty("width", "100%", "important");
-
-      var prev = form.previousElementSibling;
-      if (prev && prev.tagName === "DIV") {
-        prev.style.setProperty("display", "flex", "important");
-        prev.style.setProperty("flex-wrap", "wrap", "important");
-        prev.style.setProperty("align-items", "center", "important");
-        prev.style.setProperty("gap", "8px", "important");
-        prev.style.setProperty("margin-top", "8px", "important");
-      }
-
-      var inp = document.getElementById("hangoutInput");
-      if (inp) {
-        inp.style.setProperty("flex", "1 1 auto", "important");
-        inp.style.setProperty("min-width", "0", "important");
-        inp.style.setProperty("width", "auto", "important");
-        inp.style.setProperty("margin", "0", "important");
-      }
-
-      var btn = form.querySelector('button[type="submit"]');
-      if (btn) {
-        btn.style.setProperty("flex", "0 0 auto", "important");
-        btn.style.setProperty("white-space", "nowrap", "important");
-        btn.style.setProperty("margin-top", "0", "important");
-      }
-    }
-  }
-
-  window.fixOwnerLayoutNow = fixOwnerLayoutNow;
-  document.addEventListener("DOMContentLoaded", function () {
-    fixOwnerLayoutNow();
-    setTimeout(fixOwnerLayoutNow, 500);
-    setTimeout(fixOwnerLayoutNow, 1500);
-  });
-  window.addEventListener("hashchange", function () {
-    setTimeout(fixOwnerLayoutNow, 150);
-  });
-})();
-</script>
 </body>
 </html>
