@@ -843,33 +843,51 @@
     flex-shrink: 0 !important;
   }
 
-  /* Management Supporter Services composer */
+  /* Force Management Supporter Services composer into one clean row */
+  #view-hangout .hangout-composer-row,
   #hangoutSendForm {
     display: flex !important;
+    flex-wrap: wrap !important;
     align-items: center !important;
-    gap: 10px !important;
-    margin-top: 10px !important;
+    gap: 8px !important;
     width: 100% !important;
+    margin-top: 10px !important;
+  }
+  #hangoutSendForm > *,
+  #view-hangout .hangout-composer-row > * {
+    margin-top: 0 !important;
   }
   #hangoutInput {
-    flex: 1 1 auto !important;
+    flex: 1 1 240px !important;
     min-width: 0 !important;
-    margin: 0 !important;
+    width: auto !important;
   }
   #hangoutSendForm button[type="submit"] {
     flex: 0 0 auto !important;
     white-space: nowrap !important;
-    margin-top: 0 !important;
-  }
-
-  /* Space out the voice & attachment row above #hangoutSendForm */
-  #view-hangout .panel-card > div:has(button[onclick*="Voice"], button[onclick*="voice"], label[for*="file"], label[for*="File"]) {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    gap: 8px !important;
-    margin-top: 8px !important;
   }
 </style>
+<script>
+  (function () {
+    function alignHangoutComposer() {
+      const form = document.getElementById("hangoutSendForm");
+      if (!form) return;
+      const prev = form.previousElementSibling;
+      if (prev && prev.querySelector("button, label, input[type='file']")) {
+        prev.classList.add("hangout-composer-row");
+      }
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", alignHangoutComposer);
+    } else {
+      alignHangoutComposer();
+    }
+    new MutationObserver(alignHangoutComposer).observe(document.documentElement, {
+      childList: true,
+      subtree: true
+    });
+  })();
+</script>
 </head>
 <body data-anim-theme="anim-aurora">
   <!-- Background Animation & Plain Layers -->
