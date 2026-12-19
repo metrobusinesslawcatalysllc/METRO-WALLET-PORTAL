@@ -3111,25 +3111,78 @@
     return;
   }
 
-  // Hash typed password with SHA-256 to match Supabase password_hash
+ // Hash typed password with SHA-256 to match Supabase password_hash
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pass));
   const passHash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 
-  // 1. Check Supabase live so ANY browser/device can log in
+  const SB_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
+  const SB_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  const cleanPass = String(pass || "");
+  const normalizedHash = String(passHash || "").toLowerCase();
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const invitedBroker = (urlParams.get("broker") || "").trim();
+  const invitedToken = (urlParams.get("token") || "").trim();
+
+  // 1. Check Supabase owners first (for broker-owner login)
+  let ownerMatch = null;
+  try {
+    const ownerRes = await fetch(
+      `${SB_URL}/rest/v1/owners?email=eq.${encodeURIComponent(cleanEmail)}&select=id,broker_id,owner_id,name,brand,brand_name,email,password,password_hash,setup_token,status&limit=5`,
+      { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } }
+    );
+    if (ownerRes.ok) {
+      const ownerRows = await ownerRes.json();
+      ownerMatch = (ownerRows || []).find((o) => {
+        const storedHash = String(o.password_hash || "").toLowerCase();
+        const hashMatch = Boolean(normalizedHash && storedHash && storedHash === normalizedHash);
+        const plainMatch = Boolean(cleanPass && o.password && String(o.password) === cleanPass);
+        const matchesInvite = Boolean(
+          invitedBroker &&
+          invitedToken &&
+          o.setup_token &&
+          (o.broker_id === invitedBroker || o.id === invitedBroker) &&
+          o.setup_token === invitedToken
+        );
+        return hashMatch || plainMatch || (matchesInvite && !o.password && !o.password_hash);
+      });
+    }
+  } catch (err) {
+    console.warn("Supabase owner lookup failed:", err);
+  }
+
+  if (ownerMatch) {
+    const ownerSession = {
+      id: ownerMatch.id,
+      broker_id: ownerMatch.broker_id || ownerMatch.owner_id,
+      role: "broker_owner",
+      name: ownerMatch.name || ownerMatch.brand_name || ownerMatch.brand || ownerMatch.email,
+      brand: ownerMatch.brand_name || ownerMatch.brand || ownerMatch.name,
+      email: ownerMatch.email
+    };
+    if (typeof activateSession === "function") {
+      activateSession(ownerSession);
+      return;
+    }
+  }
+
+  // 2. Check Supabase clients live so ANY browser/device can log in
   let cli = null;
   try {
-    const SB_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
-    const SB_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
-    const res = await fetch(`${SB_URL}/rest/v1/clients?email=eq.${encodeURIComponent(email)}&select=*`, {
+    const res = await fetch(`${SB_URL}/rest/v1/clients?email=eq.${encodeURIComponent(cleanEmail)}&select=*`, {
       headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
     });
     if (res.ok) {
       const rows = await res.json();
-      const found = rows.find((r) => (r.password_hash || "").toLowerCase() === passHash);
+      const found = (rows || []).find((r) => {
+        const storedHash = String(r.password_hash || "").toLowerCase();
+        return Boolean(normalizedHash && storedHash && storedHash === normalizedHash);
+      });
       if (found) {
         cli = { ...found, clientType: found.client_type || found.clientType || "Investor" };
         // Keep localStorage in sync
-        const idx = db.clients.findIndex((c) => c.id === cli.id || (c.email || "").toLowerCase() === email);
+        const idx = db.clients.findIndex((c) => c.id === cli.id || (c.email || "").toLowerCase() === cleanEmail);
         if (idx >= 0) db.clients[idx] = { ...db.clients[idx], ...cli };
         else db.clients.push(cli);
         if (typeof saveDB === "function") saveDB(db);
