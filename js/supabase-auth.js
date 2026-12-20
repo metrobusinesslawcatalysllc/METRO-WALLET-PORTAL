@@ -14,19 +14,19 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   },
 });
 
-export async function signUpClient({ email, password, fullName, role = 'trader' }) {
+export async function signUpClient(email, password, metadata = {}) {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      data: { full_name: fullName, role },
+      data: metadata,
     },
   });
   if (error) throw error;
   return data;
 }
 
-export async function signInClient({ email, password }) {
+export async function signInClient(email, password) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw error;
   return data;

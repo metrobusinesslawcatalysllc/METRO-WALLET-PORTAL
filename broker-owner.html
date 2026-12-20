@@ -1415,6 +1415,23 @@
   </div>
 </div>
 
+<script type="module">
+  import {
+    supabase,
+    signUpClient,
+    signInClient,
+    signOutClient,
+    getCurrentProfile,
+  } from './js/supabase-auth.js';
+
+  window.SupabaseAuth = {
+    supabase,
+    signUpClient,
+    signInClient,
+    signOutClient,
+    getCurrentProfile,
+  };
+</script>
 <script>
 (function renderTvStyleCalendar() {
   const rowsEl = document.getElementById("tvCalendarRows");
@@ -3105,6 +3122,34 @@
         return;
       }
 
+      if (window.SupabaseAuth?.signInClient) {
+        try {
+          const authRes = await window.SupabaseAuth.signInClient(email, pass);
+          if (authRes?.error) throw authRes.error;
+          const authUser = authRes?.user || authRes?.data?.user;
+          const profile = await window.SupabaseAuth.getCurrentProfile();
+          const userMetadata = authUser?.user_metadata || {};
+          const profileRole = String(profile?.role || userMetadata.role || "client").toLowerCase();
+          const isOwner = profileRole === "owner" || profileRole === "broker_owner";
+          const authClient = loadDB().clients.find((client) => (client.email || "").toLowerCase() === email);
+          activateSession({
+            id: authUser?.id || profile?.id || email,
+            broker_id: profile?.broker_id || profile?.manager_id || authUser?.id || email,
+            role: isOwner ? "broker_owner" : "client",
+            auth_table: "profiles",
+            clientType: profileRole === "investor" ? "Investor" : "Trader",
+            name: profile?.full_name || userMetadata.full_name || authClient?.name || email,
+            brand_name: profile?.brand_name || userMetadata.brand_name,
+            email,
+            manager_id: profile?.manager_id || userMetadata.manager_id || ""
+          });
+          return;
+        } catch (error) {
+          errEl.textContent = error?.message || "Supabase login failed.";
+          return;
+        }
+      }
+
       const passwordHash = await sha256Hex(pass);
       let managerRows;
       try {
@@ -3248,7 +3293,7 @@
     : "Invalid email or password.";
     });
 
-    document.getElementById("clientSignupForm").addEventListener("submit", (e) => {
+    document.getElementById("clientSignupForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const name = (document.getElementById("suNameInp").value || "").trim();
       const email = (document.getElementById("suEmailInp").value || "").trim().toLowerCase();
@@ -3256,23 +3301,43 @@
       const clientType = document.getElementById("suRoleSel")?.value === "investor" ? "Investor" : "Trader";
       const mgrTag = (document.getElementById("suMgrTagInp").value || "").trim() || "mgr_a";
       const agreed = document.getElementById("suAgreeChk")?.checked;
+      const signupMsg = document.getElementById("signupMsg");
+      signupMsg.textContent = "";
 
       if (!agreed) {
-        document.getElementById("signupMsg").textContent = "Please accept the Terms & Conditions and Privacy Policy.";
+        signupMsg.textContent = "Please accept the Terms & Conditions and Privacy Policy.";
         return;
       }
       if (!name || !email || password.length < 6) {
-        document.getElementById("signupMsg").textContent = "Complete name, email, and password (min 6 chars).";
+        signupMsg.textContent = "Complete name, email, and password (min 6 chars).";
         return;
       }
 
       const db = loadDB();
       if (db.clients.some((c) => c.email.toLowerCase() === email)) {
-        document.getElementById("signupMsg").textContent = "An account with this email already exists.";
+        signupMsg.textContent = "An account with this email already exists.";
         return;
       }
 
-      const id = "cli_" + Math.random().toString(36).slice(2, 6);
+      let authUserId = null;
+      let needsEmailConfirm = false;
+      if (window.SupabaseAuth?.signUpClient) {
+        try {
+          const authRes = await window.SupabaseAuth.signUpClient(email, password, {
+            full_name: name,
+            role: clientType.toLowerCase(),
+            manager_id: mgrTag
+          });
+          if (authRes?.error) throw authRes.error;
+          authUserId = authRes?.user?.id || authRes?.data?.user?.id || null;
+          needsEmailConfirm = !authRes?.session && !authRes?.data?.session;
+        } catch (error) {
+          signupMsg.textContent = error?.message || "Supabase sign-up failed.";
+          return;
+        }
+      }
+
+      const id = authUserId || "cli_" + Math.random().toString(36).slice(2, 6);
       const newCli = {
         id,
         clientType,
@@ -3290,7 +3355,11 @@
       };
       db.clients.push(newCli);
       saveDB(db);
-      document.getElementById("signupMsg").textContent = `${clientType} account created! Signing in...`;
+      if (needsEmailConfirm) {
+        signupMsg.textContent = "Account created! Check your e-mail to confirm, or sign in once confirmed.";
+        return;
+      }
+      signupMsg.textContent = `${clientType} account created! Signing in...`;
       activateSession({ id: newCli.id, role: "client", clientType, name: newCli.name, email: newCli.email, manager_id: newCli.manager_id });
     });
 
@@ -3386,7 +3455,14 @@
       hydrateBrandFromSupabase();
     }
 
-    function logoutSession() {
+    async function logoutSession() {
+      try {
+        if (window.SupabaseAuth?.signOutClient) {
+          await window.SupabaseAuth.signOutClient();
+        }
+      } catch (error) {
+        console.warn("Supabase sign-out warning:", error?.message || error);
+      }
       currentUser = null;
       window.currentUser = null;
       isSessionLocked = false;

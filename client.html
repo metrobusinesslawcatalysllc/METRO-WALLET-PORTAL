@@ -2156,7 +2156,7 @@ document.getElementById("clientLoginForm").addEventListener("submit", async (e) 
       const authRes = await window.SupabaseAuth.signInClient(email, pass);
       const authUser = authRes?.user || authRes?.data?.user || null;
       if (authRes?.error) {
-        errEl.textContent = authRes.error.message || "Invalid e-mail or password.";
+        errEl.textContent = authRes.error.message;
         return;
       }
       const profile = window.SupabaseAuth.getCurrentProfile
@@ -2170,7 +2170,8 @@ document.getElementById("clientLoginForm").addEventListener("submit", async (e) 
         manager_id: profile?.manager_id || ""
       };
     } catch (err) {
-      console.warn("Supabase login fallback to local DB:", err?.message || err);
+      errEl.textContent = err?.message || "Supabase login failed.";
+      return;
     }
   }
 
@@ -2240,7 +2241,7 @@ document.getElementById("clientRegisterForm").addEventListener("submit", async (
         manager_id: managerTag
       });
       if (signUpRes?.error) {
-        errEl.textContent = signUpRes.error.message || "Registration failed.";
+        errEl.textContent = signUpRes.error.message;
         return;
       }
       authUserId = signUpRes?.user?.id || signUpRes?.data?.user?.id || null;
