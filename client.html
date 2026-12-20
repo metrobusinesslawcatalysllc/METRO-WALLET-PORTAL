@@ -1676,7 +1676,35 @@
  </main>
  </div>
  </div>
+<script type="module">
+  import {
+    supabase,
+    signUpClient,
+    signInClient,
+    signOutClient,
+    getCurrentProfile,
+  } from './js/supabase-auth.js';
 
+  window.SupabaseAuth = {
+    supabase,
+    signUpClient,
+    signInClient,
+    signOutClient,
+    getCurrentProfile,
+  };
+
+  // Auto-restore authenticated session across browsers/reloads
+  window.addEventListener('DOMContentLoaded', async () => {
+    try {
+      const profile = await getCurrentProfile();
+      if (profile && typeof window.onSupabaseSessionRestored === 'function') {
+        window.onSupabaseSessionRestored(profile);
+      }
+    } catch (err) {
+      console.warn('Supabase session check skipped:', err.message);
+    }
+  });
+</script>
  <script>
  const BRAND_ID = "brk-metro-options";
  const STORAGE_KEY = "metro_brand_final_db_v2";
@@ -2112,164 +2140,152 @@
  }
 
  /* ================= LOGIN, REGISTER, FORGOTTEN PASSWORD SUPPORT ROUTING ================= */
- document.getElementById("clientLoginForm").addEventListener("submit", (e) => {
- e.preventDefault();
- const email = (document.getElementById("loginEmailInp").value || "").trim().toLowerCase();
- const pass = document.getElementById("loginPassInp").value || "";
- const remember = document.getElementById("rememberMeChk").checked;
- const errEl = document.getElementById("loginErrorMsg");
- errEl.textContent = "";
+document.getElementById("clientLoginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = (document.getElementById("loginEmailInp").value || "").trim().toLowerCase();
+  const pass = document.getElementById("loginPassInp").value || "";
+  const remember = document.getElementById("rememberMeChk").checked;
+  const errEl = document.getElementById("loginErrorMsg");
+  errEl.textContent = "";
 
- const db = loadDB();
- const cli = db.clients.find((c) => c.email.toLowerCase() === email && c.password === pass);
- if (!cli) {
- errEl.textContent = "Invalid e-mail or password.";
- return;
- }
+  const db = loadDB();
+  let cli = null;
 
- runWithBrokerLoader("Authenticating Trader Session...", `Connecting ${cli.name} (${cli.manager_id}) to Metro Options`, 950, () => {
- activateSession({
- id: cli.id,
- role: "client",
- roleType: cli.roleType || "Trader",
- name: cli.name,
- email: cli.email,
- manager_id: cli.manager_id
- }, remember);
- });
- });
+  if (window.SupabaseAuth?.signInClient) {
+    try {
+      const authRes = await window.SupabaseAuth.signInClient(email, pass);
+      const authUser = authRes?.user || authRes?.data?.user || null;
+      if (authRes?.error) {
+        errEl.textContent = authRes.error.message || "Invalid e-mail or password.";
+        return;
+      }
+      const profile = window.SupabaseAuth.getCurrentProfile
+        ? await window.SupabaseAuth.getCurrentProfile()
+        : null;
+      cli = db.clients.find((c) => (c.email || "").toLowerCase() === email) || {
+        id: authUser?.id || email,
+        name: profile?.full_name || email.split("@")[0],
+        email,
+        roleType: profile?.role || "Trader",
+        manager_id: profile?.manager_id || ""
+      };
+    } catch (err) {
+      console.warn("Supabase login fallback to local DB:", err?.message || err);
+    }
+  }
 
- document.getElementById("clientRegisterForm").addEventListener("submit", (e) => {
- e.preventDefault();
- const name = (document.getElementById("regNameInp").value || "").trim();
- const email = (document.getElementById("regEmailInp").value || "").trim().toLowerCase();
- const pass = document.getElementById("regPassInp").value || "";
- const roleType = document.getElementById("regRoleTypeInp").value || "Trader";
- const managerTag = (document.getElementById("regManagerTagInp").value || "mgr_a").trim();
- const agreed = document.getElementById("regAgreeChk").checked;
- const errEl = document.getElementById("regErr");
- errEl.textContent = "";
+  if (!cli) {
+    cli = db.clients.find(
+      (c) => (c.email || "").toLowerCase() === email && c.password === pass
+    );
+  }
 
- if (!agreed) {
- errEl.textContent = "Please check the Terms & Conditions, Risk Warning, and AML Policy agreement box.";
- return;
- }
+  if (!cli) {
+    errEl.textContent = "Invalid e-mail or password.";
+    return;
+  }
 
- if (!name || !email || pass.length < 6 || !managerTag) {
- errEl.textContent = "Fill in your full name, valid e-mail, password (min 6 chars), and Manager Tag.";
- return;
- }
+  runWithBrokerLoader(
+    "Authenticating Trader Session...",
+    `Connecting ${cli.name} (${cli.roleType || "Trader"})...`,
+    () => {
+      activateSession({
+        id: cli.id,
+        role: "client",
+        roleType: cli.roleType || "Trader",
+        name: cli.name,
+        email: cli.email,
+        manager_id: cli.manager_id
+      }, remember);
+    }
+  );
+});
 
- const db = loadDB();
- if (db.clients.some((c) => c.email.toLowerCase() === email)) {
- errEl.textContent = "An account with that e-mail already exists.";
- return;
- }
+document.getElementById("clientRegisterForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = (document.getElementById("regNameInp").value || "").trim();
+  const email = (document.getElementById("regEmailInp").value || "").trim().toLowerCase();
+  const pass = document.getElementById("regPassInp").value || "";
+  const roleType = document.getElementById("regRoleTypeInp").value || "Trader";
+  const managerTag = (document.getElementById("regManagerTagInp").value || "Mgr_A").trim();
+  const agreed = document.getElementById("regAgreeChk").checked;
+  const errEl = document.getElementById("regErr");
+  errEl.textContent = "";
 
- const newCli = {
- id: "trd_" + Math.random().toString(36).slice(2, 6).toUpperCase(),
- name,
- roleType,
- email,
- password: pass,
- manager_id: managerTag,
- balance: 0,
- target: 5000,
- countryCode: detectedCountry.code || "",
- countryName: detectedCountry.name || "Global",
- stateName: detectedCountry.state || "",
- localCurrency: detectedCountry.currency || "USD",
- avatarUrl: "",
- bias: 0,
- multiplier: 1.0,
- offset: 0
- };
- db.clients.push(newCli);
- db.messages.push({
- id: "m_" + Date.now(),
- clientId: newCli.id,
- senderName: "Customer Support",
- senderRole: "admin_manager",
- text: `Welcome ${name}! Your ${roleType} account is linked to Manager Tag (${managerTag}).`,
- time: new Date().toLocaleString()
- });
- saveDB(db);
+  if (!agreed) {
+    errEl.textContent = "Please check the Terms & Conditions, Risk Warning, and AML Policy agreement box.";
+    return;
+  }
 
- runWithBrokerLoader("Creating Live Trading Account...", `Assigning Manager Tag (${managerTag}) & launching desk`, 1100, () => {
- activateSession({
- id: newCli.id,
- role: "client",
- roleType,
- name: newCli.name,
- email: newCli.email,
- manager_id: newCli.manager_id
- }, true);
- });
- });
+  if (!name || !email || pass.length < 6 || !managerTag) {
+    errEl.textContent = "Fill in your full name, valid e-mail, password (min 6 chars), and Manager Tag.";
+    return;
+  }
 
- /* Forgotten Password Email Check -> Opens ONLY Tagged Customer Support Chat */
- document.getElementById("forgotPassForm").addEventListener("submit", (e) => {
- e.preventDefault();
- const email = (document.getElementById("fpEmailInp").value || "").trim().toLowerCase();
- const errEl = document.getElementById("forgotErr");
- const wrap = document.getElementById("forgotSupportChatWrap");
- errEl.textContent = "";
- wrap.style.display = "none";
+  const db = loadDB();
+  const existsLocal = db.clients.some((c) => (c.email || "").toLowerCase() === email);
+  if (existsLocal) {
+    errEl.textContent = "An account with this e-mail already exists.";
+    return;
+  }
 
- const db = loadDB();
- const cli = db.clients.find((c) => c.email.toLowerCase() === email);
- if (!cli) {
- errEl.textContent = "This e-mail is not registered in our system.";
- return;
- }
+  let authUserId = null;
+  let needsEmailConfirm = false;
 
- forgotVerifiedClient = cli;
- document.getElementById("fpDetectedEmail").textContent = cli.email;
- document.getElementById("fpDetectedManager").textContent = cli.manager_id;
- wrap.style.display = "block";
- renderForgotSupportChat();
- });
+  if (window.SupabaseAuth?.signUpClient) {
+    try {
+      const signUpRes = await window.SupabaseAuth.signUpClient(email, pass, {
+        full_name: name,
+        role: roleType,
+        manager_id: managerTag
+      });
+      if (signUpRes?.error) {
+        errEl.textContent = signUpRes.error.message || "Registration failed.";
+        return;
+      }
+      authUserId = signUpRes?.user?.id || signUpRes?.data?.user?.id || null;
+      needsEmailConfirm = !signUpRes?.session && !signUpRes?.data?.session;
+    } catch (err) {
+      errEl.textContent = err?.message || "Supabase sign-up error.";
+      return;
+    }
+  }
 
- function renderForgotSupportChat() {
- if (!forgotVerifiedClient) return;
- const box = document.getElementById("fpSupportMessagesBox");
- const db = loadDB();
- const msgs = db.messages.filter((m) => m.clientId === forgotVerifiedClient.id);
- box.innerHTML = msgs.length
- ? msgs.map((m) => `
- <div class="chat-msg">
- <div class="chat-meta">
- <span><strong style="color:var(--gold);">${m.senderName}</strong> <span class="badge">${m.senderRole === "client" ? forgotVerifiedClient.email : forgotVerifiedClient.manager_id}</span></span>
- <span>${m.time}</span>
- </div>
- <div>${m.text || ""}</div>
- </div>
- `).join("")
- : `<div style="font-size:0.78rem;color:#cbd5e1;">Connected to Customer Support (${forgotVerifiedClient.manager_id}). Send a password recovery request below.</div>`;
- box.scrollTop = box.scrollHeight;
- }
+  const newClient = {
+    id: authUserId || "cli_" + Date.now(),
+    name,
+    email,
+    password: pass,
+    roleType,
+    manager_id: managerTag,
+    balance: 0,
+    createdAt: new Date().toISOString()
+  };
 
- document.getElementById("fpSupportSendForm").addEventListener("submit", (e) => {
- e.preventDefault();
- if (!forgotVerifiedClient) return;
- const inp = document.getElementById("fpSupportInp");
- const text = (inp.value || "").trim();
- if (!text) return;
+  db.clients.push(newClient);
+  saveDB(db);
 
- const db = loadDB();
- db.messages.push({
- id: "m_" + Date.now(),
- clientId: forgotVerifiedClient.id,
- senderName: `${forgotVerifiedClient.name} (${forgotVerifiedClient.email})`,
- senderRole: "client",
- text: `[Password Recovery • Manager: ${forgotVerifiedClient.manager_id}] ${text}`,
- time: new Date().toLocaleString()
- });
- saveDB(db);
- inp.value = "";
- renderForgotSupportChat();
- showPopAlert("Sent to Tagged Support", `Routed to Admin Manager (${forgotVerifiedClient.manager_id})`);
- });
+  if (needsEmailConfirm) {
+    errEl.style.color = "#38bdf8";
+    errEl.textContent = "Account created! Check your e-mail to confirm, or sign in once confirmed.";
+    return;
+  }
+
+  runWithBrokerLoader(
+    "Creating Trader Account...",
+    `Provisioning ${name} (${roleType})...`,
+    () => {
+      activateSession({
+        id: newClient.id,
+        role: "client",
+        roleType: newClient.roleType,
+        name: newClient.name,
+        email: newClient.email,
+        manager_id: newClient.manager_id
+      }, true);
+    }
+  );
+});
 
  /* ================= SETTINGS: CHANGE NAME & PROFILE PHOTO ================= */
  function saveSettingsProfileName() {
@@ -2387,16 +2403,23 @@
  bootWorkspace();
  }
 
- function logoutSession() {
- currentUser = null;
- try { localStorage.removeItem(SESSION_KEY); } catch (_e) {}
- document.getElementById("loginEmailInp").value = "";
- document.getElementById("loginPassInp").value = "";
- closeGateSubPanels();
- returnToLoginGate();
- document.getElementById("appRoot").style.display = "none";
- document.getElementById("authGateScreen").style.display = "flex";
- }
+async function logoutSession() {
+  try {
+    if (window.SupabaseAuth?.signOutClient) {
+      await window.SupabaseAuth.signOutClient();
+    }
+  } catch (err) {
+    console.warn("Supabase sign-out warning:", err?.message || err);
+  }
+  currentUser = null;
+  try { localStorage.removeItem(SESSION_KEY); } catch (_e) {}
+  document.getElementById("loginEmailInp").value = "";
+  document.getElementById("loginPassInp").value = "";
+  closeGateSubPanels();
+  returnToLoginGate();
+  document.getElementById("appRoot").style.display = "none";
+  document.getElementById("authGateScreen").style.display = "flex";
+}
 
  function getTimeGreeting() {
  const hr = new Date().getHours();
