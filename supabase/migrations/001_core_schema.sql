@@ -4,14 +4,10 @@
 -- 1. Profiles (extends Supabase auth.users)
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
-  email text unique not null,
   full_name text not null,
   role text not null check (role in ('super_master', 'broker_owner', 'admin_manager', 'sub_admin', 'trader', 'investor')),
-  owner_id uuid references public.profiles(id) on delete set null,
-  balance numeric(18, 2) not null default 10000.00,
-  status text not null default 'active' check (status in ('active', 'suspended', 'pending')),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  manager_id text
 );
 
 -- 2. Management Services / Management Supporter Services Messages
@@ -30,12 +26,15 @@ create table if not exists public.support_messages (
 create or replace function public.handle_new_user()
 returns trigger as $$
 begin
-  insert into public.profiles (id, email, full_name, role)
+  insert into public.profiles (id, full_name, role, manager_id)
   values (
     new.id,
-    new.email,
-    coalesce(new.raw_user_meta_data->>'full_name', split_part(new.email, '@', 1)),
-    coalesce(new.raw_user_meta_data->>'role', 'trader')
+    coalesce(nullif(btrim(new.raw_user_meta_data->>'full_name'), ''), 'User'),
+    case lower(coalesce(new.raw_user_meta_data->>'role', 'trader'))
+      when 'investor' then 'investor'
+      else 'trader'
+    end,
+    nullif(btrim(new.raw_user_meta_data->>'manager_id'), '')
   )
   on conflict (id) do nothing;
   return new;
