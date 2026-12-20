@@ -2148,34 +2148,48 @@ document.getElementById("clientLoginForm").addEventListener("submit", async (e) 
   const errEl = document.getElementById("loginErrorMsg");
   errEl.textContent = "";
 
-  const db = loadDB();
-  let cli = null;
+  let cli;
 
   if (window.SupabaseAuth?.signInClient) {
     try {
       const authRes = await window.SupabaseAuth.signInClient(email, pass);
       const authUser = authRes?.user || authRes?.data?.user || null;
       if (authRes?.error) {
-        errEl.textContent = authRes.error.message;
-        return;
+        throw authRes.error;
       }
-      const profile = window.SupabaseAuth.getCurrentProfile
-        ? await window.SupabaseAuth.getCurrentProfile()
-        : null;
-      cli = db.clients.find((c) => (c.email || "").toLowerCase() === email) || {
-        id: authUser?.id || email,
-        name: profile?.full_name || email.split("@")[0],
+      if (!authUser) {
+        throw new Error("Supabase sign-in succeeded but returned no user.");
+      }
+
+      const profile = await window.SupabaseAuth.getCurrentProfile();
+      if (!profile) {
+        throw new Error("Your account is authenticated, but its profile was not found. Please contact support.");
+      }
+
+      const role = String(profile.role || "").toLowerCase();
+      if (role !== "trader" && role !== "investor") {
+        throw new Error(`Your profile has an unsupported role (${profile.role || "missing"}). Please contact support.`);
+      }
+
+      const db = loadDB();
+      const localClient = db.clients.find((c) => (c.email || "").toLowerCase() === email);
+      cli = {
+        ...localClient,
+        id: authUser.id,
+        name: profile.full_name || localClient?.name || email.split("@")[0],
         email,
-        roleType: profile?.role || "Trader",
-        manager_id: profile?.manager_id || ""
+        roleType: role === "investor" ? "Investor" : "Trader",
+        manager_id: profile.manager_id || localClient?.manager_id || ""
       };
     } catch (err) {
-      errEl.textContent = err?.message || "Supabase login failed.";
+      console.error("Supabase client login failed:", err);
+      errEl.textContent = err?.code === "PGRST116"
+        ? "Your account is authenticated, but its profile was not found. Please contact support."
+        : err?.message || "Supabase login failed. Please try again.";
       return;
     }
-  }
-
-  if (!cli) {
+  } else {
+    const db = loadDB();
     cli = db.clients.find(
       (c) => (c.email || "").toLowerCase() === email && c.password === pass
     );
@@ -2189,15 +2203,23 @@ document.getElementById("clientLoginForm").addEventListener("submit", async (e) 
   runWithBrokerLoader(
     "Authenticating Trader Session...",
     `Connecting ${cli.name} (${cli.roleType || "Trader"})...`,
+    850,
     () => {
-      activateSession({
-        id: cli.id,
-        role: "client",
-        roleType: cli.roleType || "Trader",
-        name: cli.name,
-        email: cli.email,
-        manager_id: cli.manager_id
-      }, remember);
+      try {
+        activateSession({
+          id: cli.id,
+          role: "client",
+          roleType: cli.roleType || "Trader",
+          name: cli.name,
+          email: cli.email,
+          manager_id: cli.manager_id
+        }, remember);
+      } catch (err) {
+        console.error("Client dashboard activation failed:", err);
+        document.getElementById("authGateScreen").style.display = "flex";
+        document.getElementById("appRoot").style.display = "none";
+        errEl.textContent = err?.message || "Unable to open the dashboard. Please try again.";
+      }
     }
   );
 });
