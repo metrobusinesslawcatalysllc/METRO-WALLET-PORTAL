@@ -3351,10 +3351,6 @@
       };
       db.clients.push(newCli);
       saveDB(db);
-      if (needsEmailConfirm) {
-        signupMsg.textContent = "Account created! Check your e-mail to confirm, or sign in once confirmed.";
-        return;
-      }
       signupMsg.textContent = `${clientType} account created! Signing in...`;
       activateSession({ id: newCli.id, role: "client", clientType, name: newCli.name, email: newCli.email, manager_id: newCli.manager_id });
     });
