@@ -3110,187 +3110,183 @@
       }, 900);
     }
 
-    document.getElementById("brandLoginForm").addEventListener("submit", async (e) => {
+   document.getElementById("brandLoginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = (document.getElementById("loginEmailInp").value || "").trim().toLowerCase();
-      const pass = document.getElementById("loginPassInp").value || "";
+      const cleanEmail = (document.getElementById("loginEmailInp").value || "").trim().toLowerCase();
+      const cleanPass = String(document.getElementById("loginPassInp").value || "");
       const errEl = document.getElementById("loginErrorMsg");
       errEl.textContent = "";
 
-      if (!email || !pass) {
+      if (!cleanEmail || !cleanPass) {
         errEl.textContent = "Please enter both email and password.";
         return;
       }
 
+      const SB_URL = SUPABASE_URL;
+      const SB_KEY = SUPABASE_KEY;
+      const urlParams = new URLSearchParams(window.location.search);
+      const invitedBroker = (urlParams.get("broker") || "").trim();
+      const invitedToken = (urlParams.get("token") || "").trim();
+
+      let normalizedHash = "";
+      try {
+        normalizedHash = String(await sha256Hex(cleanPass)).toLowerCase();
+      } catch (_) {}
+
+      let lookupFailed = false;
+
+      // 1. Check Supabase owners first (for broker-owner login)
+      let ownerMatch = null;
+      try {
+        const headers = { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` };
+        let ownerRes = await fetch(
+          `${SB_URL}/rest/v1/owners?email=eq.${encodeURIComponent(cleanEmail)}&select=*&limit=5`,
+          { headers }
+        );
+        if (!ownerRes.ok) throw new Error(`Supabase owner lookup failed (${ownerRes.status})`);
+        let ownerRows = await ownerRes.json();
+
+        if (!Array.isArray(ownerRows) || ownerRows.length === 0) {
+          ownerRes = await fetch(
+            `${SB_URL}/rest/v1/owners?email=ilike.${encodeURIComponent(cleanEmail)}&select=*&limit=5`,
+            { headers }
+          );
+          if (!ownerRes.ok) throw new Error(`Supabase owner lookup failed (${ownerRes.status})`);
+          ownerRows = await ownerRes.json();
+        }
+
+        ownerMatch = (ownerRows || []).find((o) => {
+          const storedHash = String(o.password_hash || o.pass_hash || "").trim().toLowerCase();
+          const plainCandidate = o.password ?? o.passcode ?? o.initial_password ?? o.pin ?? "";
+          const tokenCandidate = o.setup_token ?? o.invite_token ?? o.token ?? "";
+
+          const hashMatch = Boolean(normalizedHash && storedHash && storedHash === normalizedHash);
+          const plainMatch = Boolean(cleanPass && plainCandidate !== "" && String(plainCandidate).trim() === cleanPass);
+          const matchesInvite = Boolean(
+            invitedBroker &&
+            invitedToken &&
+            tokenCandidate &&
+            (o.broker_id === invitedBroker || o.id === invitedBroker || o.owner_id === invitedBroker) &&
+            String(tokenCandidate).trim() === invitedToken
+          );
+
+          return hashMatch || plainMatch || (matchesInvite && !storedHash && plainCandidate === "");
+        });
+      } catch (err) {
+        console.warn("Supabase owner lookup failed:", err);
+        lookupFailed = true;
+      }
+
+      if (ownerMatch) {
+        const brandName = ownerMatch.brand_name || ownerMatch.brand || ownerMatch.name || "Trading Portal";
+        activateSession({
+          id: ownerMatch.id,
+          broker_id: ownerMatch.broker_id || ownerMatch.owner_id || ownerMatch.id,
+          role: "broker_owner",
+          auth_table: "owners",
+          name: ownerMatch.name || brandName || ownerMatch.email,
+          brand: brandName,
+          brand_name: brandName,
+          email: ownerMatch.email
+        });
+        return;
+      }
+
+      // 2. Check Supabase managers table
+      if (normalizedHash) {
+        try {
+          const resp = await fetch(
+            `${SB_URL}/rest/v1/managers?email=eq.${encodeURIComponent(cleanEmail)}&password_hash=eq.${encodeURIComponent(normalizedHash)}&status=eq.active&select=*`,
+            { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } }
+          );
+          if (!resp.ok) throw new Error(`Supabase manager lookup failed (${resp.status})`);
+          const managerRows = await resp.json();
+          if (Array.isArray(managerRows) && managerRows.length > 0) {
+            const mgr = managerRows[0];
+            const role = mgr.role === "broker_owner" ? "owner" : (mgr.role || "owner");
+            activateSession({
+              id: mgr.id,
+              broker_id: mgr.broker_id || mgr.id,
+              role,
+              auth_table: "managers",
+              name: mgr.brand_name || mgr.name || cleanEmail,
+              brand_name: mgr.brand_name || mgr.name || "Trading Portal",
+              email: (mgr.email || cleanEmail).toLowerCase(),
+              manager_id: mgr.manager_id || "ALL"
+            });
+            return;
+          }
+        } catch (error) {
+          console.warn("Supabase manager lookup failed:", error);
+          lookupFailed = true;
+        }
+      }
+
+      // 3. Check Supabase clients live so ANY browser/device can log in
+      let cli = null;
+      try {
+        const res = await fetch(`${SB_URL}/rest/v1/clients?email=eq.${encodeURIComponent(cleanEmail)}&select=*`, {
+          headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
+        });
+        if (res.ok) {
+          const rows = await res.json();
+          const found = (rows || []).find((r) => {
+            const storedHash = String(r.password_hash || "").toLowerCase();
+            return Boolean(normalizedHash && storedHash && storedHash === normalizedHash);
+          });
+          if (found) {
+            cli = { ...found, clientType: found.client_type || found.clientType || "Investor" };
+          }
+        } else {
+          throw new Error(`Supabase client lookup failed (${res.status})`);
+        }
+      } catch (err) {
+        console.warn("Supabase login lookup failed:", err);
+        lookupFailed = true;
+      }
+
+      if (cli) {
+        activateSession({
+          id: cli.id,
+          role: "client",
+          auth_table: "clients",
+          clientType: cli.clientType || cli.client_type || "Trader",
+          name: cli.name,
+          email: cli.email,
+          manager_id: cli.manager_id
+        });
+        return;
+      }
+
+      // 4. Fallback to SupabaseAuth only if owners, managers, and clients did not match
       if (window.SupabaseAuth?.signInClient) {
         try {
-          const authRes = await window.SupabaseAuth.signInClient(email, pass);
+          const authRes = await window.SupabaseAuth.signInClient(cleanEmail, cleanPass);
           if (authRes?.error) throw authRes.error;
           const authUser = authRes?.user || authRes?.data?.user;
           const profile = await window.SupabaseAuth.getCurrentProfile();
           const userMetadata = authUser?.user_metadata || {};
           const profileRole = String(profile?.role || userMetadata.role || "client").toLowerCase();
           const isOwner = profileRole === "owner" || profileRole === "broker_owner";
-          const authClient = loadDB().clients.find((client) => (client.email || "").toLowerCase() === email);
+          const authClient = loadDB().clients.find((client) => (client.email || "").toLowerCase() === cleanEmail);
           activateSession({
-            id: authUser?.id || profile?.id || email,
-            broker_id: profile?.broker_id || profile?.manager_id || authUser?.id || email,
+            id: authUser?.id || profile?.id || cleanEmail,
+            broker_id: profile?.broker_id || profile?.manager_id || authUser?.id || cleanEmail,
             role: isOwner ? "broker_owner" : "client",
             auth_table: "profiles",
             clientType: profileRole === "investor" ? "Investor" : "Trader",
-            name: profile?.full_name || userMetadata.full_name || authClient?.name || email,
+            name: profile?.full_name || userMetadata.full_name || authClient?.name || cleanEmail,
             brand_name: profile?.brand_name || userMetadata.brand_name,
-            email,
+            email: cleanEmail,
             manager_id: profile?.manager_id || userMetadata.manager_id || ""
           });
           return;
-        } catch (error) {
-          errEl.textContent = error?.message || "Supabase login failed.";
-          return;
-        }
+        } catch (_) {}
       }
 
-      const passwordHash = await sha256Hex(pass);
-      let managerRows;
-      try {
-        const resp = await fetch(
-          `${SUPABASE_URL}/rest/v1/managers?email=eq.${encodeURIComponent(email)}&password_hash=eq.${encodeURIComponent(passwordHash)}&status=eq.active&select=*`,
-          { headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` } }
-        );
-        if (!resp.ok) throw new Error(`Supabase manager lookup failed (${resp.status})`);
-        managerRows = await resp.json();
-      } catch (error) {
-        console.warn("Supabase manager lookup failed:", error);
-        errEl.textContent = "Unable to verify your account with Supabase. Please try again.";
-        return;
-      }
-      if (Array.isArray(managerRows) && managerRows.length > 0) {
-        const mgr = managerRows[0];
-        const role = mgr.role === "broker_owner" ? "owner" : (mgr.role || "owner");
-        activateSession({
-          id: mgr.id,
-          broker_id: mgr.broker_id || mgr.id,
-          role,
-          auth_table: "managers",
-          name: mgr.brand_name || mgr.name || email,
-          brand_name: mgr.brand_name || mgr.name || "Trading Portal",
-          email: (mgr.email || email).toLowerCase(),
-          manager_id: mgr.manager_id || "ALL"
-        });
-        return;
-      }
-
-      const passHash = passwordHash.toLowerCase();
-      const SB_URL = SUPABASE_URL;
-      const SB_KEY = SUPABASE_KEY;
-  const cleanEmail = String(email || "").trim().toLowerCase();
-  const cleanPass = String(pass || "");
-  const normalizedHash = String(passHash || "").toLowerCase();
-
-  const urlParams = new URLSearchParams(window.location.search);
-  const invitedBroker = (urlParams.get("broker") || "").trim();
-  const invitedToken = (urlParams.get("token") || "").trim();
-
-  // 1. Check Supabase owners first (for broker-owner login)
-  let ownerMatch = null;
-  let lookupFailed = false;
-  try {
-    const headers = { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` };
-    let ownerRes = await fetch(
-      `${SB_URL}/rest/v1/owners?email=eq.${encodeURIComponent(cleanEmail)}&select=*&limit=5`,
-      { headers }
-    );
-    if (!ownerRes.ok) throw new Error(`Supabase owner lookup failed (${ownerRes.status})`);
-    let ownerRows = await ownerRes.json();
-
-    // Fallback case-insensitive match if exact eq returned nothing
-    if (!Array.isArray(ownerRows) || ownerRows.length === 0) {
-      ownerRes = await fetch(
-        `${SB_URL}/rest/v1/owners?email=ilike.${encodeURIComponent(cleanEmail)}&select=*&limit=5`,
-        { headers }
-      );
-      if (!ownerRes.ok) throw new Error(`Supabase owner lookup failed (${ownerRes.status})`);
-      ownerRows = await ownerRes.json();
-    }
-
-    ownerMatch = (ownerRows || []).find((o) => {
-      const storedHash = String(o.password_hash || o.pass_hash || "").trim().toLowerCase();
-      const plainCandidate = o.password ?? o.passcode ?? o.initial_password ?? o.pin ?? "";
-      const tokenCandidate = o.setup_token ?? o.invite_token ?? o.token ?? "";
-
-      const hashMatch = Boolean(normalizedHash && storedHash && storedHash === normalizedHash);
-      const plainMatch = Boolean(cleanPass && plainCandidate !== "" && String(plainCandidate).trim() === cleanPass);
-      const matchesInvite = Boolean(
-        invitedBroker &&
-        invitedToken &&
-        tokenCandidate &&
-        (o.broker_id === invitedBroker || o.id === invitedBroker || o.owner_id === invitedBroker) &&
-        String(tokenCandidate).trim() === invitedToken
-      );
-
-      // Allow password/hash match, or invite-token match when no password is set yet
-      return hashMatch || plainMatch || (matchesInvite && !storedHash && plainCandidate === "");
-    });
-  } catch (err) {
-    console.warn("Supabase owner lookup failed:", err);
-    lookupFailed = true;
-  }
-
-  if (ownerMatch) {
-    const ownerSession = {
-      id: ownerMatch.id,
-      broker_id: ownerMatch.broker_id || ownerMatch.owner_id || ownerMatch.id,
-      role: "broker_owner",
-      auth_table: "owners",
-      name: ownerMatch.name || ownerMatch.brand_name || ownerMatch.brand || ownerMatch.email,
-      brand: ownerMatch.brand_name || ownerMatch.brand || ownerMatch.name || "cMetroFXopts",
-      email: ownerMatch.email
-    };
-    if (typeof activateSession === "function") {
-      activateSession(ownerSession);
-      return;
-    }
-  }
-
-  // 2. Check Supabase clients live so ANY browser/device can log in
-  let cli = null;
-  try {
-    const res = await fetch(`${SB_URL}/rest/v1/clients?email=eq.${encodeURIComponent(cleanEmail)}&select=*`, {
-      headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
-    });
-    if (res.ok) {
-      const rows = await res.json();
-      const found = (rows || []).find((r) => {
-        const storedHash = String(r.password_hash || "").toLowerCase();
-        return Boolean(normalizedHash && storedHash && storedHash === normalizedHash);
-      });
-      if (found) {
-        cli = { ...found, clientType: found.client_type || found.clientType || "Investor" };
-      }
-    } else {
-      throw new Error(`Supabase client lookup failed (${res.status})`);
-    }
-  } catch (err) {
-    console.warn("Supabase login lookup failed:", err);
-    lookupFailed = true;
-  }
-
-  if (cli) {
-    activateSession({
-      id: cli.id,
-      role: "client",
-      auth_table: "clients",
-      clientType: cli.clientType || cli.client_type || "Trader",
-      name: cli.name,
-      email: cli.email,
-      manager_id: cli.manager_id
-    });
-    return;
-  }
-
-  errEl.textContent = lookupFailed
-    ? "Unable to verify your account with Supabase. Please try again."
-    : "Invalid email or password.";
+      errEl.textContent = lookupFailed
+        ? "Unable to verify your account with Supabase. Please try again."
+        : "Invalid email or password.";
     });
 
     document.getElementById("clientSignupForm").addEventListener("submit", async (e) => {
