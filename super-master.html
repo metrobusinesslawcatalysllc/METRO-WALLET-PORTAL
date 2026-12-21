@@ -766,6 +766,9 @@
         applySmOnlyBackground();
         applySmLogo();
         renderSuperMaster();
+        if (typeof window.syncBrokersFromSupabase === "function") {
+          window.syncBrokersFromSupabase(true);
+        }
       }
 
       function logoutSuperMaster(reason) {
@@ -1205,8 +1208,6 @@
         if (byId("sendPitchEmailBtn")) byId("sendPitchEmailBtn").addEventListener("click", () => openEmailNotificationForPitch());
         if (byId("sendPitchWaBtn")) byId("sendPitchWaBtn").addEventListener("click", () => openBrokerPitchInWhatsApp());
 
-        if (byId("saveAffBtn")) byId("saveAffBtn").addEventListener("click", saveAffiliateLinks);
-
         if (byId("refreshFxBtn")) byId("refreshFxBtn").addEventListener("click", () => fetchLiveExchangeRates(true));
         if (byId("smFxUsdInp")) byId("smFxUsdInp").addEventListener("input", renderSmFxConverter);
         if (byId("smFxCcySel")) byId("smFxCcySel").addEventListener("change", renderSmFxConverter);
@@ -1324,6 +1325,7 @@
       applySmOnlyBackground();
       applySmLogo();
       fetchLiveExchangeRates(false);
+      window.renderSuperMaster = renderSuperMaster;
     })();
   </script>
 
@@ -1338,6 +1340,8 @@
       "Prefer": "return=representation"
     };
 
+    const SM_STATE_STORAGE_KEY = "metro_business_catalyst_super_master_v1";
+
     function makeBrokerId() {
       return "brk-" + Date.now();
     }
@@ -1350,6 +1354,122 @@
       }
       return token;
     }
+
+    function mapSupabaseStatusToUi(dbStatus) {
+      const s = String(dbStatus || "").toLowerCase();
+      if (s === "active") return "Active";
+      if (s === "registered") return "Registered";
+      return "Invited";
+    }
+
+    function readLocalSmStateSafe() {
+      try {
+        const raw = window.localStorage.getItem(SM_STATE_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_e) {
+        return null;
+      }
+    }
+
+    function writeLocalSmStateSafe(st) {
+      try {
+        window.localStorage.setItem(SM_STATE_STORAGE_KEY, JSON.stringify(st));
+      } catch (_e) {}
+    }
+
+    async function fetchOwnersFromSupabase() {
+      const res = await fetch(`${SB_URL}/rest/v1/owners?select=*&order=created_at.desc`, {
+        method: "GET",
+        headers: sbHeaders
+      });
+
+      if (!res.ok) {
+        const fallbackRes = await fetch(`${SB_URL}/rest/v1/owners?select=*`, {
+          method: "GET",
+          headers: sbHeaders
+        });
+        if (!fallbackRes.ok) {
+          throw new Error(await fallbackRes.text());
+        }
+        return await fallbackRes.json();
+      }
+      return await res.json();
+    }
+
+    async function syncBrokersFromSupabase(silent = true) {
+      const statusEl = document.getElementById("brokerOnboardStatus");
+      try {
+        const rows = await fetchOwnersFromSupabase();
+        if (!Array.isArray(rows)) return;
+
+        const st = readLocalSmStateSafe() || {
+          companyName: "Metro Business & Catalysts LLC",
+          logoText: "MB",
+          affiliate: {
+            nowPaymentsLink: document.getElementById("npAffLinkInp")?.value || "https://account.nowpayments.io/create-account?link_id=4022971624",
+            changellyLink: document.getElementById("chgAffLinkInp")?.value || "https://changelly.com/buy?from=usd&to=btc&amount=150&ref_id=WiInkZbl2lfYDpcH"
+          },
+          brokers: [],
+          emailNotifications: []
+        };
+
+        const existingByKey = new Map();
+        (st.brokers || []).forEach((b) => {
+          if (b.id) existingByKey.set(String(b.id).toLowerCase(), b);
+          if (b.email) existingByKey.set(String(b.email).toLowerCase(), b);
+        });
+
+        const defaultLinks = {
+          nowPaymentsLink: st.affiliate?.nowPaymentsLink || "https://account.nowpayments.io/create-account?link_id=4022971624",
+          changellyLink: st.affiliate?.changellyLink || "https://changelly.com/buy?from=usd&to=btc&amount=150&ref_id=WiInkZbl2lfYDpcH"
+        };
+
+        const merged = rows.map((row) => {
+          const rowId = row.broker_id || row.id || `brk-${row.email || Math.random()}`;
+          const email = String(row.email || "").trim().toLowerCase();
+          const prev = existingByKey.get(String(rowId).toLowerCase()) || existingByKey.get(email) || {};
+          const brandName = row.brand_name || row.brand || row.name || prev.name || email || "Partner";
+
+          return {
+            id: rowId,
+            name: brandName,
+            email: row.email || prev.email || "",
+            whatsapp: row.whatsapp || prev.whatsapp || "",
+            railsActivated: prev.railsActivated || "Both (NOWPayments + Changelly)",
+            affiliateLinks: prev.affiliateLinks || defaultLinks,
+            customLinks: Boolean(prev.customLinks),
+            status: prev.status && prev.status !== "Invited" ? prev.status : mapSupabaseStatusToUi(row.status),
+            checklist: prev.checklist || { nowPaymentsDone: false, changellyDone: false },
+            notes: row.notes || prev.notes || (row.role ? `Role: ${row.role}` : ""),
+            createdAt: row.created_at ? new Date(row.created_at).toLocaleDateString() : (prev.createdAt || "")
+          };
+        });
+
+        const remoteIds = new Set(merged.map((b) => String(b.id).toLowerCase()));
+        const remoteEmails = new Set(merged.map((b) => String(b.email).toLowerCase()).filter(Boolean));
+        (st.brokers || []).forEach((b) => {
+          const idMatch = b.id && remoteIds.has(String(b.id).toLowerCase());
+          const emailMatch = b.email && remoteEmails.has(String(b.email).toLowerCase());
+          if (!idMatch && !emailMatch) merged.push(b);
+        });
+
+        st.brokers = merged;
+        writeLocalSmStateSafe(st);
+
+        if (typeof window.renderSuperMaster === "function") {
+          window.renderSuperMaster();
+        }
+        if (!silent && statusEl) {
+          statusEl.textContent = `Synced ${merged.length} broker(s) from Supabase public.owners.`;
+        }
+      } catch (err) {
+        if (!silent && statusEl) {
+          statusEl.textContent = `Supabase sync notice: ${err?.message || err}`;
+        }
+      }
+    }
+
+    window.syncBrokersFromSupabase = syncBrokersFromSupabase;
 
     async function saveStaffRoleToSupabase({ role, name, email, whatsapp = "", brokerId = null }) {
       const staffId = `${role}-${Date.now()}`;
@@ -1393,6 +1513,14 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      syncBrokersFromSupabase(true);
+      const loginForm = document.getElementById("smLoginForm");
+      if (loginForm) {
+        loginForm.addEventListener("submit", () => {
+          setTimeout(() => syncBrokersFromSupabase(true), 250);
+        });
+      }
+
       const form = document.getElementById("onboardBrokerForm");
       if (!form) return;
 
@@ -1466,6 +1594,8 @@
               links: { nowPaymentsLink: npLink, changellyLink: chgLink }
             });
           }
+
+          await syncBrokersFromSupabase(true);
 
           const statusEl = document.getElementById("brokerOnboardStatus");
           if (statusEl) {
