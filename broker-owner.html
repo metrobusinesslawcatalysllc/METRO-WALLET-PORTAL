@@ -3122,8 +3122,8 @@
         return;
       }
 
-      const SB_URL = SUPABASE_URL;
-      const SB_KEY = SUPABASE_KEY;
+      const SB_URL = "https://svgixbyvursakvzhpdjd.supabase.co";
+      const SB_KEY = "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
       const urlParams = new URLSearchParams(window.location.search);
       const invitedBroker = (urlParams.get("broker") || "").trim();
       const invitedToken = (urlParams.get("token") || "").trim();
@@ -3177,21 +3177,22 @@
         lookupFailed = true;
       }
 
-      if (ownerMatch) {
-        const brandName = ownerMatch.brand_name || ownerMatch.brand || ownerMatch.name || "Trading Portal";
-        activateSession({
-          id: ownerMatch.id,
-          broker_id: ownerMatch.broker_id || ownerMatch.owner_id || ownerMatch.id,
-          role: "broker_owner",
-          auth_table: "owners",
-          name: ownerMatch.name || brandName || ownerMatch.email,
-          brand: brandName,
-          brand_name: brandName,
-          email: ownerMatch.email
-        });
-        return;
-      }
-
+if (ownerMatch) {
+  const brandName = ownerMatch.brand_name || ownerMatch.brand || ownerMatch.name || "Trading Portal";
+  activateSession({
+    id: ownerMatch.id,
+    broker_id: ownerMatch.broker_id || ownerMatch.owner_id || ownerMatch.id,
+    role: "broker_owner",
+    auth_table: "owners",
+    name: ownerMatch.display_name || ownerMatch.name || brandName,
+    brand: brandName,
+    brand_name: brandName,
+    logo_url: ownerMatch.logo_url || "",
+    avatar_url: ownerMatch.avatar_url || "",
+    email: ownerMatch.email
+  });
+  return;
+}
       // 2. Check Supabase managers table
       if (normalizedHash) {
         try {
