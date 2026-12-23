@@ -4742,6 +4742,65 @@ if (ownerMatch) {
         document.getElementById("authGateScreen").style.display = "block";
       });
     })();
+
+    const SB_URL = typeof SUPABASE_URL !== "undefined" ? SUPABASE_URL : "https://svgixbyvursakvzhpdjd.supabase.co";
+const SB_KEY = typeof SUPABASE_KEY !== "undefined" ? SUPABASE_KEY : "sb_publishable_f4ekaWu1X5bDjWkTk32inw_3JtEgykf";
+
+async function fundClientPortal({ clientId, brokerId, amount, balanceColumn = "balance" }) {
+  const numericAmount = Number(amount);
+  if (!clientId || !Number.isFinite(numericAmount) || numericAmount <= 0) {
+    throw new Error("Enter a valid positive funding amount.");
+  }
+
+  const headers = {
+    apikey: SB_KEY,
+    Authorization: `Bearer ${SB_KEY}`,
+    "Content-Type": "application/json",
+    Prefer: "return=representation"
+  };
+
+  const filter = `id=eq.${encodeURIComponent(clientId)}${brokerId ? `&broker_id=eq.${encodeURIComponent(brokerId)}` : ""}`;
+  const readRes = await fetch(
+    `${SB_URL}/rest/v1/clients?${filter}&select=id,broker_id,${encodeURIComponent(balanceColumn)}&limit=1`,
+    { headers }
+  );
+  if (!readRes.ok) throw new Error(`Client lookup failed (${readRes.status})`);
+  const rows = await readRes.json();
+  const client = rows[0];
+  if (!client) throw new Error("Client not found for this broker account.");
+
+  const nextBalance = Number(client[balanceColumn] || 0) + numericAmount;
+
+  const patchRes = await fetch(`${SB_URL}/rest/v1/clients?${filter}`, {
+    method: "PATCH",
+    headers,
+    body: JSON.stringify({ [balanceColumn]: nextBalance })
+  });
+  if (!patchRes.ok) throw new Error(`Balance PATCH failed (${patchRes.status})`);
+  const [updated] = await patchRes.json();
+
+  return updated;
+}
+    async function handleOwnerFundSubmit(event) {
+  event.preventDefault();
+  const clientId = document.getElementById("fundClientSelect")?.value?.trim();
+  const amount = document.getElementById("fundAmountInput")?.value;
+  const statusEl = document.getElementById("fundStatusMsg");
+  const activeSession = window.currentSession || {}; // swap for your session object
+
+  try {
+    const updated = await fundClientPortal({
+      clientId,
+      brokerId: activeSession.broker_id,
+      amount,
+      balanceColumn: "balance" // change to wallet_balance if your schema uses that
+    });
+   if (statusEl) statusEl.textContent = `Credited $${Number(amount).toFixed(2)} (new balance: ${updated.balance}).`;
+    if (typeof refreshClientsTable === "function") await refreshClientsTable();
+  } catch (err) {
+    if (statusEl) statusEl.textContent = err.message;
+  }
+}
   </script>
   <script>
   (async function initFirstTimeBrokerSetup() {
