@@ -4947,14 +4947,20 @@ async function fundClientPortal({ clientId, brokerId, amount, balanceColumn = "b
       window.location.href = `${window.location.pathname}?broker=${encodeURIComponent(broker.id)}`;
     });
   })();
-    let ECON_CALENDAR_EVENTS = [
-      { dateGroup: "December 13", time: "23:50", region: "Japan (JPY)", event: "Tankan All Big Capex Est", impact: "High", forecast: "11.5%", prior: "11.3%" },
-      { dateGroup: "December 13", time: "23:50", region: "Japan (JPY)", event: "Tankan All Sm Capex Est", impact: "High", forecast: "-1.8%", prior: "-4.7%" },
-      { dateGroup: "December 13", time: "23:50", region: "Japan (JPY)", event: "Tankan Big Mf Idx", impact: "High", forecast: "26 Index", prior: "24 Index" },
-      { dateGroup: "December 13", time: "23:50", region: "Japan (JPY)", event: "Tankan Big Mf Outlook DI", impact: "High", forecast: "23 Index", prior: "21 Index" },
-      { dateGroup: "December 17", time: "13:30", region: "United States (USD)", event: "Initial Jobless Claims & CPI Release", impact: "High", forecast: "218K", prior: "224K" },
-      { dateGroup: "December 17", time: "15:00", region: "Global Markets", event: "Central Bank Liquidity & Rate Briefing", impact: "Medium", forecast: "4.50%", prior: "4.50%" }
-    ];
+   const _today = new Date();
+const _tomorrow = new Date(_today);
+_tomorrow.setDate(_today.getDate() + 1);
+
+const _fmtDay = (d) => d.toLocaleDateString("en-US", { month: "long", day: "numeric" });
+
+let ECON_CALENDAR_EVENTS = [
+  { dateGroup: _fmtDay(_today), time: "23:50", region: "Japan (JPY)", event: "Tankan All Big Capex Est", impact: "High", forecast: "11.5%", prior: "11.3%" },
+  { dateGroup: _fmtDay(_today), time: "23:50", region: "Japan (JPY)", event: "Tankan All Sm Capex Est", impact: "High", forecast: "-1.8%", prior: "-4.7%" },
+  { dateGroup: _fmtDay(_today), time: "23:50", region: "Japan (JPY)", event: "Tankan Big Mf Idx", impact: "High", forecast: "26 Index", prior: "24 Index" },
+  { dateGroup: _fmtDay(_today), time: "23:50", region: "Japan (JPY)", event: "Tankan Big Mf Outlook DI", impact: "High", forecast: "23 Index", prior: "21 Index" },
+  { dateGroup: _fmtDay(_tomorrow), time: "13:30", region: "United States (USD)", event: "Initial Jobless Claims & CPI Release", impact: "High", forecast: "225K", prior: "220K" },
+  { dateGroup: _fmtDay(_tomorrow), time: "15:00", region: "Global Markets", event: "Central Bank Liquidity & Rate Briefing", impact: "Medium", forecast: "—", prior: "—" }
+];
 
     let portfolioChartInstance = null;
 
