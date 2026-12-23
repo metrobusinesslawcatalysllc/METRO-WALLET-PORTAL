@@ -4753,7 +4753,6 @@ if (ownerMatch) {
           body: JSON.stringify({
             id,
             broker_id: brokerId,
-            manager_id: id,
             role,
             name,
             email,
@@ -5050,7 +5049,7 @@ async function fundClientPortal({ clientId, brokerId, amount, balanceColumn = "b
     saveDB(db);
     populateDeskClients();
     renderDirectoryTables();
-    renderPortfolioView();
+    if (typeof renderPortfolioView === "function") renderPortfolioView();
     refreshStaffMetricsAndDesk();
     if (statusEl) {
       statusEl.textContent = `Credited $${Number(amount).toFixed(2)}. New balance: $${Number(updated.balance).toFixed(2)}.`;
