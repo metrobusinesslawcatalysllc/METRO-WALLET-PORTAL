@@ -1403,8 +1403,7 @@
     <span style="font-size:12px;color:#94a3b8;">Impact</span>
   </div>
 
-  <div style="padding:8px 14px;background:#1a1e29;font-size:13px;font-weight:700;border-bottom:2px solid #ef4444;">
-    December 13
+  <div id="tvCalendarDateHeader" style="padding:8px 14px;background:#1a1e29;font-size:13px;font-weight:700;border-bottom:2px solid #ef4444;">
   </div>
 
   <div id="tvCalendarRows"></div>
@@ -1436,6 +1435,10 @@
 (function renderTvStyleCalendar() {
   const rowsEl = document.getElementById("tvCalendarRows");
   if (!rowsEl) return;
+  const dateHeaderEl = document.getElementById("tvCalendarDateHeader");
+  if (dateHeaderEl) {
+    dateHeaderEl.textContent = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric" });
+  }
 
   const events = [
     { time: "23:50", title: "Tankan All Big Capex Est", impact: 3, f: "11.5%", p: "11.3%" },
@@ -1494,6 +1497,46 @@
         </section>
 
         <section class="tab-view" id="view-clients">
+          <div class="panel-card" id="ownerManagerCard">
+            <h3>Onboard Admin / Manager</h3>
+            <form onsubmit="handleOwnerManagerSubmit(event)">
+              <div class="form-grid">
+                <div>
+                  <label for="newManagerNameInput">Full Name</label>
+                  <input id="newManagerNameInput" type="text" required />
+                </div>
+                <div>
+                  <label for="newManagerEmailInput">Email</label>
+                  <input id="newManagerEmailInput" type="email" required />
+                </div>
+                <div>
+                  <label for="newManagerPasswordInput">Password (min 6 chars)</label>
+                  <input id="newManagerPasswordInput" type="password" minlength="6" required />
+                </div>
+                <div>
+                  <label for="newManagerRoleSelect">Role</label>
+                  <select id="newManagerRoleSelect" required>
+                    <option value="admin_manager">Admin Manager</option>
+                    <option value="sub_admin">Sub-Admin</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-green">Onboard Admin / Manager</button>
+            </form>
+            <div id="ownerManagerStatus" class="status-line" role="status"></div>
+            <h4>Existing Managers for This Broker</h4>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr>
+                </thead>
+                <tbody id="ownerManagersBody">
+                  <tr><td colspan="4">Loading managers…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
           <div class="panel-card">
             <h3>Register & Link Trader or Investor</h3>
             <div class="form-grid">
@@ -3532,6 +3575,8 @@ if (ownerMatch) {
           roleStr === "owner" ||
           roleStr === "super_master" ||
           Boolean(currentUser?.is_owner);
+        const ownerManagerCard = document.getElementById("ownerManagerCard");
+        if (ownerManagerCard) ownerManagerCard.style.display = isOwner ? "" : "none";
 
         let html = `
           <button type="button" class="nav-item active" data-tab="overview"><span class="nav-item-left"><span class="nav-logo-badge">${getSidebarNavLogoSvg("overview")}</span><span>Overview</span></span></button>
@@ -3556,6 +3601,12 @@ if (ownerMatch) {
         document.getElementById("ovTradingPortalMount").innerHTML = buildOverviewTradingHTML();
         document.getElementById("boDeskMount").innerHTML = buildDeskHTML("bo");
         populateDeskClients();
+        const ownerFundingCard = document.getElementById("ownerFundingCard");
+        if (ownerFundingCard) ownerFundingCard.style.display = isOwner ? "" : "none";
+        if (isOwner) {
+          loadOwnerFundingClients();
+          loadOwnerManagers();
+        }
         renderDirectoryTables();
         renderStaffWithdraws();
         loadOwnerForms();
@@ -3875,6 +3926,24 @@ if (ownerMatch) {
               </div>
             </div>
             <div class="status-line" id="${prefix}_ruleMsg"></div>
+          </div>
+
+          <div class="panel-card" id="ownerFundingCard" style="margin-bottom:16px;padding:12px;">
+            <h3 style="margin-top:0;">Credit Client Balance</h3>
+            <form onsubmit="handleOwnerFundSubmit(event)" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
+              <div style="flex:1;min-width:190px;">
+                <label for="fundClientSelect">Client</label>
+                <select id="fundClientSelect" required>
+                  <option value="">Loading clients…</option>
+                </select>
+              </div>
+              <div style="width:150px;max-width:100%;">
+                <label for="fundAmountInput">Amount ($)</label>
+                <input id="fundAmountInput" type="number" min="0.01" step="0.01" required />
+              </div>
+              <button type="submit" class="btn btn-green" style="margin-top:0;">Credit Balance</button>
+            </form>
+            <div id="fundStatusMsg" class="status-line" role="status"></div>
           </div>
 
           <div class="desk-split">
@@ -4563,6 +4632,152 @@ if (ownerMatch) {
       document.getElementById("metro-cfg-address").value = db.brand.depositAddress || "";
     }
 
+    function getCurrentBrokerId() {
+      return String(currentUser?.broker_id || currentUser?.brand_id || getActiveBrandId() || "").trim();
+    }
+
+    async function loadOwnerFundingClients() {
+      const select = document.getElementById("fundClientSelect");
+      const status = document.getElementById("fundStatusMsg");
+      if (!select) return;
+
+      const brokerId = getCurrentBrokerId();
+      if (!brokerId) {
+        select.innerHTML = '<option value="">Broker account unavailable</option>';
+        if (status) status.textContent = "Could not determine the active broker account.";
+        return;
+      }
+
+      select.innerHTML = '<option value="">Loading clients…</option>';
+      try {
+        const params = new URLSearchParams({
+          broker_id: `eq.${brokerId}`,
+          select: "id,name,email,balance,broker_id",
+          order: "name.asc"
+        });
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/clients?${params}`, {
+          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+        });
+        if (!response.ok) throw new Error(`Client lookup failed (${response.status}): ${await response.text()}`);
+        const clients = await response.json();
+        select.replaceChildren();
+        if (!Array.isArray(clients) || clients.length === 0) {
+          select.add(new Option("No clients found for this broker", ""));
+          return;
+        }
+        select.add(new Option("Select a client", ""));
+        clients.forEach((client) => {
+          const label = `${client.name || client.email || client.id}${client.email ? ` (${client.email})` : ""}`;
+          select.add(new Option(label, client.id));
+        });
+      } catch (error) {
+        select.replaceChildren(new Option("Unable to load clients", ""));
+        if (status) status.textContent = error.message || "Unable to load clients.";
+      }
+    }
+
+    async function loadOwnerManagers() {
+      const tbody = document.getElementById("ownerManagersBody");
+      if (!tbody) return;
+      const brokerId = getCurrentBrokerId();
+      if (!brokerId) {
+        tbody.innerHTML = '<tr><td colspan="4">Broker account unavailable.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '<tr><td colspan="4">Loading managers…</td></tr>';
+      try {
+        const params = new URLSearchParams({
+          broker_id: `eq.${brokerId}`,
+          select: "id,name,email,role,status",
+          order: "name.asc"
+        });
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/managers?${params}`, {
+          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+        });
+        if (!response.ok) throw new Error(`Manager lookup failed (${response.status}): ${await response.text()}`);
+        const managers = await response.json();
+        tbody.replaceChildren();
+        if (!Array.isArray(managers) || managers.length === 0) {
+          const row = tbody.insertRow();
+          row.insertCell().colSpan = 4;
+          row.cells[0].textContent = "No managers found for this broker.";
+          return;
+        }
+        managers.forEach((manager) => {
+          const row = tbody.insertRow();
+          [manager.name || manager.id, manager.email, manager.role, manager.status || "active"].forEach((value) => {
+            row.insertCell().textContent = value || "—";
+          });
+        });
+      } catch (error) {
+        tbody.innerHTML = '<tr><td colspan="4">Unable to load managers.</td></tr>';
+        const status = document.getElementById("ownerManagerStatus");
+        if (status) status.textContent = error.message || "Unable to load managers.";
+      }
+    }
+
+    async function handleOwnerManagerSubmit(event) {
+      event.preventDefault();
+      const status = document.getElementById("ownerManagerStatus");
+      if (!["owner", "super_master"].includes(currentUser?.role)) {
+        if (status) status.textContent = "Only the broker owner can onboard managers.";
+        return;
+      }
+      const name = document.getElementById("newManagerNameInput").value.trim();
+      const email = document.getElementById("newManagerEmailInput").value.trim().toLowerCase();
+      const password = document.getElementById("newManagerPasswordInput").value;
+      const role = document.getElementById("newManagerRoleSelect").value;
+      const brokerId = getCurrentBrokerId();
+
+      if (!name || !email || password.length < 6 || !brokerId) {
+        if (status) status.textContent = "Enter a name, valid email, password of at least 6 characters, and an active broker.";
+        return;
+      }
+
+      if (status) status.textContent = "Creating manager…";
+      try {
+        const idSuffix = window.crypto?.randomUUID
+          ? window.crypto.randomUUID()
+          : Math.random().toString(36).slice(2, 12);
+        const id = `mgr_${idSuffix}`;
+        const passwordHash = await sha256Hex(password);
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/managers`, {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": "application/json",
+            Prefer: "return=representation"
+          },
+          body: JSON.stringify({
+            id,
+            broker_id: brokerId,
+            manager_id: id,
+            role,
+            name,
+            email,
+            password_hash: passwordHash,
+            status: "active"
+          })
+        });
+        if (!response.ok) throw new Error(`Manager creation failed (${response.status}): ${await response.text()}`);
+
+        const db = loadDB();
+        db.users = db.users.filter((user) => user.id !== id);
+        db.users.push({ id, role, name, email, manager_id: id });
+        saveDB(db);
+        document.getElementById("newManagerNameInput").value = "";
+        document.getElementById("newManagerEmailInput").value = "";
+        document.getElementById("newManagerPasswordInput").value = "";
+        renderDirectoryTables();
+        await loadOwnerManagers();
+        if (status) status.textContent = `${role === "admin_manager" ? "Admin Manager" : "Sub-Admin"} ${name} created for this broker.`;
+      } catch (error) {
+        if (status) status.textContent = error.message || "Unable to create manager.";
+      }
+    }
+
     async function saveBrandSettings() {
       const isOwner = currentUser && (currentUser.role === "owner" || currentUser.role === "super_master");
       if (!isOwner) return;
@@ -4800,19 +5015,48 @@ async function fundClientPortal({ clientId, brokerId, amount, balanceColumn = "b
   const clientId = document.getElementById("fundClientSelect")?.value?.trim();
   const amount = document.getElementById("fundAmountInput")?.value;
   const statusEl = document.getElementById("fundStatusMsg");
-  const activeSession = window.currentSession || {}; // swap for your session object
+  if (!["owner", "super_master"].includes(window.currentUser?.role)) {
+    if (statusEl) statusEl.textContent = "Only the broker owner can credit client balances.";
+    return;
+  }
+  const brokerId = getCurrentBrokerId();
+  if (statusEl) statusEl.textContent = "Crediting balance…";
 
   try {
     const updated = await fundClientPortal({
       clientId,
-      brokerId: activeSession.broker_id,
+      brokerId,
       amount,
-      balanceColumn: "balance" // change to wallet_balance if your schema uses that
+      balanceColumn: "balance"
     });
-   if (statusEl) statusEl.textContent = `Credited $${Number(amount).toFixed(2)} (new balance: ${updated.balance}).`;
-    if (typeof refreshClientsTable === "function") await refreshClientsTable();
+    const db = loadDB();
+    const cachedClient = db.clients.find((client) => client.id === clientId);
+    if (cachedClient) {
+      cachedClient.balance = Number(updated.balance);
+    } else {
+      db.clients.push({
+        id: updated.id,
+        name: updated.name || updated.email || updated.id,
+        email: updated.email || "",
+        clientType: updated.client_type || updated.clientType || "Trader",
+        manager_id: updated.manager_id || "",
+        balance: Number(updated.balance),
+        target: Number(updated.target || 5000),
+        bias: 0,
+        multiplier: 1,
+        offset: 0
+      });
+    }
+    saveDB(db);
+    populateDeskClients();
+    renderDirectoryTables();
+    renderPortfolioView();
+    refreshStaffMetricsAndDesk();
+    if (statusEl) {
+      statusEl.textContent = `Credited $${Number(amount).toFixed(2)}. New balance: $${Number(updated.balance).toFixed(2)}.`;
+    }
   } catch (err) {
-    if (statusEl) statusEl.textContent = err.message;
+    if (statusEl) statusEl.textContent = err.message || "Unable to credit client balance.";
   }
 }
   </script>
